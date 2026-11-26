@@ -1,9 +1,14 @@
 /**
- * The shape of the CMS public content payload.
+ * The shape of the site's content.
  *
- * Hand-written rather than generated: the portfolio must not depend on the CMS
- * package, and this doubles as the contract both sides agree on. Everything is
- * optional at the top level because a CMS outage has to be survivable (§18).
+ * This is the contract between the components and whatever supplies their
+ * content: the snapshot bundled in ./snapshot, or the CMS public API when the
+ * integration in src/cms is switched on. The names carry a Cms prefix because
+ * the shape is the CMS's public payload, hand-written here rather than
+ * generated so the portfolio never depends on the CMS package.
+ *
+ * Everything is optional at the top level because a missing or partial payload
+ * has to be survivable (§18).
  */
 
 export type CmsMedia = {

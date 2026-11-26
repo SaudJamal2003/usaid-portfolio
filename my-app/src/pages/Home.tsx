@@ -1,11 +1,12 @@
-import { ConnectCta } from "../components/ConnectCta";
-import { Hero } from "../components/Hero";
-import { Journey } from "../components/Journey";
-import { Mentors } from "../components/Mentors";
-import { SiteFooter } from "../components/SiteFooter";
-import { SiteHeader } from "../components/SiteHeader";
-import { Stats } from "../components/Stats";
-import { Work } from "../components/Work";
+import { ConnectCta } from "../components/shared/ConnectCta";
+import { Hero } from "../components/home/Hero";
+import { InTheirWords } from "../components/home/InTheirWords";
+import { Journey } from "../components/shared/Journey";
+import { Mentors } from "../components/home/Mentors";
+import { SiteFooter } from "../components/layout/SiteFooter";
+import { SiteHeader } from "../components/layout/SiteHeader";
+import { Stats } from "../components/home/Stats";
+import { Work } from "../components/home/Work";
 
 export function Home() {
   return (
@@ -22,6 +23,7 @@ export function Home() {
           <Journey />
           <hr className="mt-[100px] border-t border-hairline" />
           <Mentors />
+          <InTheirWords />
           <ConnectCta />
         </main>
       </div>

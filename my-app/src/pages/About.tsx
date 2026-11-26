@@ -1,9 +1,9 @@
-import { AboutIntro } from "../components/AboutIntro";
-import { ConnectCta } from "../components/ConnectCta";
-import { Journey } from "../components/Journey";
-import { LifeOutsideFigma } from "../components/LifeOutsideFigma";
-import { SiteFooter } from "../components/SiteFooter";
-import { SiteHeader } from "../components/SiteHeader";
+import { AboutIntro } from "../components/about/AboutIntro";
+import { ConnectCta } from "../components/shared/ConnectCta";
+import { Journey } from "../components/shared/Journey";
+import { LifeOutsideFigma } from "../components/about/LifeOutsideFigma";
+import { SiteFooter } from "../components/layout/SiteFooter";
+import { SiteHeader } from "../components/layout/SiteHeader";
 
 /* Figma "Desktop - 6" (1:6674). Only the intro and the collage are new — the
    bar, the journey rail and the connect block are the same components the home

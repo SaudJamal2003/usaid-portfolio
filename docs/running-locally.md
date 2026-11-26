@@ -1,5 +1,10 @@
 # Running the CMS and portfolio locally
 
+> **Status:** the portfolio's connection to the CMS is currently switched off and the
+> site renders from a bundled snapshot. The portfolio runs on its
+> own with `npm run dev`; the steps below are for working on the CMS itself. See `my-app/src/cms/README.md` for what
+> that means and the three steps that switch it back on.
+
 Everything runs on this machine. Nothing here touches the VPS, DNS, or any
 production service.
 
@@ -78,8 +83,9 @@ The seed is idempotent — it upserts, so re-running will not duplicate rows.
 VITE_CMS_URL=http://localhost:3001
 ```
 
-With this unset the portfolio never makes a request and renders entirely from
-bundled content. That is also the fallback path when the CMS is unreachable, so
+This only takes effect once the integration is switched on in
+`my-app/src/cms/config.ts`. With it off, or with this unset, the portfolio never
+makes a request and renders entirely from bundled content. That is also the fallback path when the CMS is unreachable, so
 removing the line is a quick way to check the site still stands on its own.
 
 ## Ports

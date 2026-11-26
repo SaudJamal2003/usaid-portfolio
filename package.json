@@ -1,0 +1,12 @@
+{
+  "name": "usaid-portfolio",
+  "private": true,
+  "description": "Convenience scripts so the portfolio can be run from the repo root. The app itself lives in my-app/.",
+  "scripts": {
+    "dev": "npm --prefix my-app run dev",
+    "build": "npm --prefix my-app run build",
+    "lint": "npm --prefix my-app run lint",
+    "preview": "npm --prefix my-app run preview",
+    "content:snapshot": "npm --prefix my-app run content:snapshot"
+  }
+}

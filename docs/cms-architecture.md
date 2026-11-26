@@ -1,5 +1,10 @@
 # Portfolio CMS — Architecture Decisions
 
+> **Status:** the portfolio's connection to the CMS is currently switched off and the
+> site renders from a bundled snapshot. This document describes the
+> integration as designed, which is how it behaves when switched on. See `my-app/src/cms/README.md` for what
+> that means and the three steps that switch it back on.
+
 Companion to `USAID_UX_Portfolio_CMS_Requirements.md`. That document assumes a
 Next.js portfolio; this one records what actually changes because the portfolio
 is a Vite SPA, and pins the decisions made on 2026-08-24.

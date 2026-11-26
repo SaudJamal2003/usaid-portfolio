@@ -1,5 +1,11 @@
 # SEO: how per-page metadata reaches link previews
 
+> **Status:** the portfolio's connection to the CMS is currently switched off and the
+> site renders from a bundled snapshot. While it is off, the middleware
+> described below is parked at `my-app/src/cms/edge/middleware.ts` and crawlers get the
+> static tags in `index.html`. See `my-app/src/cms/README.md` for what
+> that means and the three steps that switch it back on.
+
 Short version: **CMS-stored metadata reaches real link previews** (Slack,
 LinkedIn, X, WhatsApp, iMessage) within about 30 seconds of publishing, no
 deployment required. This wasn't always true — see "How it used to work" below
@@ -8,7 +14,7 @@ for why, and why fixing it required a routing change first.
 ## How it works today
 
 The portfolio uses real path routing (`/work/shukar-hai`, `/about`), not hash
-routing. A Vercel Routing Middleware (`my-app/middleware.ts`) inspects every
+routing. A Vercel Routing Middleware (`my-app/middleware.ts` when the integration is on) inspects every
 request to `/`, `/about`, and `/work/:slug`:
 
 - **A normal browser** gets the exact same static `index.html` and

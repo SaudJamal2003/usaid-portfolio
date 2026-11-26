@@ -1,0 +1,492 @@
+{
+  "settings": {
+    "siteName": "Usaid Ahmed",
+    "siteDescription": "Usaid Ahmed — product designer. Design is my favorite thing to overthink.",
+    "contactEmail": "usaid.ahmedmay@gmail.com",
+    "location": null,
+    "availabilityLabel": "Open to thoughtful problems",
+    "clientsLabel": "50+ Projects shipped",
+    "ogImage": null,
+    "favicon": null
+  },
+  "hero": {
+    "eyebrow": "Hi, myself Usaid! Andd...",
+    "titlePrefix": "Design is my favorite thing to",
+    "typingWords": [
+      "Overthink",
+      "Question",
+      "Rethink",
+      "Simplify"
+    ],
+    "description": null,
+    "primaryCtaLabel": null,
+    "primaryCtaUrl": null,
+    "portrait": {
+      "id": "cmth8re5p0001mx6kqkzafszk",
+      "url": "/content/media/1788180936064-7061dabd8869aadf.png",
+      "thumbUrl": "/content/media/1788180936064-7061dabd8869aadf.png",
+      "mediumUrl": "/content/media/1788180936064-7061dabd8869aadf.png",
+      "alt": "Usaid Ahmed portrait",
+      "width": 1148,
+      "height": 1022,
+      "mimeType": "image/png"
+    }
+  },
+  "about": {
+    "heading": "Hi, myself Usaid! Andd...",
+    "bio": "I'm a UX Designer who loves turning confusion into clarity and friction into flow. I combine research, empathy, and systems thinking to create products people don't have to fight with.  Because the best interface isn't the one with the most animations. It's the one users never have to think about.",
+    "portrait": {
+      "id": "cmth8rf6k0002mx6kyimwb2hc",
+      "url": "/content/media/1788180938230-3f692721cb54cecb.png",
+      "thumbUrl": "/content/media/1788180938230-3f692721cb54cecb.png",
+      "mediumUrl": "/content/media/1788180938230-3f692721cb54cecb.png",
+      "alt": "Handwritten note",
+      "width": 730,
+      "height": 630,
+      "mimeType": "image/png"
+    }
+  },
+  "footer": {
+    "description": null,
+    "email": "usaid.ahmedmay@gmail.com",
+    "copyright": null,
+    "ctaLabel": null,
+    "ctaUrl": null
+  },
+  "contactCta": {
+    "note": "Tap this 'tiny' button to highlight your product =)",
+    "buttonLabel": "Connect",
+    "buttonUrl": "https://mail.google.com/mail/u/0/?tab=rm&ogbl#inbox?compose=GTvVlcSKhpbWxvMcxJqpjzxWBDRTBwVdqWrlSrFdKrRtZbzvRZHnWBVFwkjGXDKpsbClVlPxsQTMR"
+  },
+  "clientAvatars": [
+    {
+      "id": "cmth8rpvu000amx6kjrag1awi",
+      "url": "/content/media/1788180952096-3f18aec21b2da7ae.png",
+      "thumbUrl": "/content/media/1788180952096-3f18aec21b2da7ae.png",
+      "mediumUrl": "/content/media/1788180952096-3f18aec21b2da7ae.png",
+      "alt": "Client",
+      "width": 81,
+      "height": 81,
+      "mimeType": "image/png"
+    },
+    {
+      "id": "cmth8rqpw000bmx6k9d75hhrt",
+      "url": "/content/media/1788180953285-740eab1a4703b5fc.png",
+      "thumbUrl": "/content/media/1788180953285-740eab1a4703b5fc.png",
+      "mediumUrl": "/content/media/1788180953285-740eab1a4703b5fc.png",
+      "alt": "Client",
+      "width": 81,
+      "height": 81,
+      "mimeType": "image/png"
+    },
+    {
+      "id": "cmth8rrow000cmx6kbtha1qxe",
+      "url": "/content/media/1788180954524-4e514c7f53242665.png",
+      "thumbUrl": "/content/media/1788180954524-4e514c7f53242665.png",
+      "mediumUrl": "/content/media/1788180954524-4e514c7f53242665.png",
+      "alt": "Client",
+      "width": 81,
+      "height": 81,
+      "mimeType": "image/png"
+    },
+    {
+      "id": "cmth8rsop000dmx6km4gocw9q",
+      "url": "/content/media/1788180955593-48c8f4f8709e6cb8.png",
+      "thumbUrl": "/content/media/1788180955593-48c8f4f8709e6cb8.png",
+      "mediumUrl": "/content/media/1788180955593-48c8f4f8709e6cb8.png",
+      "alt": "Client",
+      "width": 81,
+      "height": 81,
+      "mimeType": "image/png"
+    }
+  ],
+  "navigation": [
+    {
+      "label": "Home",
+      "url": "#home",
+      "openInNewTab": false
+    },
+    {
+      "label": "About",
+      "url": "/about",
+      "openInNewTab": false
+    },
+    {
+      "label": "Work",
+      "url": "#work",
+      "openInNewTab": false
+    }
+  ],
+  "socials": [
+    {
+      "platform": "X",
+      "url": "",
+      "icon": {
+        "id": "cmth8s2nr000jmx6k26sgc30i",
+        "url": "/content/media/1788180968716-7943f20181dcb5e6.png",
+        "thumbUrl": "/content/media/1788180968716-7943f20181dcb5e6.png",
+        "mediumUrl": "/content/media/1788180968716-7943f20181dcb5e6.png",
+        "alt": "X icon",
+        "width": 415,
+        "height": 414,
+        "mimeType": "image/png"
+      }
+    },
+    {
+      "platform": "Instagram",
+      "url": "",
+      "icon": {
+        "id": "cmth8s3qj000kmx6kys9vku5e",
+        "url": "/content/media/1788180970061-c844ab4da9e883fe.png",
+        "thumbUrl": "/content/media/1788180970061-c844ab4da9e883fe.png",
+        "mediumUrl": "/content/media/1788180970061-c844ab4da9e883fe.png",
+        "alt": "Instagram icon",
+        "width": 415,
+        "height": 414,
+        "mimeType": "image/png"
+      }
+    },
+    {
+      "platform": "Dribbble",
+      "url": "",
+      "icon": {
+        "id": "cmth8s4ln000lmx6kuvn740dt",
+        "url": "/content/media/1788180971279-51c3d9830976b101.png",
+        "thumbUrl": "/content/media/1788180971279-51c3d9830976b101.png",
+        "mediumUrl": "/content/media/1788180971279-51c3d9830976b101.png",
+        "alt": "Dribbble icon",
+        "width": 415,
+        "height": 414,
+        "mimeType": "image/png"
+      }
+    },
+    {
+      "platform": "Threads",
+      "url": "",
+      "icon": {
+        "id": "cmth8s5k3000mmx6kw8r382o1",
+        "url": "/content/media/1788180972433-c921c0551525b984.png",
+        "thumbUrl": "/content/media/1788180972433-c921c0551525b984.png",
+        "mediumUrl": "/content/media/1788180972433-c921c0551525b984.png",
+        "alt": "Threads icon",
+        "width": 415,
+        "height": 414,
+        "mimeType": "image/png"
+      }
+    },
+    {
+      "platform": "LinkedIn",
+      "url": "",
+      "icon": {
+        "id": "cmth8s6ja000nmx6k6i7fxvz4",
+        "url": "/content/media/1788180973694-48eb8b8c2a79ed70.png",
+        "thumbUrl": "/content/media/1788180973694-48eb8b8c2a79ed70.png",
+        "mediumUrl": "/content/media/1788180973694-48eb8b8c2a79ed70.png",
+        "alt": "LinkedIn icon",
+        "width": 415,
+        "height": 414,
+        "mimeType": "image/png"
+      }
+    }
+  ],
+  "stats": [
+    {
+      "value": "50+",
+      "caption": "Digital experiences designed",
+      "blurb": "Projects across SaaS, marketplaces, enterprise products & consumer experiences"
+    },
+    {
+      "value": "10+",
+      "caption": "Products & platforms",
+      "blurb": "From early-stage ideas to production-ready experiences"
+    },
+    {
+      "value": "4.8/5",
+      "caption": "Trusted by clients",
+      "blurb": "I have delivered 50+ projects. helping service-based and product-based companies"
+    }
+  ],
+  "experience": [
+    {
+      "company": "Bytecorp Technologies",
+      "role": "Associate UX Designer",
+      "description": null,
+      "highlights": [
+        "Collaborating with developers and product teams to turn designs into practical, usable products.",
+        "Working on UX projects across web, SaaS, and multi-tenant platforms.",
+        "Redesigning and reskinning existing websites to improve usability, structure, and overall experience."
+      ],
+      "startDate": "Jan '26",
+      "endDate": null,
+      "isCurrent": true,
+      "location": "KHI",
+      "logo": {
+        "id": "cmth8rubq000fmx6kfvqt0gqv",
+        "url": "/content/media/1788180957960-dbf721b11c2f3205.png",
+        "thumbUrl": "/content/media/1788180957960-dbf721b11c2f3205.png",
+        "mediumUrl": "/content/media/1788180957960-dbf721b11c2f3205.png",
+        "alt": "Bytecorp Technologies logo",
+        "width": 200,
+        "height": 200,
+        "mimeType": "image/png"
+      }
+    },
+    {
+      "company": "Codefied",
+      "role": "UX Designer",
+      "description": "built ui for differnet applications and websites",
+      "highlights": [
+        "Worked across multiple web and application projects, from early concepts to production.",
+        "Designed and refined user experiences based on research, project requirements, and real user feedback.",
+        "Shipped multiple applications and websites to production, seeing designs through from Figma to the live product."
+      ],
+      "startDate": "Jun '25",
+      "endDate": "Jan '26",
+      "isCurrent": false,
+      "location": "KHI",
+      "logo": {
+        "id": "cmth8rv93000gmx6ke3n8fx4y",
+        "url": "/content/media/1788180959070-e1e034d2f5e8b4b5.png",
+        "thumbUrl": "/content/media/1788180959070-e1e034d2f5e8b4b5.png",
+        "mediumUrl": "/content/media/1788180959070-e1e034d2f5e8b4b5.png",
+        "alt": "Codefied logo",
+        "width": 200,
+        "height": 200,
+        "mimeType": "image/png"
+      }
+    },
+    {
+      "company": "Techtree.io",
+      "role": "UX Designer",
+      "description": null,
+      "highlights": [
+        "Designed UI for multiple websites across different projects and requirements.",
+        "Learned how to approach visual design, layout, spacing, typography, and hierarchy more intentionally.",
+        "Iterated on designs based on feedback and project requirements."
+      ],
+      "startDate": "Jun '25",
+      "endDate": "Jan '26",
+      "isCurrent": false,
+      "location": "KHI",
+      "logo": {
+        "id": "cmth8rw3w000hmx6kydwvh41q",
+        "url": "/content/media/1788180960231-55ff860974c37135.png",
+        "thumbUrl": "/content/media/1788180960231-55ff860974c37135.png",
+        "mediumUrl": "/content/media/1788180960231-55ff860974c37135.png",
+        "alt": "Techtree.io logo",
+        "width": 447,
+        "height": 447,
+        "mimeType": "image/png"
+      }
+    },
+    {
+      "company": "Improdata",
+      "role": "UI/UX Designer Intern",
+      "description": null,
+      "highlights": [
+        "Designed screens and user flows for web and mobile products, from wireframes to high-fidelity UI in Figma.",
+        "Built reusable components to keep layout, spacing, and typography consistent across screens.",
+        "Created clickable prototypes and handoff specs, and worked with developers to ship designs as intended."
+      ],
+      "startDate": "Jun '25",
+      "endDate": "Jan '26",
+      "isCurrent": false,
+      "location": "KHI",
+      "logo": {
+        "id": "cmth8rwwz000imx6kh2c0azqq",
+        "url": "/content/media/1788180961318-42514c65fce9588a.png",
+        "thumbUrl": "/content/media/1788180961318-42514c65fce9588a.png",
+        "mediumUrl": "/content/media/1788180961318-42514c65fce9588a.png",
+        "alt": "Improdata logo",
+        "width": 200,
+        "height": 200,
+        "mimeType": "image/png"
+      }
+    }
+  ],
+  "mentors": [
+    {
+      "name": "Tarib Ahmed",
+      "role": "COO - Techtree",
+      "tribute": "My brother, Tarib Ahmed, has been one of the most influential people in my life. More than a brother, he has been a mentor, guide, and constant source of support throughout my journey. From teaching me valuable lessons early on to helping me navigate challenges and opportunities, his advice and encouragement have shaped the way I think and grow. Through every high and low, he has always stood beside me, believing in me even when I doubted myself. Much of who I am today—both personally and professionally—is a reflection of the support, values, and confidence he helped instill in me.",
+      "linkedinUrl": null,
+      "photo": {
+        "id": "cmth8rg2n0003mx6ki9hn339e",
+        "url": "/content/media/1788180939424-affac877a66e14a5.png",
+        "thumbUrl": "/content/media/1788180939424-affac877a66e14a5.png",
+        "mediumUrl": "/content/media/1788180939424-affac877a66e14a5.png",
+        "alt": "Tarib Ahmed",
+        "width": 400,
+        "height": 400,
+        "mimeType": "image/png"
+      }
+    },
+    {
+      "name": "Talha Yasin",
+      "role": "Fractional Head of Design for SaaS & B2B Founders",
+      "tribute": "Talha Yasin was one of the people who helped shape the way I approach UI design. He taught me how to move beyond simply recreating existing interfaces and start thinking about creating new flows and experiences from scratch. Through his guidance and mentorship, I learned how to explore different design approaches, practice consistently, and understand the reasoning behind good UI decisions. His feedback pushed me to experiment, improve my visual thinking, and become more confident in my design process. A lot of the fundamentals I rely on today were strengthened through the time I spent learning and practicing under his mentorship.",
+      "linkedinUrl": null,
+      "photo": {
+        "id": "cmth8rhuy0005mx6k4oxd0b7c",
+        "url": "/content/media/1788180941691-9a0170e8c19aac3c.png",
+        "thumbUrl": "/content/media/1788180941691-9a0170e8c19aac3c.png",
+        "mediumUrl": "/content/media/1788180941691-9a0170e8c19aac3c.png",
+        "alt": "Mentor portrait",
+        "width": 338,
+        "height": 442,
+        "mimeType": "image/png"
+      }
+    },
+    {
+      "name": "Asad Anwer",
+      "role": "Co-founder - Bytecorp",
+      "tribute": "Asad Anwer played an important role in helping me understand UX and how design can be used to solve real-world problems. He taught me to look beyond the visuals and think deeply about users, their needs, behaviors, and the challenges they are trying to solve. His guidance helped me develop a stronger sense of direction when approaching design problems and understand how thoughtful design can turn user needs into meaningful experiences. He consistently pushed me to explore new ideas, learn new things, and keep improving my design thinking. Much of the way I approach UX today has been shaped by his guidance and mentorship.",
+      "linkedinUrl": null,
+      "photo": {
+        "id": "cmth8rgz10004mx6k4t9jslqm",
+        "url": "/content/media/1788180940608-eab246149784504e.png",
+        "thumbUrl": "/content/media/1788180940608-eab246149784504e.png",
+        "mediumUrl": "/content/media/1788180940608-eab246149784504e.png",
+        "alt": "Mentor portrait",
+        "width": 400,
+        "height": 400,
+        "mimeType": "image/png"
+      }
+    }
+  ],
+  "gallery": [],
+  "services": [],
+  "testimonials": [],
+  "projects": [
+    {
+      "title": "Shukar hai",
+      "slug": "shukar-hai-project",
+      "shortDescription": "A thoughtful donation experience that turns a simple contribution into something more personal and purposeful.",
+      "aspectRatio": "586/466",
+      "thumbnail": {
+        "id": "cmth8rjp00006mx6k35d06rtd",
+        "url": "/content/media/1788180942879-835055d9c040fed5.png",
+        "thumbUrl": "/content/media/1788180942879-835055d9c040fed5.png",
+        "mediumUrl": "/content/media/1788180942879-835055d9c040fed5.png",
+        "alt": "Shukar Hai case study cover",
+        "width": 1172,
+        "height": 932,
+        "mimeType": "image/png"
+      },
+      "featured": true,
+      "caseStudySlug": "shukar-hai"
+    },
+    {
+      "title": "CricPR",
+      "slug": "cricpr",
+      "shortDescription": "A digital scoring experience built to make live cricket scoring faster, clearer, and easier to manage.",
+      "aspectRatio": "675/466",
+      "thumbnail": {
+        "id": "cmth8rlvi0007mx6kcdi458fs",
+        "url": "/content/media/1788180945266-3a037b799b3d2b2d.png",
+        "thumbUrl": "/content/media/1788180945266-3a037b799b3d2b2d.png",
+        "mediumUrl": "/content/media/1788180945266-3a037b799b3d2b2d.png",
+        "alt": "CricPR project cover",
+        "width": 1350,
+        "height": 932,
+        "mimeType": "image/png"
+      },
+      "featured": true,
+      "caseStudySlug": "cric-pr"
+    },
+    {
+      "title": "Sprinto",
+      "slug": "sprinto",
+      "shortDescription": "A unified workspace for managing projects, people, operations, and everything in between.",
+      "aspectRatio": "675/466",
+      "thumbnail": {
+        "id": "cmth8rmx30008mx6kbu58n2a8",
+        "url": "/content/media/1788180948189-75d89a8b39618217.png",
+        "thumbUrl": "/content/media/1788180948189-75d89a8b39618217.png",
+        "mediumUrl": "/content/media/1788180948189-75d89a8b39618217.png",
+        "alt": "Sprinto project cover",
+        "width": 1350,
+        "height": 932,
+        "mimeType": "image/png"
+      },
+      "featured": true,
+      "caseStudySlug": null
+    },
+    {
+      "title": "Karo Car",
+      "slug": "karo-car",
+      "shortDescription": "Voice that finally works is here. Flow lets you create, code, message, and write at the speed of thought.",
+      "aspectRatio": "586/466",
+      "thumbnail": {
+        "id": "cmth8roxg0009mx6kiuvjyocn",
+        "url": "/content/media/1788180949649-bc8eacd385636298.png",
+        "thumbUrl": "/content/media/1788180949649-bc8eacd385636298.png",
+        "mediumUrl": "/content/media/1788180949649-bc8eacd385636298.png",
+        "alt": "Karo Car project cover",
+        "width": 1172,
+        "height": 932,
+        "mimeType": "image/png"
+      },
+      "featured": true,
+      "caseStudySlug": null
+    }
+  ],
+  "caseStudies": [
+    {
+      "slug": "cric-pr",
+      "title": "Cric PR",
+      "shortDescription": "A digital scoring experience built to make live cricket scoring faster, clearer, and easier to manage.",
+      "client": "Maaz"
+    },
+    {
+      "slug": "shukar-hai",
+      "title": "Shukar Hai",
+      "shortDescription": "A thoughtful donation experience that turns a simple contribution into something more personal and purposeful.",
+      "client": "Osamah Nasir"
+    }
+  ],
+  "seo": {
+    "defaults": {
+      "title": "Usaid Ahmed - UX Designer",
+      "description": "Usaid Ahmed — product designer. Design is my favorite thing to overthink.",
+      "ogImage": null
+    },
+    "homepage": {
+      "title": "Usaid Ahmed - UX Designer",
+      "description": "Usaid Ahmed — product designer. Design is my favorite thing to overthink.",
+      "canonicalUrl": null,
+      "noIndex": false,
+      "ogImage": null
+    },
+    "byProjectSlug": {
+      "shukar-hai-project": {
+        "title": "Usaid Ahmed - UX Designer",
+        "description": "Usaid Ahmed — product designer. Design is my favorite thing to overthink.",
+        "canonicalUrl": null,
+        "noIndex": false,
+        "ogImage": null
+      },
+      "cricpr": {
+        "title": "Usaid Ahmed - UX Designer",
+        "description": "Usaid Ahmed — product designer. Design is my favorite thing to overthink.",
+        "canonicalUrl": null,
+        "noIndex": false,
+        "ogImage": null
+      },
+      "sprinto": {
+        "title": "Usaid Ahmed - UX Designer",
+        "description": "Usaid Ahmed — product designer. Design is my favorite thing to overthink.",
+        "canonicalUrl": null,
+        "noIndex": false,
+        "ogImage": null
+      },
+      "karo-car": {
+        "title": "Usaid Ahmed - UX Designer",
+        "description": "Usaid Ahmed — product designer. Design is my favorite thing to overthink.",
+        "canonicalUrl": null,
+        "noIndex": false,
+        "ogImage": null
+      }
+    }
+  }
+}

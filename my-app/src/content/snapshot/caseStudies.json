@@ -1,0 +1,54 @@
+{
+  "cric-pr": {
+    "slug": "cric-pr",
+    "title": "Cric PR",
+    "shortDescription": "A digital scoring experience built to make live cricket scoring faster, clearer, and easier to manage.",
+    "client": "Maaz",
+    "industry": "Product",
+    "projectType": null,
+    "year": null,
+    "duration": "Jan - June 2025",
+    "role": "UI/UX Designer",
+    "team": null,
+    "prototypeUrl": null,
+    "heroTitle": "Cric PR",
+    "heroDescription": "A digital scoring experience built to make live cricket scoring faster, clearer, and easier to manage.",
+    "hero": {
+      "id": "cmth8rlvi0007mx6kcdi458fs",
+      "url": "/content/media/1788180945266-3a037b799b3d2b2d.png",
+      "thumbUrl": "/content/media/1788180945266-3a037b799b3d2b2d.png",
+      "mediumUrl": "/content/media/1788180945266-3a037b799b3d2b2d.png",
+      "alt": "CricPR project cover",
+      "width": 1350,
+      "height": 932,
+      "mimeType": "image/png"
+    },
+    "thumbnail": {
+      "id": "cmth8rlvi0007mx6kcdi458fs",
+      "url": "/content/media/1788180945266-3a037b799b3d2b2d.png",
+      "thumbUrl": "/content/media/1788180945266-3a037b799b3d2b2d.png",
+      "mediumUrl": "/content/media/1788180945266-3a037b799b3d2b2d.png",
+      "alt": "CricPR project cover",
+      "width": 1350,
+      "height": 932,
+      "mimeType": "image/png"
+    },
+    "status": "PUBLISHED",
+    "seo": {
+      "title": "Usaid Ahmed - UX Designer",
+      "description": "Usaid Ahmed — product designer. Design is my favorite thing to overthink.",
+      "canonicalUrl": null,
+      "noIndex": false,
+      "ogImage": null
+    },
+    "blocks": [
+      {
+        "id": "cmtrqttpa000al7042u002487",
+        "type": "TEXT",
+        "data": {
+          "content": ""
+        }
+      }
+    ]
+  }
+}

@@ -1,70 +1,27 @@
-import { useEffect, useState } from 'react'
-import { ConnectCta } from '../components/ConnectCta'
-import { SiteFooter } from '../components/SiteFooter'
-import { SiteHeader } from '../components/SiteHeader'
+import { useCmsCaseStudy, type CaseStudyLoad } from '../cms'
 import { WebCaseStudyTemplate } from '../components/caseStudy/template/WebCaseStudyTemplate'
-import type { CmsCaseStudy } from '../content/types'
+import { SiteFooter } from '../components/layout/SiteFooter'
+import { SiteHeader } from '../components/layout/SiteHeader'
+import { ConnectCta } from '../components/shared/ConnectCta'
+import { findSnapshotCaseStudy } from '../content/snapshot'
 import { handleLinkClick } from '../router'
 
 /**
- * A CMS-authored case study.
+ * A case study authored as content blocks.
  *
- * One request for the whole page: the API hydrates every block's media into the
- * same payload, so there is no per-block or per-image fetch. Shukar Hai keeps
- * its hand-built page — this route only handles studies that exist in the CMS.
+ * Shukar Hai keeps its hand-built page -- this route handles every other slug.
+ * The study comes from the CMS when the integration is on, and from the bundled
+ * snapshot otherwise (or when the CMS has nothing for the slug). A draft
+ * preview only ever comes from the CMS.
  */
 
-const API_BASE = import.meta.env.VITE_CMS_URL ?? ''
-const TIMEOUT_MS = 4000
-
-type Load =
-  | { state: 'loading' }
-  | { state: 'ready'; caseStudy: CmsCaseStudy; preview: boolean }
-  | { state: 'missing' }
-
-function looksLikeCaseStudy(value: unknown): value is CmsCaseStudy {
-  if (!value || typeof value !== 'object') return false
-  const candidate = value as Record<string, unknown>
-  return typeof candidate.title === 'string' && Array.isArray(candidate.blocks)
-}
-
 export function CaseStudy({ slug, previewToken }: { slug: string; previewToken?: string }) {
-  /* Seeded rather than set from inside the effect: with no CMS configured there
-     is nothing to fetch, and saying so via setState costs a render pass. */
-  const [load, setLoad] = useState<Load>(() =>
-    API_BASE ? { state: 'loading' } : { state: 'missing' },
-  )
-
-  useEffect(() => {
-    if (!API_BASE) return
-
-    const controller = new AbortController()
-    const timer = window.setTimeout(() => controller.abort(), TIMEOUT_MS)
-
-    // A preview token is the only way to reach an unpublished study, and it is
-    // minted by the CMS for an authenticated editor.
-    const url = previewToken
-      ? `${API_BASE}/api/v1/preview/${encodeURIComponent(previewToken)}`
-      : `${API_BASE}/api/v1/case-studies/${encodeURIComponent(slug)}`
-
-    fetch(url, { signal: controller.signal })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data) => {
-        const record = previewToken ? data?.caseStudy : data
-        setLoad(
-          looksLikeCaseStudy(record)
-            ? { state: 'ready', caseStudy: record, preview: Boolean(previewToken) }
-            : { state: 'missing' },
-        )
-      })
-      .catch(() => setLoad({ state: 'missing' }))
-      .finally(() => window.clearTimeout(timer))
-
-    return () => {
-      window.clearTimeout(timer)
-      controller.abort()
-    }
-  }, [slug, previewToken])
+  const remote = useCmsCaseStudy(slug, previewToken)
+  const bundled = previewToken ? null : findSnapshotCaseStudy(slug)
+  const load: CaseStudyLoad =
+    remote.state === 'missing' && bundled
+      ? { state: 'ready', caseStudy: bundled, preview: false }
+      : remote
 
   return (
     <>

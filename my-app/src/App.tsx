@@ -1,6 +1,6 @@
 import { useLayoutEffect } from "react";
-import { SignatureLoader } from "./components/SignatureLoader";
-import { ContentProvider } from "./content/ContentProvider";
+import { SignatureLoader } from "./components/layout/SignatureLoader";
+import { CmsContentProvider } from "./cms";
 import { About } from "./pages/About";
 import { Home } from "./pages/Home";
 import { CaseStudy } from "./pages/CaseStudy";
@@ -12,9 +12,9 @@ import { usePathname, useHash } from "./router";
    reaches the server, so a hash-routed URL could never carry per-page OG tags
    to a crawler — see docs/seo-limitation.md for why this file changed shape.
 
-   Shukar Hai keeps its hand-built page. Every other slug is rendered from CMS
-   blocks, so the original case study presentation is preserved untouched while
-   new ones come from the CMS. */
+   Shukar Hai keeps its hand-built page. Every other slug is rendered from
+   content blocks, so the original case study presentation is preserved
+   untouched while new ones are authored as content. */
 
 if (typeof history !== "undefined" && "scrollRestoration" in history) {
   history.scrollRestoration = "manual";
@@ -50,23 +50,24 @@ function App() {
     });
   }, [pathname, hash]);
 
-  /* The provider sits outside the loader so its request starts on the very
-     first frame, in parallel with the signature being drawn, rather than after
-     the loader finishes. */
+  /* The CMS provider is inert while the integration is off (src/cms/config.ts).
+     It sits outside the loader so that, when on, its request starts on the
+     very first frame, in parallel with the signature being drawn, rather than
+     after the loader finishes. */
   return (
-    <ContentProvider>
+    <CmsContentProvider>
       <SignatureLoader>
         {isShukarHai ? (
-        <ShukarHai />
-      ) : caseStudyRoute ? (
-        <CaseStudy slug={caseStudyRoute.slug} previewToken={caseStudyRoute.previewToken} />
-      ) : isAbout ? (
-        <About />
-      ) : (
-        <Home />
-      )}
+          <ShukarHai />
+        ) : caseStudyRoute ? (
+          <CaseStudy slug={caseStudyRoute.slug} previewToken={caseStudyRoute.previewToken} />
+        ) : isAbout ? (
+          <About />
+        ) : (
+          <Home />
+        )}
       </SignatureLoader>
-    </ContentProvider>
+    </CmsContentProvider>
   );
 }
 
