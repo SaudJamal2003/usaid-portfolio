@@ -525,10 +525,12 @@ export class CarouselEngine {
 
     // Keep going while Lenis is still easing a scroll or anything here
     // moves; otherwise sleep until input, a scroll or a resize wakes us.
+    // A redraw only counts while on screen: dirty is cleared by drawing, and
+    // setVisible(true) marks it again and wakes the loop.
     const lenisBusy =
       this.lenis !== null &&
       (this.lenis.isScrolling !== false || Math.abs(this.lenis.targetScroll - this.lenis.animatedScroll) > 0.5)
-    return lenisBusy || moving || this.dirty
+    return lenisBusy || moving || (this.visible && this.dirty)
   }
 
   /** Returns whether anything is still in motion. */
