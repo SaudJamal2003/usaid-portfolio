@@ -14,7 +14,12 @@ export type EggsState = {
       (WCAG 2.1.4). */
   shortcuts: boolean
   setShortcuts: (on: boolean) => void
+  /** Eggs 13 and 14: a page-wide mode, at most one at a time. */
+  mode: EggMode
+  setMode: (mode: EggMode) => void
 }
+
+export type EggMode = 'inspect' | 'critique' | null
 
 export const EggsContext = createContext<EggsState | null>(null)
 
@@ -28,6 +33,8 @@ export function useEggs(): EggsState {
       toast: () => {},
       shortcuts: false,
       setShortcuts: () => {},
+      mode: null,
+      setMode: () => {},
     }
   )
 }

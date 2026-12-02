@@ -6,6 +6,7 @@ import { handleLinkClick, navigate } from '../../router'
 import { useEggs } from '../context'
 import type { EggId } from '../registry'
 import { KITE_COMPACT_SHIFT, useCompact, useSceneFit } from '../../scene/layout'
+import { useTheme } from '../../theme/context'
 
 /* Eggs 5 to 11, set in the rooftop scene.
 
@@ -596,6 +597,93 @@ function RickshawEgg({ svgRef }: { svgRef: React.RefObject<SVGSVGElement | null>
   )
 }
 
+/* --------------------------------------------------------- 15. The stars */
+
+/* Seven stars that branch like a decision: one choice, then two, then four.
+   More options, longer to decide: Hick's law. Local units, origin top left. */
+const CONSTELLATION = [
+  { x: 0, y: 56 },
+  { x: 36, y: 28 },
+  { x: 36, y: 84 },
+  { x: 76, y: 12 },
+  { x: 76, y: 44 },
+  { x: 76, y: 68 },
+  { x: 76, y: 100 },
+]
+const LINKS: [number, number][] = [
+  [0, 1],
+  [0, 2],
+  [1, 3],
+  [1, 4],
+  [2, 5],
+  [2, 6],
+]
+
+/* Where it sits (hit area 96 x 112). Wide: between the headline's right
+   edge (x 747 at most, measured from 1024 to 2560px) and the kite's hit area
+   (x 868), below the header. Compact: between the moon's night positions
+   (x 606 to 829 and 951 to 1174), below the header, above the roof
+   props' hit areas on the shortest phones (y 343). */
+const STARS_AT = { wide: { x: 762, y: 132 }, compact: { x: 842, y: 200 } }
+
+function StarsEgg() {
+  const { markFound } = useEggs()
+  const { night, weather } = useTheme()
+  const compact = useCompact()
+  const [shown, setShown] = useState(false)
+  const line = filled(eggContent.hicksLawLine)
+  // Only on a night with stars out.
+  if (!night || (weather !== 'starry' && weather !== 'chaand-raat')) return null
+  const { x, y } = compact ? STARS_AT.compact : STARS_AT.wide
+  const reveal = (el: Element | null) => {
+    setShown(true)
+    markFound('stars', el)
+  }
+
+  return (
+    <g
+      transform={`translate(${x} ${y})`}
+      onPointerEnter={(e) => reveal(e.currentTarget)}
+      onPointerLeave={() => setShown(false)}
+      onFocus={(e) => reveal(e.currentTarget)}
+      onBlur={() => setShown(false)}
+    >
+      {shown && (
+        <g aria-hidden="true" className="egg-constellation" fill="none" stroke="var(--tod-night-stars)" strokeWidth="1.5" strokeLinecap="round" opacity="0.85">
+          {LINKS.map(([a, b]) => (
+            <path key={`${a}-${b}`} d={`M${CONSTELLATION[a].x} ${CONSTELLATION[a].y}L${CONSTELLATION[b].x} ${CONSTELLATION[b].y}`} pathLength={1} />
+          ))}
+        </g>
+      )}
+      {CONSTELLATION.map((star, i) => (
+        <circle key={i} cx={star.x} cy={star.y} r={i === 0 ? 3.2 : 2.4} style={{ fill: 'var(--tod-night-stars)' }} aria-hidden="true" />
+      ))}
+      {shown && (
+        <g aria-hidden="true" className="egg-pop font-hand" style={{ fill: 'var(--tod-night-stars)', fontWeight: 600 }}>
+          <text x={-6} y={128} style={{ fontSize: 24 }}>
+            Hick’s law
+          </text>
+          {line && (
+            // TODO(usaid) until the line is written: nothing is shown.
+            <text x={-6} y={152} style={{ fontSize: 19 }}>
+              {line}
+            </text>
+          )}
+        </g>
+      )}
+      <Hotspot
+        egg="stars"
+        label={shown ? `The stars spell out Hick’s law${line ? `: ${line}` : ''}` : 'Read the stars'}
+        x={-10}
+        y={0}
+        w={96}
+        h={112}
+        onActivate={(el) => (shown ? setShown(false) : reveal(el))}
+      />
+    </g>
+  )
+}
+
 /* ------------------------------------------------------------------ all */
 
 export function SceneEggs() {
@@ -610,6 +698,7 @@ export function SceneEggs() {
       aria-label="Rooftop"
       className="egg-layer pointer-events-none absolute inset-0 size-full touch-none"
     >
+      <StarsEgg />
       <KiteEgg svgRef={svgRef} />
       <ChaiEgg />
       <CrowsEgg svgRef={svgRef} />

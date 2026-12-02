@@ -8,6 +8,7 @@ import {
   MoonStar,
   SunMoon,
   RotateCcw,
+  Ruler,
   Star,
   Sun,
   ThermometerSun,
@@ -148,6 +149,25 @@ function ThemeSwitch() {
   )
 }
 
+/* Egg 13's dock entry: the ruler opens inspect mode (desktop dock only;
+   the egg needs a fine pointer). */
+function InspectToggle() {
+  const { mode, setMode } = useEggs()
+  const on = mode === 'inspect'
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      aria-label="Inspect mode"
+      className={ITEM}
+      onClick={() => setMode(on ? null : 'inspect')}
+      data-egg="inspect"
+    >
+      <Ruler {...ICON} />
+    </button>
+  )
+}
+
 function useKarachiClock() {
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
@@ -255,6 +275,7 @@ export function Dock() {
         <Divider />
         <WeatherMenu />
         <ThemeSwitch />
+        <InspectToggle />
         <Clock />
       </div>
 

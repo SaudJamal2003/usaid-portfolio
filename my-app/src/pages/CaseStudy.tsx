@@ -3,7 +3,6 @@ import { WebCaseStudyTemplate } from '../components/caseStudy/template/WebCaseSt
 import { SiteFooter } from '../components/layout/SiteFooter'
 import { SiteHeader } from '../components/layout/SiteHeader'
 import { SkyStrip } from '../scene/SkyStrip'
-import { ConnectCta } from '../components/shared/ConnectCta'
 import { findSnapshotCaseStudy } from '../content/snapshot'
 import { handleLinkClick } from '../router'
 
@@ -92,7 +91,6 @@ export function CaseStudy({ slug, previewToken }: { slug: string; previewToken?:
             </section>
           )}
 
-          <ConnectCta className="mt-[200px]" />
         </main>
       </div>
       <SiteFooter />

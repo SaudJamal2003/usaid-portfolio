@@ -1,4 +1,3 @@
-import { ConnectCta } from "../components/shared/ConnectCta";
 import { Hero } from "../components/home/Hero";
 import { Experience } from "../components/shared/Experience";
 import { ProofStrip } from "../components/home/ProofStrip";
@@ -28,7 +27,6 @@ export function Home() {
           <div className={COLUMN}>
             <Experience />
             <Testimonials />
-            <ConnectCta />
           </div>
         </main>
       </div>

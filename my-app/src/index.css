@@ -395,6 +395,37 @@
   transform: translateX(var(--rickshaw-x));
 }
 
+/* 13. Inspect mode: columns, the box under the pointer, its padding and
+   margin. Tints of the accent, positive and info tokens. */
+.inspect-column {
+  background: color-mix(in oklab, var(--accent) 9%, transparent);
+}
+
+.inspect-edge {
+  border-left: 1px dashed var(--accent);
+}
+
+.inspect-margin {
+  background: color-mix(in oklab, var(--accent) 22%, transparent);
+}
+
+.inspect-box {
+  outline: 1.5px solid var(--info);
+  background: color-mix(in oklab, var(--info) 10%, transparent);
+}
+
+.inspect-padding {
+  border-style: solid;
+  border-color: color-mix(in oklab, var(--positive) 30%, transparent);
+}
+
+/* 14. Critique mode: a marker nib for a cursor. */
+.critique-layer {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M4 24l3-8L20 3l5 5L12 21z' fill='%23ff8e63' stroke='%231f1a17' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M4 24l3-8 5 5z' fill='%231f1a17'/%3E%3C/svg%3E") 3 25,
+    crosshair;
+}
+
 /* Compact layout, phones in portrait (src/scene/layout.ts, same query):
    the stair door and the rickshaw move into the part of the frame a phone
    shows, and the kite drops below the header to the left of the sun's
@@ -440,6 +471,27 @@
     stroke-dashoffset: 0;
     opacity: 0;
     transform: translateY(-14px);
+  }
+}
+
+/* 15. The constellation draws itself in, line by line. */
+.egg-constellation path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: egg-draw var(--duration-settle) var(--ease-settle) forwards;
+}
+
+.egg-constellation path:nth-child(n + 3) {
+  animation-delay: 160ms;
+}
+
+.egg-constellation path:nth-child(n + 5) {
+  animation-delay: 320ms;
+}
+
+@keyframes egg-draw {
+  to {
+    stroke-dashoffset: 0;
   }
 }
 
@@ -521,6 +573,7 @@
   }
 
   .egg-steam path,
+  .egg-constellation path,
   .egg-six,
   .egg-pop {
     animation: none;

@@ -9,8 +9,12 @@ import { useEggs } from './context'
    time, in order. The single-key shortcuts are listed at the bottom, with a
    switch to turn them off (WCAG 2.1.4). */
 
-/* Shown on screens with a keyboard; the list grows with eggs 13 and 14. */
-const SHORTCUTS = [{ key: 'N', what: 'Day and night' }]
+/* Shown on screens with a keyboard. */
+const SHORTCUTS = [
+  { key: 'N', what: 'Day and night' },
+  { key: 'I', what: 'Inspect mode' },
+  { key: 'C', what: 'Critique mode' },
+]
 
 export function EggTracker() {
   const { eggs, found, shortcuts, setShortcuts } = useEggs()

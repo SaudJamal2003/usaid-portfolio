@@ -154,14 +154,23 @@ export function Hero() {
     /* The rooftop scene runs full-bleed across the top (--band-h). On desktop
        the tab row and the headline sit on its calm sky, in colours the theme
        engine picks to stay at 4.5:1; the intro, the actions and the portrait
-       sit on paper just below. The band never gets taller than half the
-       width (min(..., 50vw)), so the frame always shows the eggs' x 240 to
-       1360, tall tablets included. On phones the scene is a band on its own and
+       sit on paper just below.
+       Band height on desktop:
+       - at most half the width (min(..., 50vw)), so the frame always shows
+         the eggs' x 240 to 1360, tall tablets included;
+       - at least tall enough that the tabs and the three-line headline end
+         by 68% of the band, above every rooftop prop and hotspot: 96px top
+         padding + 40px tabs + 20px gap + 3 lines at 1.04 of the headline's
+         size, over 0.68. Only short laptops (1280 x 720, 1366 x 768) grow;
+       - at most 620px, or 35% of the width where that is more: the frame is
+         1600 x 560, so below 35vw a wide screen would crop the top of the sky
+         (and the kite and the stars with it).
+       On phones the scene is a band on its own and
        everything else stacks beneath it, portrait first. */
-    <section id="home" className="relative w-full [--band-h:36svh] lg:[--band-h:clamp(360px,min(64svh,50vw),620px)]">
+    <section id="home" className="relative w-full [--band-h:36svh] lg:[--band-h:clamp(max(360px,calc((156px_+_3.12_*_min(4.6vw,64px))_/_0.68)),min(64svh,50vw),max(620px,35vw))]">
       <Scene className="absolute inset-x-0 top-0 h-[var(--band-h)]" />
 
-      <div className="pointer-events-none relative mx-auto flex w-full max-w-page flex-col gap-10 px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-12 lg:px-8">
+      <div data-grid="Hero" className="pointer-events-none relative mx-auto flex w-full max-w-page flex-col gap-10 px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-12 lg:px-8">
         <div className="pt-[calc(var(--band-h)+24px)] lg:order-2">
           <Portrait src={portrait} noteIndex={index} />
         </div>

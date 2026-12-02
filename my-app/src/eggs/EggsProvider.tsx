@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { EggsContext, type EggsState } from './context'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { EggsContext, type EggMode, type EggsState } from './context'
+import { useKeyShortcut } from './useKeyShortcut'
 import { EGGS, type EggId } from './registry'
 import { useCompact } from '../scene/layout'
 
@@ -43,6 +44,18 @@ function loadShortcuts() {
   }
 }
 
+/* The two page-wide modes load on first use, not with the page. */
+const InspectMode = lazy(() => import('./modes/InspectMode'))
+const CritiqueMode = lazy(() => import('./modes/CritiqueMode'))
+
+/* I and C toggle the modes. Desktop only: eggs 13 and 14 need a keyboard
+   and a fine pointer. Inside the provider, which useKeyShortcut reads. */
+function ModeShortcuts({ mode, setMode }: { mode: EggMode; setMode: (m: EggMode) => void }) {
+  useKeyShortcut('i', () => setMode(mode === 'inspect' ? null : 'inspect'))
+  useKeyShortcut('c', () => setMode(mode === 'critique' ? null : 'critique'))
+  return null
+}
+
 const isTouch = () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
 
 type Reveal = { key: number; x: number; y: number }
@@ -55,6 +68,7 @@ export function EggsProvider({ children }: { children: ReactNode }) {
   const [touch] = useState(isTouch)
   const compact = useCompact()
   const [shortcuts, setShortcutsState] = useState(loadShortcuts)
+  const [mode, setModeState] = useState<EggMode>(null)
   const setShortcuts = useCallback((on: boolean) => {
     setShortcutsState(on)
     try {
@@ -109,11 +123,26 @@ export function EggsProvider({ children }: { children: ReactNode }) {
     later(() => setMessage((m) => (m === text ? '' : m)), TOAST_MS)
   }, [])
 
-  const value: EggsState = { eggs, found, markFound, toast, shortcuts, setShortcuts }
+  // Entering a mode is the find; leaving needs no ceremony.
+  const setMode = useCallback(
+    (next: EggMode) => {
+      setModeState(next)
+      if (next) markFound(next)
+    },
+    [markFound],
+  )
+
+  const value: EggsState = { eggs, found, markFound, toast, shortcuts, setShortcuts, mode, setMode }
 
   return (
     <EggsContext.Provider value={value}>
       {children}
+
+      {!touch && <ModeShortcuts mode={mode} setMode={setMode} />}
+      <Suspense fallback={null}>
+        {mode === 'inspect' && <InspectMode onExit={() => setMode(null)} />}
+        {mode === 'critique' && <CritiqueMode onExit={() => setMode(null)} />}
+      </Suspense>
 
       {reveal && (
         <span

@@ -1,5 +1,4 @@
 import { AboutIntro } from "../components/about/AboutIntro";
-import { ConnectCta } from "../components/shared/ConnectCta";
 import { Experience } from "../components/shared/Experience";
 import { LifeOutsideFigma } from "../components/about/LifeOutsideFigma";
 import { Mentors } from "../components/home/Mentors";
@@ -25,7 +24,6 @@ export function About() {
           {/* Moved here from the home page, unchanged. */}
           <hr className="mt-[100px] border-t border-hairline" />
           <Mentors />
-          <ConnectCta className="mt-[231px]" />
         </main>
       </div>
       <SiteFooter />

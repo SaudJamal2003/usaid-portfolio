@@ -1,4 +1,3 @@
-import { ConnectCta } from '../components/shared/ConnectCta'
 import { ShukarHaiChallenge } from '../components/shukarHai/ShukarHaiChallenge'
 import { ShukarHaiExplorations } from '../components/shukarHai/ShukarHaiExplorations'
 import { ShukarHaiGallery } from '../components/shukarHai/ShukarHaiGallery'
@@ -28,7 +27,6 @@ export function ShukarHai() {
           <ShukarHaiPrototype />
           <ShukarHaiGallery />
           <ShukarHaiTestimonial />
-          <ConnectCta className="mt-[434px]" />
         </main>
       </div>
       <SiteFooter />
