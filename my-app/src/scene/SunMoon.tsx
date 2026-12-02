@@ -1,8 +1,9 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import sunSvg from './layers/sun.svg?raw'
 import moonSvg from './layers/moon.svg?raw'
+import { useEggs } from '../eggs/context'
 import { useTheme } from '../theme/context'
-import { bodyPosition, formatHour, hourAtX } from '../theme/timeOfDay'
+import { bodyPosition, formatHour, hourAtX, BODY_HIT_RADIUS, type BodyTrack } from '../theme/timeOfDay'
 
 /* Egg 1: drag the sun (or the moon) across the sky to change the time of
    day. Also a keyboard slider: arrows move half an hour, Page Up and Down two
@@ -20,29 +21,39 @@ const inner = (svg: string) => svg.slice(svg.indexOf('>') + 1, svg.lastIndexOf('
 const SUN = inner(sunSvg)
 const MOON = inner(moonSvg)
 
-export function SunMoon() {
+export function SunMoon({ track }: { track: BodyTrack }) {
   const { t, setHour, weather } = useTheme()
   const svgRef = useRef<SVGSVGElement>(null)
   const dragging = useRef(false)
-  const { x, y, night } = bodyPosition(t)
+  const { x, y, night } = bodyPosition(t, track)
 
   const toHour = (clientX: number, clientY: number) => {
     const svg = svgRef.current
     const ctm = svg?.getScreenCTM()
     if (!svg || !ctm) return
     const point = new DOMPoint(clientX, clientY).matrixTransform(ctm.inverse())
-    setHour(hourAtX(point.x))
+    setHour(hourAtX(point.x, track))
   }
 
+  const { markFound } = useEggs()
+  const bodyRef = useRef<SVGGElement>(null)
+  const moved = useRef(false)
+
   const onPointerDown = (e: PointerEvent<SVGGElement>) => {
+    moved.current = false
     dragging.current = true
     svgRef.current?.setPointerCapture(e.pointerId)
     toHour(e.clientX, e.clientY)
   }
   const onPointerMove = (e: PointerEvent<SVGSVGElement>) => {
-    if (dragging.current) toHour(e.clientX, e.clientY)
+    if (dragging.current) {
+      moved.current = true
+      toHour(e.clientX, e.clientY)
+    }
   }
   const onPointerUp = () => {
+    // Egg 1 counts once the sun has actually been dragged somewhere.
+    if (dragging.current && moved.current) markFound('drag-sun', bodyRef.current)
     dragging.current = false
   }
 
@@ -53,11 +64,12 @@ export function SunMoon() {
       : e.key === 'PageUp' ? 2
       : e.key === 'PageDown' ? -2
       : null
-    if (e.key === 'Home') return (e.preventDefault(), setHour(0))
-    if (e.key === 'End') return (e.preventDefault(), setHour(23.99))
+    if (e.key === 'Home') return (e.preventDefault(), setHour(0), markFound('drag-sun', bodyRef.current))
+    if (e.key === 'End') return (e.preventDefault(), setHour(23.99), markFound('drag-sun', bodyRef.current))
     if (step === null) return
     e.preventDefault()
     setHour(t + step)
+    markFound('drag-sun', bodyRef.current)
   }
 
   const crescent = weather === 'chaand-raat'
@@ -74,6 +86,7 @@ export function SunMoon() {
       onPointerCancel={onPointerUp}
     >
       <g
+        ref={bodyRef}
         role="slider"
         tabIndex={0}
         aria-label={`Time of day. Drag the ${night ? 'moon' : 'sun'}, or use the arrow keys`}
@@ -88,7 +101,7 @@ export function SunMoon() {
         style={{ color: 'var(--scene-sun)' }}
       >
         {/* A generous invisible hit area around the disc. */}
-        <circle cx={x} cy={y} r={SIZE * 0.75} fill="transparent" />
+        <circle cx={x} cy={y} r={BODY_HIT_RADIUS} fill="transparent" />
         <circle className="scene-body-ring" cx={x} cy={y} r={SIZE * 0.42} fill="none" strokeWidth="3" />
         <svg
           x={x - SIZE / 2}
@@ -108,17 +121,17 @@ export function SunMoon() {
 
 /* Chaand raat's handwritten greeting, beside the crescent. Its own layer, in
    front of the skyline, so no tower cuts through it. */
-export function EidGreeting() {
+export function EidGreeting({ track }: { track: BodyTrack }) {
   const { t, weather } = useTheme()
   if (weather !== 'chaand-raat') return null
-  const { x, y } = bodyPosition(t)
+  const { x, y } = bodyPosition(t, track)
   return (
     <svg viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
       <text
         // Written on the side of the moon away from the headline.
-        x={x > 1200 ? x - 30 : x + 30}
+        x={x > (track.x0 + track.x1) / 2 ? x - 30 : x + 30}
         y={y + 58}
-        textAnchor={x > 1200 ? 'end' : 'start'}
+        textAnchor={x > (track.x0 + track.x1) / 2 ? 'end' : 'start'}
         className="font-hand"
         style={{ fill: 'var(--weather-fairy-warm)', fontSize: 34, fontWeight: 600 }}
         aria-hidden="true"

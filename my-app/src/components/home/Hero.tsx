@@ -26,7 +26,7 @@ function Actions({ children }: { children: ReactNode }) {
 function Portrait({ src, noteIndex }: { src: string; noteIndex: number }) {
   const sources = optimisedSources(src)
   return (
-    <div className="relative mx-auto w-3/5 max-w-[440px] lg:w-full">
+    <div className="pointer-events-auto relative mx-auto w-3/5 max-w-[440px] lg:w-full">
       {/* portrait-frame: paper under the photo in night mode (index.css). */}
       <div className="portrait-frame relative aspect-[574/511]">
         <picture>
@@ -48,7 +48,7 @@ function Portrait({ src, noteIndex }: { src: string; noteIndex: number }) {
           />
         </picture>
       </div>
-      <HeroNote notes={NOTES} index={noteIndex} className="absolute -top-4 -left-6 sm:-left-10 lg:-left-16 lg:top-0" />
+      <HeroNote notes={NOTES} index={noteIndex} className="absolute -top-4 -left-6 sm:-left-10 lg:top-0 lg:left-0 xl:-left-16" />
     </div>
   )
 }
@@ -154,12 +154,14 @@ export function Hero() {
     /* The rooftop scene runs full-bleed across the top (--band-h). On desktop
        the tab row and the headline sit on its calm sky, in colours the theme
        engine picks to stay at 4.5:1; the intro, the actions and the portrait
-       sit on paper just below. On phones the scene is a band on its own and
+       sit on paper just below. The band never gets taller than half the
+       width (min(..., 50vw)), so the frame always shows the eggs' x 240 to
+       1360, tall tablets included. On phones the scene is a band on its own and
        everything else stacks beneath it, portrait first. */
-    <section id="home" className="relative w-full [--band-h:36svh] lg:[--band-h:clamp(360px,64svh,620px)]">
+    <section id="home" className="relative w-full [--band-h:36svh] lg:[--band-h:clamp(360px,min(64svh,50vw),620px)]">
       <Scene className="absolute inset-x-0 top-0 h-[var(--band-h)]" />
 
-      <div className="relative mx-auto flex w-full max-w-page flex-col gap-10 px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-12 lg:px-8">
+      <div className="pointer-events-none relative mx-auto flex w-full max-w-page flex-col gap-10 px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-12 lg:px-8">
         <div className="pt-[calc(var(--band-h)+24px)] lg:order-2">
           <Portrait src={portrait} noteIndex={index} />
         </div>
@@ -171,7 +173,7 @@ export function Hero() {
             </h1>
           </AudienceTabs>
 
-          <div className="mt-8 lg:mt-10">
+          <div className="pointer-events-auto mt-8 lg:mt-10">
             <WorkedWith names={hero.workedWith} />
           </div>
         </div>

@@ -3,6 +3,7 @@ import { CmsContentProvider } from "./cms";
 import { Dock } from "./components/dock/Dock";
 import { ScenePreview } from "./components/dock/ScenePreview";
 import { ThemeProvider } from "./theme/ThemeProvider";
+import { EggsProvider } from "./eggs/EggsProvider";
 import { About } from "./pages/About";
 import { Home } from "./pages/Home";
 import { CaseStudy } from "./pages/CaseStudy";
@@ -58,6 +59,7 @@ function App() {
   return (
     <CmsContentProvider>
       <ThemeProvider>
+      <EggsProvider>
       {isShukarHai ? (
         <ShukarHai />
       ) : caseStudyRoute ? (
@@ -71,6 +73,7 @@ function App() {
       <ScenePreview />
       {/* Room under the footer so the floating dock never covers it. */}
       <div aria-hidden="true" className="h-24" />
+      </EggsProvider>
       </ThemeProvider>
     </CmsContentProvider>
   );

@@ -1,5 +1,6 @@
 import { handleLinkClick } from "../../router";
 import { SignatureMark } from "./SignatureMark";
+import { EggTracker } from "../../eggs/EggTracker";
 
 /* The slim top bar. The floating dock carries the navigation now; up here
    is only the signature (home) and a way to get in touch.
@@ -22,15 +23,20 @@ export function SiteHeader({ overScene = false }: SiteHeaderProps) {
       // Over the sky, the header is text on the sky too: the weather keeps
       // its particles and lightning off it, like the headline.
       {...(overScene && { "data-sky-zone": "" })}
-      className={`z-[var(--z-header)] w-full ${overScene ? "absolute inset-x-0 top-0 text-[var(--sky-ink)]" : "relative text-ink"}`}
+      className={`z-[var(--z-header)] w-full ${overScene ? "pointer-events-none absolute inset-x-0 top-0 text-[var(--sky-ink)]" : "relative text-ink"}`}
     >
       <div className="mx-auto flex h-[72px] w-full max-w-page items-center justify-between px-6 lg:px-8">
-        <a href="/" onClick={(e) => handleLinkClick(e, "/")} aria-label="Usaid, home" className="-ms-1 rounded-[8px] p-1">
+        <a href="/" onClick={(e) => handleLinkClick(e, "/")} aria-label="Usaid, home" className="pointer-events-auto -ms-1 rounded-[8px] p-1">
           <SignatureMark className="block h-[46px] w-[54px]" />
         </a>
-        <a href="#contact" onClick={(e) => handleLinkClick(e, "#contact")} className={LINK}>
-          Contact
-        </a>
+        {/* Over the scene the bar itself lets clicks through to the sky;
+            only its controls take them. */}
+        <div className="pointer-events-auto flex items-center gap-1">
+          <EggTracker />
+          <a href="#contact" onClick={(e) => handleLinkClick(e, "#contact")} className={LINK}>
+            Contact
+          </a>
+        </div>
       </div>
     </header>
   );

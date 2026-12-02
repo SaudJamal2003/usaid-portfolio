@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import skySvg from './layers/sky.svg?raw'
 import seaSvg from './layers/sea.svg?raw'
 import skylineSvg from './layers/skyline-clifton.svg?raw'
@@ -13,10 +13,12 @@ import crowsWireSvg from './layers/props-crows-wire.svg?raw'
 import kiteSvg from './layers/props-kite.svg?raw'
 import rickshawSvg from './layers/props-rickshaw.svg?raw'
 import { useTheme } from '../theme/context'
-import { paletteVars } from '../theme/timeOfDay'
+import { BODY_TRACK, BODY_TRACK_COMPACT, fitTrack, paletteVars } from '../theme/timeOfDay'
+import { HEADER_PX, useCompact, useSceneFit } from './layout'
 import { EidGreeting, SunMoon } from './SunMoon'
 import { WeatherCanvas } from './weather/WeatherCanvas'
 import { WeatherVeils } from './weather/WeatherVeils'
+import { SceneEggs } from '../eggs/scene/SceneEggs'
 
 /* The rooftop scene: Karachi at whatever hour the visitor is in.
 
@@ -34,7 +36,8 @@ function Layer({ svg, color, id }: { svg: string; color: string; id: string }) {
     <div
       aria-hidden="true"
       data-layer={id}
-      className="scene-layer absolute inset-0"
+      // Art only: clicks pass through to the sun and the egg hotspots.
+      className="scene-layer pointer-events-none absolute inset-0"
       style={{ color }}
       dangerouslySetInnerHTML={{ __html: svg }}
     />
@@ -46,9 +49,18 @@ const PROPS = [waterTankSvg, stairDoorSvg, dishTvSvg, chaiSvg, washingLineSvg, c
 export function Scene({ className = '' }: { className?: string }) {
   const { palette, weather, night } = useTheme()
   const vars = useMemo(() => paletteVars(palette), [palette])
+  const rootRef = useRef<HTMLDivElement>(null)
+  const compact = useCompact()
+  const { scale, top } = useSceneFit(rootRef)
+  // The sun's track for this layout, its peak kept below the header.
+  const track = useMemo(
+    () => fitTrack(compact ? BODY_TRACK_COMPACT : BODY_TRACK, scale, top, HEADER_PX),
+    [compact, scale, top],
+  )
 
   return (
     <div
+      ref={rootRef}
       // Positioned by the caller (the hero pins it behind its content);
       // relative only when no position is given.
       className={`scene overflow-hidden ${/\b(absolute|fixed|sticky)\b/.test(className) ? '' : 'relative'} ${className}`}
@@ -60,7 +72,7 @@ export function Scene({ className = '' }: { className?: string }) {
       role="presentation"
     >
       <Layer id="sky" svg={skySvg} color="var(--scene-sky-top)" />
-      <SunMoon />
+      <SunMoon track={track} />
       <Layer id="sea" svg={seaSvg} color="var(--scene-sea)" />
       <Layer id="skyline-clifton" svg={skylineSvg} color="var(--scene-skyline)" />
       <WeatherCanvas />
@@ -70,7 +82,8 @@ export function Scene({ className = '' }: { className?: string }) {
         <Layer key={i} id={`props-${i}`} svg={svg} color="var(--scene-props)" />
       ))}
       <WeatherVeils />
-      <EidGreeting />
+      <EidGreeting track={track} />
+      <SceneEggs />
     </div>
   )
 }

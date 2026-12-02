@@ -18,6 +18,8 @@ import { useContent } from '../../content/context'
 import { optimisedSources } from '../../content/media'
 import { contact, filled } from '../../content/site'
 import { handleLinkClick } from '../../router'
+import { useEggs } from '../../eggs/context'
+import { useKeyShortcut } from '../../eggs/useKeyShortcut'
 import { useTheme } from '../../theme/context'
 import { formatHour } from '../../theme/timeOfDay'
 import { DAY_WEATHER, NIGHT_WEATHER, WEATHER_LABEL, type Weather } from '../../theme/weather'
@@ -78,6 +80,7 @@ function Popover({ open, onClose, label, children }: { open: boolean; onClose: (
 }
 
 function WeatherMenu({ compact = false }: { compact?: boolean }) {
+  const { markFound } = useEggs()
   const { weather, setWeather, night } = useTheme()
   const [open, setOpen] = useState(false)
   const options = night ? NIGHT_WEATHER : DAY_WEATHER
@@ -104,8 +107,11 @@ function WeatherMenu({ compact = false }: { compact?: boolean }) {
               type="button"
               aria-pressed={weather === option}
               className={`${ITEM} justify-start`}
-              onClick={() => {
+              onClick={(e) => {
                 setWeather(option)
+                // Eggs 3 and 4: any weather, and chaand raat itself.
+                markFound('weather', e.currentTarget)
+                if (option === 'chaand-raat') markFound('chaand-raat', e.currentTarget)
                 setOpen(false)
               }}
             >
@@ -120,6 +126,7 @@ function WeatherMenu({ compact = false }: { compact?: boolean }) {
 }
 
 function ThemeSwitch() {
+  const { markFound } = useEggs()
   const { resolved, setMode } = useTheme()
   const dark = resolved === 'dark'
   return (
@@ -129,7 +136,10 @@ function ThemeSwitch() {
       aria-checked={dark}
       aria-label="Night mode"
       className={ITEM}
-      onClick={() => setMode(dark ? 'light' : 'dark')}
+      onClick={(e) => {
+        setMode(dark ? 'light' : 'dark')
+        markFound('day-night', e.currentTarget)
+      }}
       data-egg="day-night"
     >
       {/* One icon for the switch, distinct from the weather's sun. */}
@@ -196,7 +206,20 @@ function Divider() {
   return <span aria-hidden="true" className="mx-1 h-6 w-px bg-hairline-strong" />
 }
 
+/* N switches day and night from anywhere (egg 2's shortcut, listed in the
+   tracker's hint). The "found!" lands on whichever switch is on screen. */
+function useDayNightShortcut() {
+  const { markFound } = useEggs()
+  const { resolved, setMode } = useTheme()
+  useKeyShortcut('n', () => {
+    setMode(resolved === 'dark' ? 'light' : 'dark')
+    const shown = [...document.querySelectorAll('[data-egg="day-night"]')].find((el) => el.getClientRects().length > 0)
+    markFound('day-night', shown)
+  })
+}
+
 export function Dock() {
+  useDayNightShortcut()
   const content = useContent()
   const caseStudies = content?.projects.filter((p) => p.caseStudySlug).length ?? 1
   const whatsapp = filled(contact.whatsapp)

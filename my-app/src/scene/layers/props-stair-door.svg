@@ -1,8 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-props-stair-door">
-  <g fill="currentColor">
-    <path fill-rule="evenodd" d="M356 402h136v52H356zM390 414h28v40h-28z"/>
-    <rect x="350" y="396" width="148" height="8" rx="2"/>
+  <g id="stair-door">
+    <g fill="currentColor">
+      <path fill-rule="evenodd" d="M372 402h136v52H372zM406 414h28v40h-28z"/>
+      <rect x="366" y="396" width="148" height="8" rx="2"/>
+    </g>
+    <rect id="door-light" x="406" y="414" width="28" height="40" style="fill: var(--scene-window); opacity: var(--scene-window-alpha)"/>
+    <rect id="light-switch" x="440" y="424" width="6" height="10" rx="1" fill="currentColor"/>
   </g>
-  <rect id="door-light" x="390" y="414" width="28" height="40" style="fill: var(--scene-window); opacity: var(--scene-window-alpha)"/>
-  <rect id="light-switch" x="424" y="424" width="6" height="10" rx="1" fill="currentColor"/>
 </svg>

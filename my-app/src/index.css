@@ -331,6 +331,223 @@
   stroke: var(--sky-ink);
 }
 
+/* ---- Easter eggs (src/eggs) -------------------------------------------
+   Hotspots are invisible until focused, then ringed in the sky's ink so
+   the ring holds up on any sky. The egg layer itself lets clicks through. */
+.egg-hotspot {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.egg-hotspot:focus-visible {
+  outline: 2.5px solid var(--sky-ink);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+.egg-hotspot[role="slider"] {
+  cursor: grab;
+}
+
+/* 7. Crows fly off, up and away from the headline, and come back. */
+.scene #crows {
+  transition: transform 1.2s var(--ease-scrub);
+}
+
+.scene[data-crows="away"] #crows {
+  transform: translate(320px, -520px);
+}
+
+/* 5. The kite follows the drag; the layer's own string gives way to the
+   one the egg redraws. */
+.scene[data-kite="flying"] #kite {
+  transform: translate(var(--kite-dx, 0), var(--kite-dy, 0));
+}
+
+.scene[data-kite="flying"] #kite-string {
+  opacity: 0;
+}
+
+/* 10. The dish turns about its own centre. */
+.scene #dish {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(var(--dish-rot, 0deg));
+  transition: transform var(--duration-enter) var(--ease-settle);
+}
+
+/* 11. The rickshaw pulls up below the headline column and waits. */
+.scene {
+  --rickshaw-x: -480px;
+}
+
+.scene #rickshaw,
+.scene .egg-rickshaw-sign,
+.scene [data-egg="rickshaw"] {
+  transition:
+    transform 3s var(--ease-settle),
+    opacity var(--duration-enter) var(--ease-settle);
+}
+
+.scene[data-rickshaw="parked"] #rickshaw,
+.scene[data-rickshaw="parked"] .egg-rickshaw-sign,
+.scene[data-rickshaw="parked"] [data-egg="rickshaw"] {
+  transform: translateX(var(--rickshaw-x));
+}
+
+/* Compact layout, phones in portrait (src/scene/layout.ts, same query):
+   the stair door and the rickshaw move into the part of the frame a phone
+   shows, and the kite drops below the header to the left of the sun's
+   track. The water tank and its cricket bat stay out of frame. */
+@media (max-width: 1023px) and (max-aspect-ratio: 725/1000) {
+  .scene #stair-door,
+  .scene .egg-stair-door {
+    transform: translateX(100px);
+  }
+
+  .scene #kite-frame,
+  .scene .egg-kite-frame {
+    transform: translate(-360px, 90px);
+  }
+
+  .scene #rickshaw-lane,
+  .scene .egg-rickshaw-lane {
+    transform: translateX(-230px);
+  }
+}
+
+/* 6. Steam off the cup: three marker strokes that rise and fade. */
+.egg-steam path {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: egg-steam 1.8s var(--ease-settle) forwards;
+}
+
+.egg-steam path:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.egg-steam path:nth-child(3) {
+  animation-delay: 240ms;
+}
+
+@keyframes egg-steam {
+  60% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+/* 9. The ball goes for six, off to the left and out of the frame. */
+.egg-six {
+  animation: egg-six 1.1s var(--ease-scrub) forwards;
+}
+
+@keyframes egg-six {
+  50% {
+    transform: translate(-140px, -260px);
+  }
+  to {
+    transform: translate(-300px, -120px);
+    opacity: 0;
+  }
+}
+
+/* Handwritten lines that pop on in the scene. */
+.egg-pop {
+  animation: egg-pop var(--duration-enter) var(--ease-settle) both;
+}
+
+@keyframes egg-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* The "found!" reveal: lifts a little and fades. */
+.egg-found {
+  animation: egg-found 1.8s var(--ease-settle) forwards;
+}
+
+@keyframes egg-found {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  15% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  75% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+}
+
+/* 8. Load shedding: the lights go, then the UPS. */
+.egg-blackout {
+  animation: egg-blackout 2s linear forwards;
+}
+
+@keyframes egg-blackout {
+  from {
+    opacity: 0;
+  }
+  8%,
+  85% {
+    opacity: 0.92;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene #crows,
+  .scene #dish,
+  .scene #rickshaw,
+  .scene .egg-rickshaw-sign,
+  .scene [data-egg="rickshaw"] {
+    transition: none;
+  }
+
+  .egg-steam path,
+  .egg-six,
+  .egg-pop {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .egg-six {
+    opacity: 0;
+  }
+
+  /* Still shown, without the lift. */
+  .egg-found {
+    animation: egg-found-still 1.8s steps(1) forwards;
+  }
+
+  .egg-blackout {
+    animation: egg-found-still 2s steps(1) forwards;
+    opacity: 0.92;
+  }
+}
+
+@keyframes egg-found-still {
+  to {
+    opacity: 0;
+  }
+}
+
 /* The portrait sits on opaque white. Multiply melts it into the light
    paper; in night mode it gets a paper card of its own, until a
    transparent cutout exists (TODO(usaid) in site.ts). */

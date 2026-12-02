@@ -75,8 +75,10 @@ export function AudienceTabs({ audiences, children, skyClassName = '' }: Audienc
 
   return (
     <div>
-      <div data-sky-text className={skyClassName}>
-      <div role="tablist" aria-label="Who is this for" onKeyDown={onKeyDown} className="flex gap-6">
+      {/* The sky box is transparent over the scene, so only its contents
+          take clicks; the rest falls through to the sun and the eggs. */}
+      <div data-sky-text className={`pointer-events-none [&>*]:pointer-events-auto ${skyClassName}`}>
+      <div role="tablist" aria-label="Who is this for" onKeyDown={onKeyDown} className="flex w-fit gap-6">
         {audiences.map((audience, i) => {
           const selected = audience.id === active
           return (
@@ -108,7 +110,7 @@ export function AudienceTabs({ audiences, children, skyClassName = '' }: Audienc
       {children}
       </div>
 
-      <div className="mt-6 grid">
+      <div className="pointer-events-auto mt-6 grid">
         {audiences.map((audience) => {
           const selected = audience.id === active
           return (

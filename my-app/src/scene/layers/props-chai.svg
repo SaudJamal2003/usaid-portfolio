@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-props-chai">
-  <g fill="currentColor">
+  <g id="chai-cup" fill="currentColor">
     <path d="M971 422h18l-2 14h-14z"/>
     <path d="M989 425h4a4 4 0 0 1 0 8h-4v-2h4a2 2 0 0 0 0-4h-4z"/>
     <ellipse cx="980" cy="437" rx="12" ry="2.5"/>
