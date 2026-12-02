@@ -8,23 +8,32 @@ import { SiteHeader } from "../components/layout/SiteHeader";
 import { Stats } from "../components/home/Stats";
 import { Work } from "../components/home/Work";
 
+/* overflow-x-*clip*, not hidden: hidden computes overflow-y to auto, which
+   makes the div a scroll container and stops the Journey rail's sticky
+   viewport from ever pinning. clip cuts the same overflow without one. */
+const COLUMN = "mx-auto w-full max-w-[1440px] overflow-x-clip";
+
 export function Home() {
   return (
     <>
-      {/* overflow-x-*clip*, not hidden: hidden computes overflow-y to auto, which
-          makes this div a scroll container and stops the Journey rail's sticky
-          viewport from ever pinning. clip cuts the same overflow without one. */}
-      <div className="mx-auto w-full max-w-[1440px] overflow-x-clip bg-white font-sans text-ink antialiased">
-        <SiteHeader current="Home" />
+      <div className="bg-white font-sans text-ink antialiased">
+        <div className={COLUMN}>
+          <SiteHeader current="Home" />
+        </div>
         <main className="pt-[130px]">
-          <Hero />
-          <Stats />
+          <div className={COLUMN}>
+            <Hero />
+            <Stats />
+          </div>
+          {/* Outside the column: the case study carousel runs full-bleed. */}
           <Work />
-          <Journey />
-          <hr className="mt-[100px] border-t border-hairline" />
-          <Mentors />
-          <InTheirWords />
-          <ConnectCta />
+          <div className={COLUMN}>
+            <Journey />
+            <hr className="mt-[100px] border-t border-hairline" />
+            <Mentors />
+            <InTheirWords />
+            <ConnectCta />
+          </div>
         </main>
       </div>
       <SiteFooter />

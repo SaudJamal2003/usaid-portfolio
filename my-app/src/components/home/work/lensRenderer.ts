@@ -1,0 +1,289 @@
+/* Draws the carousel's cards onto one canvas, bent through a fixed lens at the
+   left and right edges of the screen ("the inside of a cylinder"), and
+   frosted out toward those edges.
+
+   Everything is driven by one screen-space quantity, the distance into the
+   lens `s`: 0 across the flat middle (at least half the screen, and always
+   the whole active card), rising to 1 at the screen edge. From it:
+   - the surface gets taller toward the edge (top edge curving up, bottom
+     edge curving down, like the inside wall of a cylinder),
+   - it's squeezed slightly sideways, as if turning toward the viewer,
+   - and the cover blurs (mip-biased taps, so it stays cheap).
+   Side cards stay fully opaque and run off the screen edge.
+   A card crossing into the lens is therefore half flat, half bent.
+
+   This module is loaded with a dynamic import, so OGL never lands in the
+   main bundle. */
+import { Mesh, Plane, Program, Renderer, Texture, Transform } from 'ogl'
+import { COVER_ZOOM } from './carouselEngine'
+
+const vertex = /* glsl */ `
+attribute vec3 position;
+attribute vec2 uv;
+
+uniform vec2 uViewport;  // canvas size, CSS px
+uniform vec2 uSize;      // card size, CSS px
+uniform float uX;        // card centre, CSS px right of the canvas centre
+uniform float uOffsetY;  // card centre, CSS px above the canvas centre
+uniform float uEdge;     // where the lens starts, as a fraction of the half-width
+uniform float uFlare;    // extra height at the screen edge (0.22 = 22% taller)
+uniform float uSqueeze;  // horizontal scale at the screen edge (1 = none)
+uniform float uWiden;    // this card's width scale, to close gaps at the edge
+
+varying vec2 vUv;
+varying vec2 vLocal;
+varying float vEdge;
+
+void main() {
+  vec2 local = position.xy * uSize;
+  float u = (uX + local.x * uWiden) / (uViewport.x * 0.5);
+  float au = abs(u);
+
+  float span = max(1.0 - uEdge, 0.001);
+  float d = max(au - uEdge, 0.0);
+  float s = min(d / span, 1.0);
+
+  // The bend follows s^2: zero slope where it starts (no kink against the
+  // flat middle) and steepening toward the screen edge, which is what makes
+  // the top and bottom edges read as curves. A smoothstep would ease out
+  // again at the edge and flatten them into straight trapezoid sides.
+  float bend = s * s;
+  float flare = 1.0 + uFlare * bend;
+
+  // Squeeze toward the edge without moving it: the offset s^2(1 - s) is 0
+  // where the lens starts (with zero slope) and 0 again at the screen edge,
+  // so the screen edge maps to itself and side cards always reach it. Its
+  // slope there is (1 - c), the squeeze. Past the edge nothing changes.
+  float c = 1.0 - uSqueeze;
+  float x = au;
+  if (d > 0.0 && d < span) x = au + c * span * s * s * (1.0 - s);
+
+  vUv = uv;
+  vLocal = local;
+  // The blur uses a smoothstep of the same distance.
+  vEdge = s * s * (3.0 - 2.0 * s);
+  gl_Position = vec4(
+    sign(u) * x,
+    (local.y * flare + uOffsetY) / (uViewport.y * 0.5),
+    0.0,
+    1.0
+  );
+}
+`
+
+const fragment = /* glsl */ `
+precision highp float;
+
+uniform sampler2D tMap;
+uniform vec2 uSize;
+uniform vec2 uImage;     // texture size, px
+uniform vec2 uFocus;     // object-position, 0..1 from the top-left
+uniform float uZoom;     // > 1 leaves room for the parallax shift
+uniform float uShift;    // parallax, in texture units
+uniform vec3 uBg;
+uniform float uLoaded;
+uniform float uRadius;
+uniform float uBlur;     // blur at the screen edge, CSS px
+
+varying vec2 vUv;
+varying vec2 vLocal;
+varying float vEdge;
+
+vec3 tap(vec2 uv, float bias) {
+  return texture2D(tMap, clamp(uv, 0.0, 1.0), bias).rgb;
+}
+
+void main() {
+  // object-fit: cover, then zoomed in about the focus point.
+  float cardAspect = uSize.x / uSize.y;
+  float imageAspect = uImage.x / uImage.y;
+  vec2 scale = imageAspect > cardAspect
+    ? vec2(cardAspect / imageAspect, 1.0)
+    : vec2(1.0, imageAspect / cardAspect);
+  scale /= uZoom;
+  // The texture is uploaded flipped, so v runs bottom-to-top.
+  vec2 focus = vec2(uFocus.x, 1.0 - uFocus.y);
+  vec2 uv = vUv * scale + (1.0 - scale) * focus + vec2(uShift, 0.0);
+
+  // Frosted edge. Blur grows with e^2, so the inner part of a side card
+  // stays nearly sharp and the blur gathers toward the screen edge.
+  float blurPx = uBlur * vEdge * vEdge;
+  vec3 color;
+  if (blurPx < 0.35) {
+    color = tap(uv, 0.0);
+  } else {
+    vec2 r = blurPx * scale / uSize;           // blur radius, texture units
+    float bias = log2(max(1.0, blurPx * 0.5)); // pre-blur from a smaller mip
+    vec3 sum = tap(uv, bias) * 2.0;
+    for (int i = 0; i < 8; i++) {
+      float a = float(i) * 0.785398;           // 45 degree steps
+      vec2 dir = vec2(cos(a), sin(a));
+      vec2 dir2 = vec2(cos(a + 0.392699), sin(a + 0.392699));
+      sum += tap(uv + dir * r, bias);
+      sum += tap(uv + dir2 * r * 0.5, bias) * 1.5;
+    }
+    color = sum / 22.0;
+  }
+  color = mix(uBg, color, uLoaded);
+
+  // Rounded corners, measured on the unbent card so they bend with it.
+  vec2 q = abs(vLocal) - uSize * 0.5 + uRadius;
+  float dist = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uRadius;
+  float alpha = clamp(0.5 - dist, 0.0, 1.0);
+
+  gl_FragColor = vec4(color, alpha);
+}
+`
+
+export type LensCard = {
+  src: string
+  background: string
+  focus: { x: number; y: number }
+  /** Crop zoom inside the card; COVER_ZOOM unless the cover needs more. */
+  zoom: number
+}
+
+export type LensFrame = {
+  /** Canvas size, CSS px. */
+  width: number
+  height: number
+  cardWidth: number
+  cardHeight: number
+  /** Card centre, CSS px above the canvas centre. */
+  offsetY: number
+  /** Each card's centre, CSS px right of the canvas centre, in card order. */
+  offsets: number[]
+  /** Each card's distance from the centre in cards, for the parallax. */
+  distances: number[]
+  /** Each card's width scale (1 = as laid out). */
+  widths: number[]
+  edge: number
+  flare: number
+  squeeze: number
+  blur: number
+}
+
+/* The parallax drifts the cover by at most the margin the default zoom
+   leaves; covers zoomed further keep the extra margin as a safe crop. */
+const MAX_SHIFT = (1 - 1 / COVER_ZOOM) / 2
+
+function hexToRgb(hex: string): [number, number, number] {
+  const n = parseInt(hex.replace('#', ''), 16)
+  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
+}
+
+export class LensRenderer {
+  readonly canvas: HTMLCanvasElement
+  private renderer: Renderer
+  private scene = new Transform()
+  private meshes: Mesh[] = []
+  private disposed = false
+
+  /** onCardReady fires once a card's cover is uploaded, so the HTML image
+      underneath can be hidden. */
+  constructor(cards: LensCard[], onCardReady: (index: number) => void) {
+    this.renderer = new Renderer({
+      dpr: Math.min(window.devicePixelRatio || 1, 2),
+      alpha: true,
+      antialias: true,
+      powerPreference: 'high-performance',
+    })
+    const gl = this.renderer.gl
+    gl.clearColor(0, 0, 0, 0)
+    this.canvas = gl.canvas as HTMLCanvasElement
+
+    // Height is linear in y, so one row of segments bends exactly; the 64
+    // columns are what make the curve smooth.
+    const geometry = new Plane(gl, { width: 1, height: 1, widthSegments: 64, heightSegments: 1 })
+
+    cards.forEach((card, index) => {
+      // Trilinear mipmaps: the blur reads pre-shrunk levels, so it stays a
+      // handful of taps instead of a wide kernel.
+      const texture = new Texture(gl, {
+        flipY: true,
+        generateMipmaps: true,
+        minFilter: gl.LINEAR_MIPMAP_LINEAR,
+        magFilter: gl.LINEAR,
+      })
+      const program = new Program(gl, {
+        vertex,
+        fragment,
+        transparent: true,
+        cullFace: false,
+        depthTest: false,
+        depthWrite: false,
+        uniforms: {
+          tMap: { value: texture },
+          uViewport: { value: [1, 1] },
+          uSize: { value: [1, 1] },
+          uX: { value: 0 },
+          uOffsetY: { value: 0 },
+          uEdge: { value: 0.6 },
+          uFlare: { value: 0 },
+          uSqueeze: { value: 1 },
+          uWiden: { value: 1 },
+          uBlur: { value: 0 },
+          uImage: { value: [1, 1] },
+          uFocus: { value: [card.focus.x, card.focus.y] },
+          uZoom: { value: card.zoom },
+          uShift: { value: 0 },
+          uBg: { value: hexToRgb(card.background) },
+          uLoaded: { value: 0 },
+          uRadius: { value: 12 },
+        },
+      })
+      const mesh = new Mesh(gl, { geometry, program })
+      mesh.setParent(this.scene)
+      this.meshes.push(mesh)
+
+      const image = new Image()
+      image.decoding = 'async'
+      image.src = card.src
+      image
+        .decode()
+        .then(() => {
+          if (this.disposed) return
+          texture.image = image
+          program.uniforms.uImage.value = [image.naturalWidth, image.naturalHeight]
+          program.uniforms.uLoaded.value = 1
+          onCardReady(index)
+        })
+        .catch(() => {
+          /* Leave the solid card colour; the HTML image stays visible. */
+        })
+    })
+  }
+
+  render(frame: LensFrame) {
+    if (this.disposed) return
+    const { width, height } = frame
+    if (this.renderer.width !== width || this.renderer.height !== height) {
+      this.renderer.setSize(width, height)
+    }
+    const offscreen = width / 2 + (frame.cardWidth / 2) * 1.5
+    this.meshes.forEach((mesh, i) => {
+      const x = frame.offsets[i]
+      // Skip cards wholly off screen.
+      mesh.visible = Math.abs(x) < offscreen
+      const u = mesh.program.uniforms
+      u.uViewport.value = [width, height]
+      u.uSize.value = [frame.cardWidth, frame.cardHeight]
+      u.uX.value = x
+      u.uOffsetY.value = frame.offsetY
+      u.uEdge.value = frame.edge
+      u.uFlare.value = frame.flare
+      u.uSqueeze.value = frame.squeeze
+      u.uWiden.value = frame.widths[i]
+      u.uBlur.value = frame.blur
+      const d = Math.max(-1, Math.min(1, frame.distances[i]))
+      u.uShift.value = d * MAX_SHIFT
+    })
+    this.renderer.render({ scene: this.scene })
+  }
+
+  dispose() {
+    this.disposed = true
+    this.renderer.gl.getExtension('WEBGL_lose_context')?.loseContext()
+    this.canvas.remove()
+  }
+}

@@ -1,0 +1,337 @@
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import Lenis from 'lenis'
+import 'lenis/dist/lenis.css'
+import { handleLinkClick } from '../../../router'
+import { CarouselEngine, COVER_ZOOM } from './carouselEngine'
+import type { ProjectMeta } from './projectMeta'
+
+export type CarouselProject = {
+  slug: string
+  name: string
+  description: string
+  cover: string
+  /** Case study page, where one has been built. */
+  href?: string
+  meta: ProjectMeta
+}
+
+const DEFAULT_FOCUS = { x: 0.5, y: 0.5 }
+/* --color-shell: the card colour for a project with no entry in PROJECT_META. */
+const DEFAULT_BACKGROUND = '#f2f2f2'
+/* Scroll distance per card while pinned, in viewport heights. */
+const SCROLL_PER_CARD_SVH = 80
+
+function prefersReducedMotion() {
+  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+}
+
+/** The caption sentence, with its highlight phrase picked out when present. */
+function Result({ text, highlight }: { text: string; highlight?: string }) {
+  const at = highlight ? text.indexOf(highlight) : -1
+  if (!highlight || at < 0) return <>{text}</>
+  return (
+    <>
+      {text.slice(0, at)}
+      <mark className="rounded-[4px] bg-accent/15 px-[3px] text-accent-deep [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">
+        {highlight}
+      </mark>
+      {text.slice(at + highlight.length)}
+    </>
+  )
+}
+
+/* Pinned (default): the section sticks for (n - 1) x 80svh of scroll and the
+   page scroll moves the carousel, through the WebGL lens.
+   prefers-reduced-motion: none of that, just a flat swipeable carousel. */
+export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] }) {
+  const n = projects.length
+  const [active, setActive] = useState(0)
+  const [pinned] = useState(() => !prefersReducedMotion())
+
+  const wrapperRef = useRef<HTMLDivElement>(null)
+  const pinRef = useRef<HTMLDivElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const canvasHostRef = useRef<HTMLDivElement>(null)
+  const cursorRef = useRef<HTMLDivElement>(null)
+  const slideRefs = useRef<HTMLDivElement[]>([])
+  const cardRefs = useRef<HTMLElement[]>([])
+  const imageRefs = useRef<HTMLImageElement[]>([])
+  const captionRefs = useRef<HTMLDivElement[]>([])
+  const engineRef = useRef<CarouselEngine | null>(null)
+
+  /* The engine is rebuilt only when the set of projects changes. */
+  const projectKey = projects.map((p) => `${p.slug}|${p.cover}`).join(',')
+
+  useEffect(() => {
+    const pin = pinRef.current
+    const stage = stageRef.current
+    const canvasHost = canvasHostRef.current
+    const cursor = cursorRef.current
+    if (!pin || !stage || !canvasHost || !cursor || n === 0) return
+
+    /* Smooth page scroll for the home page. Ticked by the engine's frame
+       loop (autoRaf off), so the page has exactly one rAF loop. Held off
+       while the intro loader has the page locked. */
+    const lenis = pinned
+      ? new Lenis({
+          autoRaf: false,
+          lerp: 0.1,
+          virtualScroll: () => document.body.style.overflow !== 'hidden',
+        })
+      : null
+
+    const engine = new CarouselEngine(
+      {
+        wrapper: pinned ? wrapperRef.current : null,
+        pin,
+        stage,
+        canvasHost,
+        cursor,
+        slides: slideRefs.current.slice(0, n),
+        cards: cardRefs.current.slice(0, n),
+        images: imageRefs.current.slice(0, n),
+        captions: captionRefs.current.slice(0, n),
+      },
+      {
+        pinned,
+        lenis,
+        cards: projects.map((p) => ({
+          src: p.cover,
+          background: p.meta.background ?? DEFAULT_BACKGROUND,
+          focus: p.meta.focus ?? DEFAULT_FOCUS,
+          zoom: p.meta.zoom ?? COVER_ZOOM,
+        })),
+        onActiveChange: setActive,
+      },
+    )
+    engineRef.current = engine
+
+    /* WebGL (and OGL with it) loads only once the section is getting close,
+       so it costs the first paint nothing. */
+    const approach = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          approach.disconnect()
+          void engine.enableLens()
+        }
+      },
+      { rootMargin: '600px 0px' },
+    )
+    approach.observe(pin)
+
+    /* Per-frame work pauses whenever the stage is off screen. */
+    const visibility = new IntersectionObserver((entries) => {
+      engine.setVisible(entries[entries.length - 1].isIntersecting)
+    })
+    visibility.observe(pin)
+
+    return () => {
+      approach.disconnect()
+      visibility.disconnect()
+      engine.dispose()
+      lenis?.destroy()
+      engineRef.current = null
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- projectKey stands in for projects
+  }, [projectKey, n, pinned])
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault()
+      engineRef.current?.next()
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault()
+      engineRef.current?.prev()
+    }
+  }
+
+  if (n === 0) return null
+  const current = projects[active]
+
+  return (
+    <div
+      ref={wrapperRef}
+      style={pinned ? { height: `calc(100svh + ${(n - 1) * SCROLL_PER_CARD_SVH}svh)` } : undefined}
+    >
+      <div
+        ref={pinRef}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Case studies"
+        aria-describedby="case-carousel-help"
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+        className={`case-carousel outline-none focus-visible:[&_[data-active=true]_[data-card]]:outline-3 focus-visible:[&_[data-active=true]_[data-card]]:outline-offset-4 focus-visible:[&_[data-active=true]_[data-card]]:outline-ink ${
+          pinned ? 'sticky top-0 h-[100svh] overflow-hidden' : 'case-carousel--free relative'
+        }`}
+      >
+        <p id="case-carousel-help" className="sr-only">
+          {pinned
+            ? 'Scroll, or use the left and right arrow keys, to move between case studies.'
+            : 'Use the left and right arrow keys to move between case studies.'}
+        </p>
+
+        <div
+          ref={stageRef}
+          className="case-carousel__stage relative grid touch-pan-y select-none [@media(pointer:fine)]:cursor-none"
+        >
+          {projects.map((project, i) => {
+            const isActive = i === active
+            const focus = project.meta.focus ?? DEFAULT_FOCUS
+            const result = project.meta.result ?? project.description
+            const Card = project.href ? 'a' : 'div'
+            const label = project.href
+              ? `Open the ${project.name} case study`
+              : `${project.name}, case study coming soon`
+
+            return (
+              <div
+                key={project.slug}
+                ref={(el) => {
+                  if (el) slideRefs.current[i] = el
+                }}
+                data-slide-index={i}
+                data-active={isActive}
+                role="group"
+                aria-roledescription="slide"
+                aria-label={`${project.name}, ${i + 1} of ${n}`}
+                aria-hidden={!isActive}
+                className="relative col-start-1 row-start-1 w-[var(--cw)] justify-self-center will-change-transform"
+              >
+                <Card
+                  ref={(el: HTMLElement | null) => {
+                    if (el) cardRefs.current[i] = el
+                  }}
+                  data-card
+                  {...(project.href && {
+                    href: project.href,
+                    onClick: (e: MouseEvent<HTMLElement>) => handleLinkClick(e, project.href!),
+                  })}
+                  aria-label={label}
+                  tabIndex={isActive && project.href ? 0 : -1}
+                  className="block h-[var(--ch)] w-full overflow-hidden rounded-[12px] outline-offset-4 focus-visible:outline-3 focus-visible:outline-ink"
+                  style={{ backgroundColor: project.meta.background ?? DEFAULT_BACKGROUND }}
+                >
+                  <img
+                    ref={(el) => {
+                      if (el) imageRefs.current[i] = el
+                    }}
+                    src={project.cover}
+                    alt={`${project.name} case study cover`}
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                    className="size-full object-cover"
+                    style={{
+                      objectPosition: `${focus.x * 100}% ${focus.y * 100}%`,
+                      // Same crop as the WebGL texture, so the hand-over is seamless.
+                      transform: `scale(${project.meta.zoom ?? COVER_ZOOM})`,
+                      transformOrigin: `${focus.x * 100}% ${focus.y * 100}%`,
+                    }}
+                  />
+                </Card>
+
+                <div
+                  ref={(el) => {
+                    if (el) captionRefs.current[i] = el
+                  }}
+                  data-caption
+                  className="mt-[18px] flex flex-col gap-[12px] md:flex-row md:items-start md:justify-between md:gap-[40px]"
+                >
+                  <div className="flex shrink-0 flex-col gap-[10px]">
+                    <div className="flex items-center gap-[8px]">
+                      {project.meta.logo && (
+                        <img
+                          src={project.meta.logo.src}
+                          width={project.meta.logo.width}
+                          height={project.meta.logo.height}
+                          alt=""
+                          className="h-[24px] w-auto"
+                        />
+                      )}
+                      <h3 className="font-display text-[22px] font-medium leading-[1] tracking-[-0.0173em] text-black md:text-[24px]">
+                        {project.name}
+                      </h3>
+                    </div>
+                    {project.meta.tags && project.meta.tags.length > 0 && (
+                      <ul className="flex flex-wrap gap-[6px]" aria-label="Tags">
+                        {project.meta.tags.map((tag) => (
+                          <li
+                            key={tag}
+                            className="rounded-[6px] bg-shell px-[8px] py-[3px] text-[13px] font-medium leading-[18px] text-body"
+                          >
+                            {tag}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                  {result && (
+                    <p className="text-[16px] font-medium leading-[1.45] text-ink md:max-w-[52%] md:text-[clamp(16px,1.3vw,19px)]">
+                      <Result text={result} highlight={project.meta.highlight} />
+                    </p>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+        </div>
+
+        {/* The bent, frosted cards. Covers the whole pinned stage, above the
+            HTML, and never takes the pointer. */}
+        <div
+          ref={canvasHostRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10"
+        />
+
+        <div className="relative z-20 mt-[28px] flex items-center justify-center gap-[12px]">
+          <button
+            type="button"
+            onClick={() => engineRef.current?.prev()}
+            className="sr-only rounded-full bg-ink px-[12px] py-[6px] text-[14px] font-medium text-white focus-visible:not-sr-only"
+          >
+            Previous case study
+          </button>
+          <div className="flex items-center gap-[6px]" aria-hidden="true">
+            {projects.map((project, i) => (
+              <span
+                key={project.slug}
+                onClick={() => engineRef.current?.goTo(i)}
+                className={`h-[6px] cursor-pointer rounded-full transition-[width,background-color] duration-500 ease-out ${
+                  i === active ? 'w-[30px] bg-ink' : 'w-[6px] bg-chip hover:bg-muted'
+                }`}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={() => engineRef.current?.next()}
+            className="sr-only rounded-full bg-ink px-[12px] py-[6px] text-[14px] font-medium text-white focus-visible:not-sr-only"
+          >
+            Next case study
+          </button>
+        </div>
+
+        <p className="sr-only" aria-live="polite">
+          {`${current.name}, ${active + 1} of ${n}`}
+        </p>
+
+        {/* Dot cursor. Fine pointers only; the engine moves it. Over the
+            settled centre card it grows into the old hover label. */}
+        <div
+          ref={cursorRef}
+          aria-hidden="true"
+          data-visible="false"
+          data-label="false"
+          className="case-cursor pointer-events-none fixed left-0 top-0 z-50 hidden [@media(pointer:fine)]:block"
+        >
+          <span className="case-cursor__dot" />
+          <span className="case-cursor__label whitespace-nowrap rounded-full bg-black px-4 py-2 text-[15px] font-medium text-white shadow-lg">
+            {current.href ? 'Click me 👆🏻' : 'Coming soon 👀'}
+          </span>
+        </div>
+      </div>
+    </div>
+  )
+}

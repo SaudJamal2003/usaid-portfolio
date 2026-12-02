@@ -10,3 +10,7 @@
 
 # Agent-local config: contains absolute symlinks specific to this machine.
 .claude/
+
+# Reference screenshots of other people's sites, used only for comparison.
+carousel-reference/
+carousel-reference.zip

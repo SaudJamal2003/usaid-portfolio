@@ -200,3 +200,104 @@
     border-bottom-right-radius: 10px;
   }
 }
+
+/* Case study carousel. Card size is pure CSS, worked out from the stage's
+   own width (and capped by the viewport height, so card + caption +
+   indicator always fit in one screen while pinned). The space is reserved
+   before any script runs, so nothing shifts; the engine reads these sizes
+   back rather than computing its own.
+   At 1400 x 900: a 790 x 395 card whose top sits ~48px under the nav --
+   enough that the side cards' taller edges (+11% each way at the screen
+   edge) still clear the fixed header. */
+.case-carousel {
+  container-type: inline-size;
+}
+
+.case-carousel__stage {
+  --nav: 130px; /* SiteHeader height; it's fixed over everything */
+  /* 56.4% of the width all the way up: on wide screens a narrower card would
+     leave the screen edges empty mid-scroll. Capped by height so it fits. */
+  --cw: min(56.4cqw, 1100px, calc((100svh - var(--nav) - 330px) * 2));
+  --ch: calc(var(--cw) / 2);
+  padding-top: calc(var(--nav) + max(clamp(24px, 4.5svh, 48px), calc(var(--ch) * 0.12)));
+}
+
+@container (max-width: 767px) {
+  .case-carousel__stage {
+    --cw: min(88cqw, calc((100svh - var(--nav) - 360px) * 1.8));
+    --ch: calc(var(--cw) / 1.8);
+    padding-top: calc(var(--nav) + 24px);
+  }
+}
+
+/* Not pinned (reduced motion): sits in the page flow, no room for the nav. */
+.case-carousel--free .case-carousel__stage {
+  padding-top: 0;
+}
+
+/* While WebGL draws the cards, the HTML card underneath is only a hit area
+   and focus ring: no fill, or it would show through the frosted edges. */
+.case-carousel__stage[data-lens] [data-card] {
+  background-color: transparent !important;
+}
+
+.case-carousel__stage[data-dragging] {
+  cursor: grabbing;
+}
+
+@media (pointer: fine) {
+  .case-carousel__stage[data-dragging] {
+    cursor: none;
+  }
+}
+
+/* The dot cursor. Positioned by transform from the engine; the dot and the
+   label share a centre, so the dot appears to grow into the label. */
+.case-cursor {
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+
+.case-cursor[data-visible="true"] {
+  opacity: 1;
+}
+
+.case-cursor__dot,
+.case-cursor__label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease-out;
+}
+
+.case-cursor__dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--color-accent);
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.case-cursor__label {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.2);
+}
+
+.case-cursor[data-label="true"] .case-cursor__dot {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(3);
+}
+
+.case-cursor[data-label="true"] .case-cursor__label {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .case-cursor__dot,
+  .case-cursor__label {
+    transition: opacity 150ms ease-out;
+  }
+}
