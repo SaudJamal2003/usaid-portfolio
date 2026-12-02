@@ -7,10 +7,10 @@ import { CMS_URL } from './config'
 /**
  * Fetches published CMS content once, at mount.
  *
- * The request rides inside the SignatureLoader's window. The loader draws for
- * 2500ms and holds for 500ms with the site already mounted behind it, so on any
- * reasonable connection the content has landed before the reveal and nothing
- * pops in. The loader is not an obstacle to work around — it is the budget.
+ * Note: this used to ride inside the full-screen signature loader's three
+ * seconds, which hid any content swap. That loader is gone (the page shows on
+ * the first frame), so if the integration is switched back on, CMS content
+ * that differs from the snapshot will visibly replace it after first paint.
  *
  * If the CMS is slow or down, the timeout fires, `content` stays null, and
  * useContent() falls back to the bundled snapshot. A CMS outage must never be

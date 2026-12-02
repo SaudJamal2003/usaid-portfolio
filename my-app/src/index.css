@@ -42,6 +42,8 @@
   --accent-ink: var(--on-accent);
   --accent-text: #b4501f;
   --accent-tint: color-mix(in oklab, var(--accent) 16%, transparent);
+  /* Mixing toward ink darkens it by day and lightens it by night. */
+  --accent-hover: color-mix(in oklab, var(--accent) 88%, var(--ink));
 
   /* Semantic, toned to sit in the palette. */
   --positive: #15803d;
@@ -51,10 +53,8 @@
   --info-tint: #eff8ff;
   --info-edge: #84cbff;
 
-  /* One-off surfaces some case study components still use. */
+  /* One-off surface some case study components still use. */
   --peach: #ffd1b2;
-  --chat-out: #2196f3;
-  --chat-in: #f0f0f1;
 
   /* Time-of-day palettes for the scene (phase 3). The engine blends between
      these keyframes by the hour; each set darkens toward the front. */
@@ -160,8 +160,6 @@
   --info-edge: #3f6f99;
 
   --peach: color-mix(in oklab, #ffd1b2 22%, transparent);
-  --chat-out: #2b7fd1;
-  --chat-in: #232836;
 }
 
 @theme inline {
@@ -188,6 +186,7 @@
   --color-accent-ink: var(--accent-ink);
   --color-accent-text: var(--accent-text);
   --color-accent-tint: var(--accent-tint);
+  --color-accent-hover: var(--accent-hover);
   --color-positive: var(--positive);
   --color-positive-tint: var(--positive-tint);
   --color-negative: var(--negative);
@@ -195,8 +194,6 @@
   --color-info-tint: var(--info-tint);
   --color-info-edge: var(--info-edge);
   --color-peach: var(--peach);
-  --color-chat-out: var(--chat-out);
-  --color-chat-in: var(--chat-in);
 
   /* Aliases kept while components move to the roles above. */
   --color-ink-soft: var(--ink);
@@ -276,34 +273,7 @@
   background-position: 17.4px 27.9px;
 }
 
-/* Hero doodle carousel: every doodle shares one 700ms timeline, each taking a
-   1/7 slice (100ms apart via negative animation-delay) so exactly one is ever
-   visible in the shared slot. */
-@keyframes hero-doodle-cycle {
-  0% {
-    opacity: 0;
-    transform: scale(0.8) rotate(-6deg);
-  }
-  3% {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
-  }
-  9% {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
-  }
-  12%,
-  100% {
-    opacity: 0;
-    transform: scale(0.8) rotate(6deg);
-  }
-}
-
-@utility animate-hero-doodle {
-  animation: hero-doodle-cycle 0.7s infinite;
-}
-
-/* SignatureLoader. The signature is filled outline artwork, so it is revealed
+/* SignatureMark. The signature is filled outline artwork, so it is revealed
    through a mask whose stroked paths follow the pen. Each of those paths sets
    pathLength="1", so one flat dashoffset ramp writes any of them end to end;
    SIGNATURE_STROKES supplies the per-stroke duration, delay and easing that
@@ -325,99 +295,6 @@
    to the artwork group so it can never reach the mask's own paths. */
 .signature-ink path {
   fill: currentColor;
-}
-
-/* "In their words" chat thread. Bubbles pop in from the corner their tail sits
-   on; the tail itself is the usual two-layer trick (a bubble-coloured block
-   with a card-coloured block carving the curve out of it). */
-@keyframes chat-bubble-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.86);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes chat-typing-dot {
-  0%,
-  60%,
-  100% {
-    opacity: 0.35;
-    transform: translateY(0);
-  }
-  30% {
-    opacity: 1;
-    transform: translateY(-3px);
-  }
-}
-
-@utility animate-chat-bubble {
-  animation: chat-bubble-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
-@utility animate-chat-typing-dot {
-  animation: chat-typing-dot 1.1s ease-in-out infinite;
-
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
-@utility chat-tail-out {
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    z-index: -1;
-    height: 20px;
-  }
-
-  &::before {
-    right: -6px;
-    width: 20px;
-    background-color: var(--color-chat-out);
-    border-bottom-left-radius: 16px 14px;
-  }
-
-  &::after {
-    right: -8px;
-    width: 8px;
-    background-color: var(--surface);
-    border-bottom-left-radius: 10px;
-  }
-}
-
-@utility chat-tail-in {
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    z-index: -1;
-    height: 20px;
-  }
-
-  &::before {
-    left: -6px;
-    width: 20px;
-    background-color: var(--color-chat-in);
-    border-bottom-right-radius: 16px 14px;
-  }
-
-  &::after {
-    left: -8px;
-    width: 8px;
-    background-color: var(--surface);
-    border-bottom-right-radius: 10px;
-  }
 }
 
 /* Case study carousel. Card size is pure CSS, worked out from the stage's

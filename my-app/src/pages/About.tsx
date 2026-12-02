@@ -1,6 +1,6 @@
 import { AboutIntro } from "../components/about/AboutIntro";
 import { ConnectCta } from "../components/shared/ConnectCta";
-import { Journey } from "../components/shared/Journey";
+import { Experience } from "../components/shared/Experience";
 import { LifeOutsideFigma } from "../components/about/LifeOutsideFigma";
 import { Mentors } from "../components/home/Mentors";
 import { SiteFooter } from "../components/layout/SiteFooter";
@@ -20,7 +20,7 @@ export function About() {
         <main className="pt-[110px]">
           <AboutIntro />
           <hr className="mt-[164px] border-t border-hairline" />
-          <Journey className="mt-[184px]" align="center" />
+          <Experience title="The journey so far" className="mt-[184px]" />
           <LifeOutsideFigma />
           {/* Moved here from the home page, unchanged. */}
           <hr className="mt-[100px] border-t border-hairline" />

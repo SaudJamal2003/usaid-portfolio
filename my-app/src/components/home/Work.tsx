@@ -77,7 +77,7 @@ export function Work() {
   return (
     /* Full-bleed: Home renders this section outside its 1440px column, so the
        carousel runs to the edges of the window. */
-    <section id="work" className="mt-[239px] overflow-x-clip">
+    <section id="work" className="mt-section overflow-x-clip">
       <h2 className="px-4 text-center font-display text-[clamp(40px,5.56vw,80px)] leading-[1.1] tracking-[-0.05em] text-ink sm:px-6">
         My Latest Work
       </h2>

@@ -1,7 +1,8 @@
-import logo from "../../assets/figma/logo.svg";
 import { useContent } from "../../content/context";
 import navDot from "../../assets/figma/nav-dot.svg";
 import { handleLinkClick } from "../../router";
+import { ActionLink } from "../shared/ActionLink";
+import { SignatureMark } from "./SignatureMark";
 
 /* Bundled fallback (§18). */
 const NAV_LINKS = [
@@ -32,11 +33,11 @@ export function SiteHeader({ current = "Home", className = "h-[130px]" }: SiteHe
 
   return (
     <header
-      className={`fixed top-0 z-50 flex w-full max-w-[1440px] items-end border-b border-white/50 px-4 backdrop-blur-sm sm:px-6 ${className}`}
+      className={`fixed top-0 z-50 flex w-full max-w-[1440px] items-end border-b border-hairline bg-bg/90 px-4 sm:px-6 ${className}`}
     >
-      <nav className="mx-auto flex h-[69px] w-full max-w-[1056px] items-center justify-between rounded-[10px] border border-hairline bg-white px-6">
+      <nav className="mx-auto flex h-[69px] w-full max-w-page items-center justify-between rounded-[12px] border border-hairline bg-surface px-6">
         <a href="#home" onClick={(e) => handleLinkClick(e, "#home")} className="shrink-0" aria-label="Usaid home">
-          <img src={logo} alt="Usaid" className="h-[68.797px] w-[80px]" />
+          <SignatureMark className="block h-[69px] w-[80px]" />
         </a>
         <ul className="hidden items-center sm:flex">
           {links.map((link) => {
@@ -47,7 +48,7 @@ export function SiteHeader({ current = "Home", className = "h-[130px]" }: SiteHe
                   href={link.href}
                   onClick={(e) => handleLinkClick(e, link.href)}
                   {...(link.newTab && { target: "_blank", rel: "noreferrer" })}
-                  className="flex h-[69px] min-w-[80px] flex-col items-center justify-center text-[16px] font-semibold leading-[20.8px] text-ink-soft lg:min-w-[108.05px]"
+                  className="flex h-[69px] min-w-[80px] flex-col items-center justify-center text-[16px] font-medium leading-5 text-ink transition-colors duration-[var(--duration-hover)] hover:text-accent-text lg:min-w-[108px]"
                   aria-current={isCurrent ? "page" : undefined}
                 >
                   {link.label}
@@ -57,13 +58,9 @@ export function SiteHeader({ current = "Home", className = "h-[130px]" }: SiteHe
             );
           })}
         </ul>
-        <a
-          href="#contact"
-          onClick={(e) => handleLinkClick(e, "#contact")}
-          className="flex h-[48px] w-[120px] shrink-0 items-center justify-center rounded-[12px] border-3 border-ink bg-accent text-[16px] font-semibold leading-none text-ink"
-        >
+        <ActionLink href="#contact" className="w-[120px]">
           Contact
-        </a>
+        </ActionLink>
       </nav>
     </header>
   );

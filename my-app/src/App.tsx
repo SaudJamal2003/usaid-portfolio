@@ -1,5 +1,4 @@
 import { useLayoutEffect } from "react";
-import { SignatureLoader } from "./components/layout/SignatureLoader";
 import { CmsContentProvider } from "./cms";
 import { About } from "./pages/About";
 import { Home } from "./pages/Home";
@@ -51,22 +50,19 @@ function App() {
   }, [pathname, hash]);
 
   /* The CMS provider is inert while the integration is off (src/cms/config.ts).
-     It sits outside the loader so that, when on, its request starts on the
-     very first frame, in parallel with the signature being drawn, rather than
-     after the loader finishes. */
+     The site renders from the bundled snapshot on the first frame; there is
+     no loader in front of it any more. */
   return (
     <CmsContentProvider>
-      <SignatureLoader>
-        {isShukarHai ? (
-          <ShukarHai />
-        ) : caseStudyRoute ? (
-          <CaseStudy slug={caseStudyRoute.slug} previewToken={caseStudyRoute.previewToken} />
-        ) : isAbout ? (
-          <About />
-        ) : (
-          <Home />
-        )}
-      </SignatureLoader>
+      {isShukarHai ? (
+        <ShukarHai />
+      ) : caseStudyRoute ? (
+        <CaseStudy slug={caseStudyRoute.slug} previewToken={caseStudyRoute.previewToken} />
+      ) : isAbout ? (
+        <About />
+      ) : (
+        <Home />
+      )}
     </CmsContentProvider>
   );
 }
