@@ -323,7 +323,7 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
           <button
             type="button"
             onClick={() => engineRef.current?.prev()}
-            className="sr-only rounded-full bg-ink px-[12px] py-[6px] text-[14px] font-medium text-white focus-visible:not-sr-only"
+            className="sr-only rounded-full bg-ink px-[12px] py-[6px] text-[14px] font-medium text-bg focus-visible:not-sr-only"
           >
             Previous case study
           </button>
@@ -341,7 +341,7 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
           <button
             type="button"
             onClick={() => engineRef.current?.next()}
-            className="sr-only rounded-full bg-ink px-[12px] py-[6px] text-[14px] font-medium text-white focus-visible:not-sr-only"
+            className="sr-only rounded-full bg-ink px-[12px] py-[6px] text-[14px] font-medium text-bg focus-visible:not-sr-only"
           >
             Next case study
           </button>
@@ -361,7 +361,7 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
           className="case-cursor pointer-events-none fixed left-0 top-0 z-50 hidden [@media(pointer:fine)]:block"
         >
           <span className="case-cursor__dot" />
-          <span className="case-cursor__label whitespace-nowrap rounded-full bg-black px-4 py-2 text-[15px] font-medium text-white shadow-lg">
+          <span className="case-cursor__label whitespace-nowrap rounded-full bg-ink px-4 py-2 text-[15px] font-medium text-bg shadow-card">
             {current.meta.nda ? 'Email me for details' : current.href ? 'Click me' : 'Coming soon'}
           </span>
         </div>

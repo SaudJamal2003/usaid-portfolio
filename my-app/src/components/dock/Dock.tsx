@@ -1,0 +1,253 @@
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  CloudFog,
+  CloudLightning,
+  CloudRain,
+  Menu,
+  MessageCircle,
+  MoonStar,
+  SunMoon,
+  RotateCcw,
+  Star,
+  Sun,
+  ThermometerSun,
+  type LucideIcon,
+} from 'lucide-react'
+import portraitFallback from '../../assets/figma/hero-portrait.png'
+import { useContent } from '../../content/context'
+import { optimisedSources } from '../../content/media'
+import { contact, filled } from '../../content/site'
+import { handleLinkClick } from '../../router'
+import { useTheme } from '../../theme/context'
+import { formatHour } from '../../theme/timeOfDay'
+import { DAY_WEATHER, NIGHT_WEATHER, WEATHER_LABEL, type Weather } from '../../theme/weather'
+import { karachiStatus, karachiTime } from './karachi'
+
+/* The floating dock, on every page. It replaces most of the top nav.
+
+   Left: avatar (home), WhatsApp once the number exists.
+   Middle: case studies with their real count, and About.
+   Right: weather (egg 3, and egg 4 at night), the day/night switch (egg 2),
+   and the Karachi clock with a live status. After the sun is dragged or the
+   switch flipped, a reset returns to live time.
+   Phones: avatar, a menu, and the theme switch. */
+
+const ICON = { size: 18, strokeWidth: 1.5, 'aria-hidden': true } as const
+
+const WEATHER_ICON: Record<Weather, LucideIcon> = {
+  clear: Sun,
+  monsoon: CloudRain,
+  heatwave: ThermometerSun,
+  fog: CloudFog,
+  starry: Star,
+  storm: CloudLightning,
+  'chaand-raat': MoonStar,
+}
+
+const ITEM =
+  'inline-flex h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded-[12px] px-3 text-[15px] font-medium text-ink-2 ' +
+  'transition-colors duration-[var(--duration-hover)] hover:bg-raised hover:text-ink aria-pressed:bg-raised aria-pressed:text-ink'
+
+function Popover({ open, onClose, label, children }: { open: boolean; onClose: () => void; label: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    ref.current?.querySelector<HTMLElement>('button, a')?.focus()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onDown = (e: PointerEvent) => {
+      if (!ref.current?.parentElement?.contains(e.target as Node)) onClose()
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onDown)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onDown)
+    }
+  }, [open, onClose])
+  if (!open) return null
+  return (
+    <div
+      ref={ref}
+      role="group"
+      aria-label={label}
+      className="absolute bottom-[calc(100%+12px)] left-1/2 flex min-w-[200px] -translate-x-1/2 flex-col gap-1 rounded-[16px] border border-hairline bg-surface p-2 shadow-card"
+    >
+      {children}
+    </div>
+  )
+}
+
+function WeatherMenu({ compact = false }: { compact?: boolean }) {
+  const { weather, setWeather, night } = useTheme()
+  const [open, setOpen] = useState(false)
+  const options = night ? NIGHT_WEATHER : DAY_WEATHER
+  const Icon = WEATHER_ICON[weather]
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        className={ITEM}
+        aria-expanded={open}
+        aria-label={`Weather: ${WEATHER_LABEL[weather]}`}
+        onClick={() => setOpen((o) => !o)}
+        data-egg="weather"
+      >
+        <Icon {...ICON} />
+        {!compact && <span>{WEATHER_LABEL[weather]}</span>}
+      </button>
+      <Popover open={open} onClose={() => setOpen(false)} label="Weather">
+        {options.map((option) => {
+          const OptionIcon = WEATHER_ICON[option]
+          return (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={weather === option}
+              className={`${ITEM} justify-start`}
+              onClick={() => {
+                setWeather(option)
+                setOpen(false)
+              }}
+            >
+              <OptionIcon {...ICON} />
+              {WEATHER_LABEL[option]}
+            </button>
+          )
+        })}
+      </Popover>
+    </div>
+  )
+}
+
+function ThemeSwitch() {
+  const { resolved, setMode } = useTheme()
+  const dark = resolved === 'dark'
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={dark}
+      aria-label="Night mode"
+      className={ITEM}
+      onClick={() => setMode(dark ? 'light' : 'dark')}
+      data-egg="day-night"
+    >
+      {/* One icon for the switch, distinct from the weather's sun. */}
+      <SunMoon {...ICON} />
+    </button>
+  )
+}
+
+function useKarachiClock() {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    let timer = 0
+    const tick = () => {
+      setNow(new Date())
+      timer = window.setTimeout(tick, 60_000 - (Date.now() % 60_000))
+    }
+    timer = window.setTimeout(tick, 60_000 - (Date.now() % 60_000))
+    return () => window.clearTimeout(timer)
+  }, [])
+  return now
+}
+
+function Clock() {
+  const { manual, t, mode, resetToLive, setMode } = useTheme()
+  const now = useKarachiClock()
+  const overridden = manual || mode !== 'auto'
+  return (
+    <div className="flex items-center gap-1">
+      <p className="whitespace-nowrap px-3 text-[15px] leading-5 text-ink-2 tabular-nums" aria-live="polite">
+        {manual ? `Showing ${formatHour(t)}` : `${karachiTime(now)} in Karachi, ${karachiStatus(now)}`}
+      </p>
+      {overridden && (
+        <button
+          type="button"
+          className={ITEM}
+          onClick={() => {
+            resetToLive()
+            setMode('auto')
+          }}
+        >
+          <RotateCcw {...ICON} />
+          <span>Live time</span>
+        </button>
+      )}
+    </div>
+  )
+}
+
+function Avatar() {
+  const content = useContent()
+  const src = content?.hero?.portrait?.url ?? portraitFallback
+  const sources = optimisedSources(src)
+  return (
+    <a href="/" onClick={(e) => handleLinkClick(e, '/')} aria-label="Home" className={`${ITEM} px-1.5`}>
+      <picture>
+        {sources && <source srcSet={sources.webp} type="image/webp" />}
+        <img src={src} alt="" width={32} height={32} className="size-8 rounded-full bg-surface object-cover object-top" />
+      </picture>
+    </a>
+  )
+}
+
+function Divider() {
+  return <span aria-hidden="true" className="mx-1 h-6 w-px bg-hairline-strong" />
+}
+
+export function Dock() {
+  const content = useContent()
+  const caseStudies = content?.projects.filter((p) => p.caseStudySlug).length ?? 1
+  const whatsapp = filled(contact.whatsapp)
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  const links = (
+    <>
+      <a href="/#work" onClick={(e) => handleLinkClick(e, '/#work')} className={ITEM}>
+        Case studies <span className="text-ink-3 tabular-nums">{caseStudies}</span>
+      </a>
+      <a href="/about" onClick={(e) => handleLinkClick(e, '/about')} className={ITEM}>
+        About
+      </a>
+    </>
+  )
+
+  return (
+    <nav
+      aria-label="Dock"
+      className="fixed bottom-4 left-1/2 z-[var(--z-dock)] flex max-w-[calc(100%-32px)] -translate-x-1/2 items-center gap-1 rounded-[20px] border border-hairline bg-surface p-1.5 shadow-card"
+    >
+      <Avatar />
+      {whatsapp && (
+        <a href={`https://wa.me/${whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" className={ITEM}>
+          <MessageCircle {...ICON} />
+        </a>
+      )}
+
+      {/* Desktop */}
+      <div className="hidden items-center gap-1 lg:flex">
+        <Divider />
+        {links}
+        <Divider />
+        <WeatherMenu />
+        <ThemeSwitch />
+        <Clock />
+      </div>
+
+      {/* Phones */}
+      <div className="flex items-center gap-1 lg:hidden">
+        <div className="relative">
+          <button type="button" className={ITEM} aria-expanded={menuOpen} aria-label="Menu" onClick={() => setMenuOpen((o) => !o)}>
+            <Menu {...ICON} />
+          </button>
+          <Popover open={menuOpen} onClose={() => setMenuOpen(false)} label="Menu">
+            {links}
+          </Popover>
+        </div>
+        <WeatherMenu compact />
+        <ThemeSwitch />
+      </div>
+    </nav>
+  )
+}

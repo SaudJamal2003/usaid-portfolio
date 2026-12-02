@@ -21,14 +21,14 @@ export function WebTestimonial({ testimonial, name }: { testimonial?: CmsBlock; 
 
         <figure className="grid grid-cols-1 items-center gap-[31px] lg:grid-cols-2">
           {portrait && (
-            <div className="relative aspect-[561/628] w-full overflow-hidden rounded-[20px] border border-white bg-panel shadow-[0_4px_21px_0_rgba(0,0,0,0.07)]">
+            <div className="relative aspect-[561/628] w-full overflow-hidden rounded-[20px] border border-surface bg-panel shadow-[0_4px_21px_0_rgba(0,0,0,0.07)]">
               <img src={portrait.url} alt={portrait.alt} className="absolute inset-0 size-full object-cover" />
             </div>
           )}
 
-          <div className="flex flex-col gap-[40px] rounded-[20px] border border-hairline bg-white px-[24px] py-[40px] lg:min-h-[628px]">
+          <div className="flex flex-col gap-[40px] rounded-[20px] border border-hairline bg-surface px-[24px] py-[40px] lg:min-h-[628px]">
             <img src={quoteMark} alt="" className="h-[75px] w-[76px] shrink-0 opacity-10" />
-            <blockquote className="max-w-[501px] font-display text-[clamp(20px,1.94vw,28px)] tracking-[-0.0357em] text-black">
+            <blockquote className="max-w-[501px] font-display text-[clamp(20px,1.94vw,28px)] tracking-[-0.0357em] text-ink">
               {quote}
             </blockquote>
             {(attribution.trim() || role.trim()) && (

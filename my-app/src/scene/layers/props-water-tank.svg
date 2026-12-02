@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-props-water-tank">
+  <g fill="currentColor">
+    <rect x="150" y="436" width="6" height="18"/>
+    <rect x="204" y="436" width="6" height="18"/>
+    <rect x="142" y="404" width="76" height="36" rx="6"/>
+    <rect x="160" y="398" width="40" height="8" rx="3"/>
+    <path id="cricket-bat" d="M236 452l12-42 8 2-10 40zM248 410l5-12 3 1-4 13z"/>
+  </g>
+</svg>

@@ -2,6 +2,8 @@
 /* Hallmark · pre-emit critique: P4 H3 E4 S3 R4 V4 · weakest: S, the page still reads like any designer's until the rooftop scene and the new copy land in phases 2 and 3; phase 1 only removes what was not true */
 /* Hallmark · waive 72 · side captions of the case study carousel at 375px · they ride off the screen edge with their cards by design, while the centred caption keeps its gutter */
 /* Hallmark · waive 26b · no disabled states styled · the site has no control that can be disabled, so there is nothing to style */
+/* Hallmark · waive 80 · div.scene, the rooftop scene · the brief asks for a layered silhouette scene of a Karachi rooftop as the hero's one moment; Usaid replaces the layers with his own Figma art */
+/* Hallmark · waive 44c · the hero with the scene band above it · the band sits over the hero by design; the fold rule that matters (headline, intro and action inside 1280 by 800) is measured and met */
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
@@ -111,10 +113,25 @@
 
   /* Weather layers (phase 3). */
   --weather-rain: color-mix(in oklab, #a9b8cc 35%, transparent);
+  /* The same rain for <canvas>, which can't parse color-mix(). */
+  --weather-rain-canvas: rgb(169 184 204 / 0.35);
   --weather-fog: color-mix(in oklab, #e8e4dc 60%, transparent);
   --weather-flash: #f4f6ff;
   --weather-fairy-warm: #ffd27a;
   --weather-fairy-accent: #ff8e63;
+  /* Solid colours behind the weather veils, for the contrast maths. */
+  --weather-fog-solid: #e8e4dc;
+  --weather-overcast: #6b7686;
+  --weather-haze: #ffd9a0;
+  --weather-storm: #05070d;
+  /* Behind the portrait in night mode, until a transparent cutout exists:
+     the photo is on opaque white, so it needs paper under it. */
+  --portrait-paper: #f2eee7;
+
+  /* Text over the sky: set live by the theme engine from the palette and
+     weather (src/theme/skyInk.ts); these are the daytime defaults. */
+  --sky-ink: #1a1a1a;
+  --sky-accent: #6a2a0c;
 
   /* Motion: one curve for things settling, one for scrubbing between states. */
   --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
@@ -273,6 +290,84 @@
   background-position: 17.4px 27.9px;
 }
 
+/* The rooftop scene (src/scene). Layers are inline SVGs on one frame. */
+.scene-layer > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scene [data-moon="full"] #moon-crescent,
+.scene [data-moon="crescent"] #moon-full {
+  display: none;
+}
+
+.scene #fairy-lights {
+  display: none;
+}
+
+.scene[data-weather="chaand-raat"] #fairy-lights {
+  display: inline;
+}
+
+.scene #fairy-lights .warm {
+  fill: var(--weather-fairy-warm);
+}
+
+.scene #fairy-lights .accent {
+  fill: var(--weather-fairy-accent);
+}
+
+.scene[data-weather="heatwave"] [data-layer="skyline-clifton"] {
+  filter: url(#heat-shimmer);
+}
+
+/* The draggable sun or moon draws its own focus ring, in the sky's ink. */
+.scene-body-ring {
+  stroke: transparent;
+}
+
+.scene-body:focus-visible .scene-body-ring {
+  stroke: var(--sky-ink);
+}
+
+/* The portrait sits on opaque white. Multiply melts it into the light
+   paper; in night mode it gets a paper card of its own, until a
+   transparent cutout exists (TODO(usaid) in site.ts). */
+:root[data-theme="dark"] .portrait-frame {
+  /* Isolated only here, so the multiply blends with this card, not the
+     dark page; in the light theme it must reach the paper behind. */
+  isolation: isolate;
+  border-radius: var(--radius-panel);
+  background-color: var(--portrait-paper);
+}
+
+/* Text set on the sky. Desktop only: on phones the headline sits on paper. */
+@media (min-width: 1024px) {
+  [data-sky-text],
+  [data-sky-text] [role="tab"],
+  [data-sky-text] h1 {
+    color: var(--sky-ink);
+  }
+
+  [data-sky-text] h1 {
+    text-wrap: balance;
+  }
+
+  [data-sky-text] [data-sky-word] {
+    color: var(--sky-accent);
+  }
+
+  /* No accent shade reaches 4.5:1 on this sky: the word takes the ink and an
+     accent underline marks it instead. */
+  :root[data-sky-underline="true"] [data-sky-text] [data-sky-word] {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.12em;
+  }
+}
+
 /* SignatureMark. The signature is filled outline artwork, so it is revealed
    through a mask whose stroked paths follow the pen. Each of those paths sets
    pathLength="1", so one flat dashoffset ramp writes any of them end to end;
@@ -310,17 +405,20 @@
 }
 
 .case-carousel__stage {
-  --nav: 130px; /* SiteHeader height; it's fixed over everything */
+  --nav: 24px; /* breathing room above the cards; the header scrolls away */
+  --dock: 88px; /* the floating dock at the bottom of the screen */
   /* 56.4% of the width all the way up: on wide screens a narrower card would
-     leave the screen edges empty mid-scroll. Capped by height so it fits. */
-  --cw: min(56.4cqw, 1100px, calc((100svh - var(--nav) - 330px) * 2));
+     leave the screen edges empty mid-scroll. Capped by height so card,
+     caption and indicator fit between the top and the dock. */
+  --cw: min(56.4cqw, 1100px, calc((100svh - var(--nav) - var(--dock) - 330px) * 2));
   --ch: calc(var(--cw) / 2);
-  padding-top: calc(var(--nav) + max(clamp(24px, 4.5svh, 48px), calc(var(--ch) * 0.12)));
+  /* Room above the cards for the side cards' taller edges (+11%). */
+  padding-top: calc(var(--nav) + calc(var(--ch) * 0.12));
 }
 
 @container (max-width: 767px) {
   .case-carousel__stage {
-    --cw: min(88cqw, calc((100svh - var(--nav) - 360px) * 1.8));
+    --cw: min(88cqw, calc((100svh - var(--nav) - var(--dock) - 360px) * 1.8));
     --ch: calc(var(--cw) / 1.8);
     padding-top: calc(var(--nav) + 24px);
   }

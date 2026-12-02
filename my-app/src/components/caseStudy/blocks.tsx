@@ -16,7 +16,7 @@ const CONTAINER = 'mx-auto flex w-full max-w-[1240px] flex-col gap-[32px]'
 const HEADING =
   'font-display text-[clamp(32px,3.89vw,56px)] font-medium leading-[1.107] tracking-[-0.0357em] text-ink'
 const IMAGE_FRAME =
-  'overflow-hidden rounded-[20px] border border-white bg-panel shadow-[0_4px_21px_0_rgba(0,0,0,0.07)]'
+  'overflow-hidden rounded-[20px] border border-surface bg-panel shadow-[0_4px_21px_0_rgba(0,0,0,0.07)]'
 const CAPTION = 'font-display text-[16px] leading-[1.5] text-muted'
 
 /** A block that cannot render is skipped, never thrown — one bad block must not
@@ -213,7 +213,7 @@ export function QuoteBlock({
     <section className={SECTION}>
       <div className="mx-auto w-full max-w-[1240px]">
         <figure className="border-l-3 border-accent-deep px-[20px] py-[10px]">
-          <blockquote className="font-display text-[clamp(20px,1.94vw,28px)] leading-[1.4] text-black">
+          <blockquote className="font-display text-[clamp(20px,1.94vw,28px)] leading-[1.4] text-ink">
             {quote}
           </blockquote>
           {(attribution?.trim() || role?.trim()) && (

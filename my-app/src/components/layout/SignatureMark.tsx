@@ -63,12 +63,19 @@ export function SignatureMark({ className = "" }: { className?: string }) {
     return animateThisLoad && !drawnThisLoad ? (
       <span role="img" aria-label="Usaid" className={`inline-block ${className}`} />
     ) : (
-      <img src={logo} alt="Usaid" className={className} />
+      // The logo file is black; a mask lets it take the current text colour,
+      // so it reads on the sky at any hour and in night mode.
+      <span
+        role="img"
+        aria-label="Usaid"
+        className={`inline-block bg-current ${className}`}
+        style={{ maskImage: `url(${logo})`, WebkitMaskImage: `url(${logo})`, maskSize: "contain", WebkitMaskSize: "contain", maskRepeat: "no-repeat", WebkitMaskRepeat: "no-repeat" }}
+      />
     );
   }
 
   return (
-    <svg viewBox={art.SIGNATURE_VIEW_BOX} role="img" aria-label="Usaid" className={`text-ink ${className}`}>
+    <svg viewBox={art.SIGNATURE_VIEW_BOX} role="img" aria-label="Usaid" className={className}>
       <defs>
         <mask id={maskId} maskUnits="userSpaceOnUse">
           {/* One stroked path per pen stroke, each normalised with

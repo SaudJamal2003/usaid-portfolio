@@ -16,8 +16,8 @@ export function About() {
           makes this div a scroll container and stops the Journey rail's sticky
           viewport from ever pinning. clip cuts the same overflow without one. */}
       <div className="mx-auto w-full max-w-[1440px] overflow-x-clip bg-bg font-sans text-ink antialiased">
-        <SiteHeader current="About" className="h-[110px]" />
-        <main className="pt-[110px]">
+        <SiteHeader />
+        <main className="pt-6">
           <AboutIntro />
           <hr className="mt-[164px] border-t border-hairline" />
           <Experience title="The journey so far" className="mt-[184px]" />

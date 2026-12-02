@@ -23,7 +23,7 @@ export function WebExplorations({ gallery }: { gallery?: CmsBlock }) {
           {images.map((image) => (
             <div
               key={image.id}
-              className="relative aspect-[589/514] w-full max-w-[589px] overflow-hidden rounded-[20px] border border-white bg-panel shadow-[0_4px_21px_0_rgba(0,0,0,0.07)]"
+              className="relative aspect-[589/514] w-full max-w-[589px] overflow-hidden rounded-[20px] border border-surface bg-panel shadow-[0_4px_21px_0_rgba(0,0,0,0.07)]"
             >
               <img src={image.mediumUrl} alt={image.alt} className="absolute inset-0 size-full object-cover" />
             </div>

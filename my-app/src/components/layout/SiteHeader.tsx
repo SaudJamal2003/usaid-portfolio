@@ -1,67 +1,37 @@
-import { useContent } from "../../content/context";
-import navDot from "../../assets/figma/nav-dot.svg";
 import { handleLinkClick } from "../../router";
-import { ActionLink } from "../shared/ActionLink";
 import { SignatureMark } from "./SignatureMark";
 
-/* Bundled fallback (§18). */
-const NAV_LINKS = [
-  { label: "Home", href: "#home" },
-  { label: "About", href: "/about" },
-  { label: "Work", href: "#work" },
-];
+/* The slim top bar. The floating dock carries the navigation now; up here
+   is only the signature (home) and a way to get in touch.
+
+   On the home page it sits over the sky (`overScene`), takes the sky's ink
+   colour, and scrolls away with the page. Elsewhere it is a plain row at the
+   top of the page. Not fixed: the dock is what stays on screen. */
 
 type SiteHeaderProps = {
-  /** which nav item shows the current-page dot */
-  current?: string;
-  /** header height — Desktop-1 sits the bar at 130px, Desktop-6 at 110px */
-  className?: string;
+  /** Over the home page's scene: absolute, in the sky's ink colour. */
+  overScene?: boolean;
 };
 
-export function SiteHeader({ current = "Home", className = "h-[130px]" }: SiteHeaderProps) {
-  const content = useContent();
+const LINK =
+  "inline-flex h-11 items-center rounded-[12px] px-3 text-[16px] font-medium underline-offset-4 hover:underline";
 
-  /* Content only -- the bar's height, blur and layout stay here. An empty CMS
-     nav falls back rather than rendering a bar with no links in it. */
-  const links = content?.navigation?.length
-    ? content.navigation.map((item) => ({
-        label: item.label,
-        href: item.url,
-        newTab: item.openInNewTab,
-      }))
-    : NAV_LINKS.map((link) => ({ ...link, newTab: false }));
-
+export function SiteHeader({ overScene = false }: SiteHeaderProps) {
   return (
     <header
-      className={`fixed top-0 z-50 flex w-full max-w-[1440px] items-end border-b border-hairline bg-bg/90 px-4 sm:px-6 ${className}`}
+      // Over the sky, the header is text on the sky too: the weather keeps
+      // its particles and lightning off it, like the headline.
+      {...(overScene && { "data-sky-zone": "" })}
+      className={`z-[var(--z-header)] w-full ${overScene ? "absolute inset-x-0 top-0 text-[var(--sky-ink)]" : "relative text-ink"}`}
     >
-      <nav className="mx-auto flex h-[69px] w-full max-w-page items-center justify-between rounded-[12px] border border-hairline bg-surface px-6">
-        <a href="#home" onClick={(e) => handleLinkClick(e, "#home")} className="shrink-0" aria-label="Usaid home">
-          <SignatureMark className="block h-[69px] w-[80px]" />
+      <div className="mx-auto flex h-[72px] w-full max-w-page items-center justify-between px-6 lg:px-8">
+        <a href="/" onClick={(e) => handleLinkClick(e, "/")} aria-label="Usaid, home" className="-ms-1 rounded-[8px] p-1">
+          <SignatureMark className="block h-[46px] w-[54px]" />
         </a>
-        <ul className="hidden items-center sm:flex">
-          {links.map((link) => {
-            const isCurrent = link.label === current;
-            return (
-              <li key={link.label}>
-                <a
-                  href={link.href}
-                  onClick={(e) => handleLinkClick(e, link.href)}
-                  {...(link.newTab && { target: "_blank", rel: "noreferrer" })}
-                  className="flex h-[69px] min-w-[80px] flex-col items-center justify-center text-[16px] font-medium leading-5 text-ink transition-colors duration-[var(--duration-hover)] hover:text-accent-text lg:min-w-[108px]"
-                  aria-current={isCurrent ? "page" : undefined}
-                >
-                  {link.label}
-                  {isCurrent && <img src={navDot} alt="" className="size-[6px]" />}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-        <ActionLink href="#contact" className="w-[120px]">
+        <a href="#contact" onClick={(e) => handleLinkClick(e, "#contact")} className={LINK}>
           Contact
-        </ActionLink>
-      </nav>
+        </a>
+      </div>
     </header>
   );
 }

@@ -236,7 +236,7 @@ export function Mentors() {
     <section className="mt-[100px] px-6">
       <div className="mx-auto flex w-full max-w-[1288px] flex-col gap-16 lg:grid lg:grid-cols-[524px_724px] lg:gap-[40px]">
         <div className="lg:pt-[15.9px]">
-          <h2 className="max-w-[467px] font-display text-[clamp(36px,3.9vw,56px)] leading-[1.119] tracking-[-0.0536em] text-black">
+          <h2 className="max-w-[467px] font-display text-[clamp(36px,3.9vw,56px)] leading-[1.119] tracking-[-0.0536em] text-ink">
              The Mentors <br /> Behind My Growth
           </h2>
           <img src={underline} alt="" className="-mt-[9px] h-[29px] w-[363px] max-w-full" />
@@ -253,7 +253,7 @@ export function Mentors() {
                   className={`col-start-1 row-start-1 ${current ? '' : 'invisible'}`}
                   aria-hidden={!current}
                 >
-                  <p className="font-display text-[40px] capitalize leading-[1.119] tracking-[-0.05em] text-black">
+                  <p className="font-display text-[40px] capitalize leading-[1.119] tracking-[-0.05em] text-ink">
                     {mentor.name}
                   </p>
                   <p className="mt-[8px] font-display text-[24px] capitalize leading-[1.119] tracking-[-0.0417em] text-muted">
@@ -279,7 +279,7 @@ export function Mentors() {
                   type="button"
                   onClick={() => go(-1)}
                   aria-label="Previous mentor"
-                  className={`flex size-[46px] items-center justify-center rounded-full border border-hairline bg-white text-ink ${ARROW_HIT}`}
+                  className={`flex size-[46px] items-center justify-center rounded-full border border-hairline bg-surface text-ink ${ARROW_HIT}`}
                 >
                   <Chevron back />
                 </button>
@@ -287,7 +287,7 @@ export function Mentors() {
                   type="button"
                   onClick={() => go(1)}
                   aria-label="Next mentor"
-                  className={`flex size-[46px] items-center justify-center rounded-full bg-accent text-white ${ARROW_HIT}`}
+                  className={`flex size-[46px] items-center justify-center rounded-full bg-accent text-on-accent ${ARROW_HIT}`}
                 >
                   <Chevron />
                 </button>

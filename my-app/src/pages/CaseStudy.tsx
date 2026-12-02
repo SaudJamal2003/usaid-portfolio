@@ -2,6 +2,7 @@ import { useCmsCaseStudy, type CaseStudyLoad } from '../cms'
 import { WebCaseStudyTemplate } from '../components/caseStudy/template/WebCaseStudyTemplate'
 import { SiteFooter } from '../components/layout/SiteFooter'
 import { SiteHeader } from '../components/layout/SiteHeader'
+import { SkyStrip } from '../scene/SkyStrip'
 import { ConnectCta } from '../components/shared/ConnectCta'
 import { findSnapshotCaseStudy } from '../content/snapshot'
 import { handleLinkClick } from '../router'
@@ -26,13 +27,14 @@ export function CaseStudy({ slug, previewToken }: { slug: string; previewToken?:
   return (
     <>
       <div className="mx-auto w-full max-w-[1440px] overflow-x-clip bg-bg font-sans text-ink antialiased">
-        <SiteHeader current="Work" className="h-[110px]" />
+        <SkyStrip />
+        <SiteHeader />
 
-        <main className="pt-[204px]">
+        <main className="pt-[94px]">
           {load.state === 'ready' && load.preview && (
             <div className="mx-auto mb-[40px] w-full max-w-[1240px] px-4 sm:px-6">
-              <p className="rounded-[12px] bg-mint px-4 py-2 font-display text-[16px] text-black">
-                Preview — this is a draft and is not visible on the live site.
+              <p className="rounded-[12px] bg-mint px-4 py-2 font-display text-[16px] text-ink">
+                Preview: this is a draft and is not visible on the live site.
               </p>
             </div>
           )}

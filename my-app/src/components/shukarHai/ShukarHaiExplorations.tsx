@@ -26,7 +26,7 @@ export function ShukarHaiExplorations() {
         <h2 className="font-display text-[clamp(32px,3.89vw,56px)] font-medium tracking-[-0.0357em] text-ink">
           Iterating in multiple directions
         </h2>
-        <p className="font-display text-[clamp(20px,1.94vw,28px)] text-black">
+        <p className="font-display text-[clamp(20px,1.94vw,28px)] text-ink">
           I explored different ways to balance purpose, product clarity, and conversion without
           making the experience feel like a conventional charity website or an e-commerce store.
         </p>
@@ -36,7 +36,7 @@ export function ShukarHaiExplorations() {
         {EXPLORATIONS.map((exploration) => (
           <div
             key={exploration.alt}
-            className="relative aspect-[589/514] w-full max-w-[589px] overflow-hidden rounded-[20px] border border-white bg-panel shadow-[0_4px_21px_0_rgba(0,0,0,0.07)]"
+            className="relative aspect-[589/514] w-full max-w-[589px] overflow-hidden rounded-[20px] border border-surface bg-panel shadow-[0_4px_21px_0_rgba(0,0,0,0.07)]"
           >
             <img
               src={exploration.src}

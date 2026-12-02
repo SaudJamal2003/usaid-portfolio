@@ -38,7 +38,7 @@ export function ShukarHaiResearch() {
             reassurance.
           </h2>
           <blockquote className="border-l-3 border-accent-deep px-[20px] py-[10px]">
-            <p className="max-w-[1168px] font-display text-[clamp(20px,1.94vw,28px)] text-black">
+            <p className="max-w-[1168px] font-display text-[clamp(20px,1.94vw,28px)] text-ink">
               The strongest opportunities were not about adding more content. They were about
               presenting the right information at the moment users needed it.
             </p>
@@ -57,7 +57,7 @@ export function ShukarHaiResearch() {
             >
               <p className="font-display text-[48px] font-bold text-peach">{finding.number}</p>
               <div className="flex flex-col gap-[16px]">
-                <h3 className="font-display text-[clamp(20px,1.94vw,28px)] font-medium leading-[1.036] tracking-[-0.0357em] text-black lg:max-w-[344px]">
+                <h3 className="font-display text-[clamp(20px,1.94vw,28px)] font-medium leading-[1.036] tracking-[-0.0357em] text-ink lg:max-w-[344px]">
                   {finding.title}
                 </h3>
                 <p className={`font-display text-[20px] text-body ${finding.bodyWidth}`}>

@@ -131,7 +131,7 @@ const FIXED_CARD_ID = 'kashmir'
 function NowPlayingBadge() {
   return (
     <div
-      className="absolute left-[41.0538%] top-[65.3591%] flex items-center gap-[0.7184cqw] rounded-[2.1552cqw] border border-white/[0.37] bg-white/10 p-[0.7184cqw] backdrop-blur-[1.31cqw]"
+      className="absolute left-[41.0538%] top-[65.3591%] flex items-center gap-[0.7184cqw] rounded-[2.1552cqw] border border-surface/[0.37] bg-surface/10 p-[0.7184cqw] backdrop-blur-[1.31cqw]"
       style={{ transform: 'translate(-50%, -50%) rotate(0.85deg)' }}
     >
       <img src={playIcon} alt="" className="size-[1.7241cqw]" />
@@ -190,7 +190,7 @@ function PolaroidCard({
       />
       {card.nowPlaying && <NowPlayingBadge />}
       <p
-        className="absolute -translate-y-1/2 font-brush capitalize tracking-[-0.0714em] text-black"
+        className="absolute -translate-y-1/2 font-brush capitalize tracking-[-0.0714em] text-ink"
         style={{
           left: `${card.captionLeft}%`,
           top: `${card.captionCenterY}%`,

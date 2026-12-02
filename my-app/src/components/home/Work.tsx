@@ -88,7 +88,7 @@ export function Work() {
 
       <div className="mt-10 flex flex-col items-center justify-center gap-[20px] px-4 sm:px-6 lg:mt-[60px]">
         <img src={teaser} alt="" className="h-[162px] w-[165px] object-contain mix-blend-multiply" />
-        <p className="text-center font-display text-[clamp(32px,3.9vw,56px)] leading-[1.119] tracking-[-0.05em] text-black">
+        <p className="text-center font-display text-[clamp(32px,3.9vw,56px)] leading-[1.119] tracking-[-0.05em] text-ink">
           New cases are on the way,
           <br />
           slowly but surely

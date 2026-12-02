@@ -1,0 +1,76 @@
+import { useMemo } from 'react'
+import skySvg from './layers/sky.svg?raw'
+import seaSvg from './layers/sea.svg?raw'
+import skylineSvg from './layers/skyline-clifton.svg?raw'
+import roofFarSvg from './layers/rooftops-far.svg?raw'
+import roofNearSvg from './layers/rooftops-near.svg?raw'
+import waterTankSvg from './layers/props-water-tank.svg?raw'
+import stairDoorSvg from './layers/props-stair-door.svg?raw'
+import dishTvSvg from './layers/props-dish-tv.svg?raw'
+import chaiSvg from './layers/props-chai.svg?raw'
+import washingLineSvg from './layers/props-washing-line.svg?raw'
+import crowsWireSvg from './layers/props-crows-wire.svg?raw'
+import kiteSvg from './layers/props-kite.svg?raw'
+import rickshawSvg from './layers/props-rickshaw.svg?raw'
+import { useTheme } from '../theme/context'
+import { paletteVars } from '../theme/timeOfDay'
+import { EidGreeting, SunMoon } from './SunMoon'
+import { WeatherCanvas } from './weather/WeatherCanvas'
+import { WeatherVeils } from './weather/WeatherVeils'
+
+/* The rooftop scene: Karachi at whatever hour the visitor is in.
+
+   Each layer is its own SVG in ./layers, all on one 1600 x 560 frame and
+   inlined at build time, so Usaid can replace any of them with a Figma
+   export of the same name and frame. Layers paint in currentColor; the
+   engine sets that colour per layer from the time-of-day palette, darker
+   toward the front, which is where the depth comes from.
+
+   Back to front: sky, sun or moon, sea, skyline, weather particles, far
+   rooftops, near rooftops, props, weather veils. */
+
+function Layer({ svg, color, id }: { svg: string; color: string; id: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      data-layer={id}
+      className="scene-layer absolute inset-0"
+      style={{ color }}
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  )
+}
+
+const PROPS = [waterTankSvg, stairDoorSvg, dishTvSvg, chaiSvg, washingLineSvg, crowsWireSvg, kiteSvg, rickshawSvg]
+
+export function Scene({ className = '' }: { className?: string }) {
+  const { palette, weather, night } = useTheme()
+  const vars = useMemo(() => paletteVars(palette), [palette])
+
+  return (
+    <div
+      // Positioned by the caller (the hero pins it behind its content);
+      // relative only when no position is given.
+      className={`scene overflow-hidden ${/\b(absolute|fixed|sticky)\b/.test(className) ? '' : 'relative'} ${className}`}
+      style={vars}
+      data-weather={weather}
+      data-night={night}
+      // The scene is decoration plus a few controls (the sun, later the
+      // eggs); those carry their own labels.
+      role="presentation"
+    >
+      <Layer id="sky" svg={skySvg} color="var(--scene-sky-top)" />
+      <SunMoon />
+      <Layer id="sea" svg={seaSvg} color="var(--scene-sea)" />
+      <Layer id="skyline-clifton" svg={skylineSvg} color="var(--scene-skyline)" />
+      <WeatherCanvas />
+      <Layer id="rooftops-far" svg={roofFarSvg} color="var(--scene-roof-far)" />
+      <Layer id="rooftops-near" svg={roofNearSvg} color="var(--scene-roof-near)" />
+      {PROPS.map((svg, i) => (
+        <Layer key={i} id={`props-${i}`} svg={svg} color="var(--scene-props)" />
+      ))}
+      <WeatherVeils />
+      <EidGreeting />
+    </div>
+  )
+}

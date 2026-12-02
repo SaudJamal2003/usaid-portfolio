@@ -8,6 +8,7 @@ import { ShukarHaiResearch } from '../components/shukarHai/ShukarHaiResearch'
 import { ShukarHaiTestimonial } from '../components/shukarHai/ShukarHaiTestimonial'
 import { SiteFooter } from '../components/layout/SiteFooter'
 import { SiteHeader } from '../components/layout/SiteHeader'
+import { SkyStrip } from '../scene/SkyStrip'
 
 /* Figma "Desktop - 5" (1:4279). The bar, the connect block and the footer are
    the same components the other two pages use; everything between them is the
@@ -16,8 +17,9 @@ export function ShukarHai() {
   return (
     <>
       <div className="mx-auto w-full max-w-[1440px] overflow-x-clip bg-bg font-sans text-ink antialiased">
-        <SiteHeader current="Work" className="h-[110px]" />
-        <main className="pt-[204px]">
+        <SkyStrip />
+        <SiteHeader />
+        <main className="pt-[94px]">
           <ShukarHaiIntro />
           <hr className="mt-[156px] border-t border-hairline" />
           <ShukarHaiChallenge />

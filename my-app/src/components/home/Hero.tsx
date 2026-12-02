@@ -10,6 +10,7 @@ import { HeroNote } from './hero/HeroNote'
 import { WorkedWith } from './hero/WorkedWith'
 import { TypingWord } from './TypingWord'
 import { useWordRotation } from './useWordRotation'
+import { Scene } from '../../scene/Scene'
 
 const WORDS = hero.words.map((w) => w.word)
 const NOTES = hero.words.map((w) => w.note)
@@ -19,14 +20,15 @@ const NOTES = hero.words.map((w) => w.note)
 const FALLBACK_CASE_STUDIES = [{ name: 'Shukar hai', href: '/work/shukar-hai' }]
 
 function Actions({ children }: { children: ReactNode }) {
-  return <div className="mt-8 flex flex-wrap gap-3">{children}</div>
+  return <div className="mt-6 flex flex-wrap gap-3">{children}</div>
 }
 
 function Portrait({ src, noteIndex }: { src: string; noteIndex: number }) {
   const sources = optimisedSources(src)
   return (
-    <div className="relative mx-auto w-3/5 max-w-[520px] lg:w-full">
-      <div className="relative aspect-[574/511]">
+    <div className="relative mx-auto w-3/5 max-w-[440px] lg:w-full">
+      {/* portrait-frame: paper under the photo in night mode (index.css). */}
+      <div className="portrait-frame relative aspect-[574/511]">
         <picture>
           {sources && (
             <>
@@ -149,25 +151,27 @@ export function Hero() {
   ]
 
   return (
-    /* On desktop the hero fills the first screen under the fixed header, with
-       its content centred, so there is no dead band above the fold. */
-    <section
-      id="home"
-      className="mx-auto w-full max-w-page px-6 pt-8 lg:flex lg:min-h-[calc(100svh-130px)] lg:items-center lg:px-8 lg:py-10"
-    >
-      <div className="flex w-full flex-col gap-10 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-12">
-        <div className="lg:order-2">
+    /* The rooftop scene runs full-bleed across the top (--band-h). On desktop
+       the tab row and the headline sit on its calm sky, in colours the theme
+       engine picks to stay at 4.5:1; the intro, the actions and the portrait
+       sit on paper just below. On phones the scene is a band on its own and
+       everything else stacks beneath it, portrait first. */
+    <section id="home" className="relative w-full [--band-h:36svh] lg:[--band-h:clamp(360px,64svh,620px)]">
+      <Scene className="absolute inset-x-0 top-0 h-[var(--band-h)]" />
+
+      <div className="relative mx-auto flex w-full max-w-page flex-col gap-10 px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-12 lg:px-8">
+        <div className="pt-[calc(var(--band-h)+24px)] lg:order-2">
           <Portrait src={portrait} noteIndex={index} />
         </div>
 
         <div className="min-w-0 lg:order-1">
-          <AudienceTabs audiences={tabs}>
-            <h1 className="mt-6 max-w-[12ch] font-display text-[clamp(40px,4.6vw,64px)] font-normal leading-[1.04] tracking-[-0.045em] text-ink [overflow-wrap:break-word]">
+          <AudienceTabs audiences={tabs} skyClassName="lg:h-[var(--band-h)] lg:pt-24">
+            <h1 className="mt-5 max-w-[12ch] font-display text-[clamp(40px,4.6vw,64px)] font-normal leading-[1.04] tracking-[-0.045em] text-ink [overflow-wrap:break-word]">
               {hero.headlinePrefix} <TypingWord words={WORDS} index={index} />
             </h1>
           </AudienceTabs>
 
-          <div className="mt-10 lg:mt-12">
+          <div className="mt-8 lg:mt-10">
             <WorkedWith names={hero.workedWith} />
           </div>
         </div>

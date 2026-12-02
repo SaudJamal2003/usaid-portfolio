@@ -24,7 +24,7 @@ export function ShukarHaiChallenge() {
               <h3 className="font-display text-[clamp(28px,2.78vw,40px)] font-bold capitalize tracking-[-0.025em] text-slate">
                 The Problem
               </h3>
-              <div className="font-display text-[clamp(20px,2.22vw,32px)] text-black">
+              <div className="font-display text-[clamp(20px,2.22vw,32px)] text-ink">
                 <p>
                   Shukar Hai had a meaningful mission, but the digital
                   experience did not make its services easy to understand,
@@ -45,7 +45,7 @@ export function ShukarHaiChallenge() {
             <h3 className="font-display text-[clamp(28px,2.78vw,40px)] font-bold tracking-[-0.025em] text-slate">
               What was getting in the way?
             </h3>
-            <div className="font-display text-[clamp(20px,2.22vw,32px)] text-black">
+            <div className="font-display text-[clamp(20px,2.22vw,32px)] text-ink">
               <p>
                 The challenge was not a lack of information. It was how that
                 information was structured.

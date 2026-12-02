@@ -16,12 +16,11 @@ export function Home() {
   return (
     <>
       <div className="bg-bg font-sans text-ink antialiased">
-        <div className={COLUMN}>
-          <SiteHeader current="Home" />
-        </div>
-        <main className="pt-[130px]">
+        <main className="relative">
+          <SiteHeader overScene />
+          {/* Full-bleed: the rooftop scene runs edge to edge behind the hero. */}
+          <Hero />
           <div className={COLUMN}>
-            <Hero />
             <ProofStrip />
           </div>
           {/* Outside the column: the case study carousel runs full-bleed. */}

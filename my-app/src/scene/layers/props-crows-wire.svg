@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-props-crows-wire">
+  <path d="M0 424q210 18 440-6" fill="none" stroke="currentColor" stroke-width="2"/>
+  <rect x="436" y="404" width="8" height="52" fill="currentColor"/>
+  <g id="crows" fill="currentColor">
+    <path transform="translate(104 416)" d="M0 0c6-8 16-9 22-3l6-1-5 4c0 6-8 10-16 9l-9 6 2-7z"/>
+    <path transform="translate(158 420) scale(-1 1)" d="M0 0c6-8 16-9 22-3l6-1-5 4c0 6-8 10-16 9l-9 6 2-7z"/>
+    <path transform="translate(286 420)" d="M0 0c6-8 16-9 22-3l6-1-5 4c0 6-8 10-16 9l-9 6 2-7z"/>
+  </g>
+</svg>

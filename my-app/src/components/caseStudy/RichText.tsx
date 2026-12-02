@@ -42,7 +42,7 @@ const CLASSES: Record<string, string> = {
   ul: 'flex list-disc flex-col gap-[10px] ps-[24px] font-display text-[clamp(18px,1.6vw,24px)] leading-[1.6] text-body',
   ol: 'flex list-decimal flex-col gap-[10px] ps-[24px] font-display text-[clamp(18px,1.6vw,24px)] leading-[1.6] text-body',
   li: '',
-  blockquote: 'border-l-3 border-accent-deep px-[20px] py-[10px] font-display text-[clamp(20px,1.94vw,28px)] text-black',
+  blockquote: 'border-l-3 border-accent-deep px-[20px] py-[10px] font-display text-[clamp(20px,1.94vw,28px)] text-ink',
   a: 'text-accent-deep underline underline-offset-2',
   strong: 'font-semibold text-ink',
   em: 'italic',

@@ -17,7 +17,7 @@ export function ShukarHaiPrototype() {
             </p>
           </div>
 
-          <div className="rounded-[37px] bg-white p-[19.73px_24.67px] shadow-[0_4.93px_29.6px_0_rgba(0,0,0,0.1)]">
+          <div className="rounded-[37px] bg-surface p-[19.73px_24.67px] shadow-[0_4.93px_29.6px_0_rgba(0,0,0,0.1)]">
             <video
               src={shukarHaiVideo}
               autoPlay

@@ -14,7 +14,7 @@ type TypingWordProps = {
  */
 export function TypingWord({ words, index }: TypingWordProps) {
   return (
-    <span className="relative inline-grid align-baseline text-accent-text">
+    <span data-sky-word className="relative inline-grid align-baseline text-accent-text">
       {/* What assistive tech reads: one stable sentence, not a moving one. */}
       <span className="sr-only">{words[0]}</span>
       {words.map((word, i) => {

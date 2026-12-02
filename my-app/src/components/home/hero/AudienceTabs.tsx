@@ -39,7 +39,16 @@ function writeParam(id: Audience['id'], defaultId: Audience['id']) {
  * switching never moves anything below it. Hidden panels use visibility, which
  * also takes them out of the accessibility tree and the tab order.
  */
-export function AudienceTabs({ audiences, children }: { audiences: Audience[]; children?: ReactNode }) {
+type AudienceTabsProps = {
+  audiences: Audience[]
+  /** The headline, set between the tab row and the panels. */
+  children?: ReactNode
+  /** Classes for the box holding the tab row and the headline. On the home
+      page that box sits on the sky and is marked [data-sky-text]. */
+  skyClassName?: string
+}
+
+export function AudienceTabs({ audiences, children, skyClassName = '' }: AudienceTabsProps) {
   const [active, setActive] = useState<Audience['id']>(() => readInitial(audiences))
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const base = useId().replace(/[^a-zA-Z0-9_-]/g, '')
@@ -66,6 +75,7 @@ export function AudienceTabs({ audiences, children }: { audiences: Audience[]; c
 
   return (
     <div>
+      <div data-sky-text className={skyClassName}>
       <div role="tablist" aria-label="Who is this for" onKeyDown={onKeyDown} className="flex gap-6">
         {audiences.map((audience, i) => {
           const selected = audience.id === active
@@ -96,6 +106,7 @@ export function AudienceTabs({ audiences, children }: { audiences: Audience[]; c
       </div>
 
       {children}
+      </div>
 
       <div className="mt-6 grid">
         {audiences.map((audience) => {

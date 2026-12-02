@@ -40,7 +40,7 @@ export function WebProblem({ problem, friction }: { problem?: CmsBlock; friction
                     {problemHeading}
                   </h3>
                 )}
-                <div className="font-display text-[clamp(20px,2.22vw,32px)] text-black">
+                <div className="font-display text-[clamp(20px,2.22vw,32px)] text-ink">
                   <RichText html={problemContent} />
                 </div>
               </div>
@@ -58,7 +58,7 @@ export function WebProblem({ problem, friction }: { problem?: CmsBlock; friction
                   {frictionHeading}
                 </h3>
               )}
-              <div className="font-display text-[clamp(20px,2.22vw,32px)] text-black">
+              <div className="font-display text-[clamp(20px,2.22vw,32px)] text-ink">
                 <RichText html={frictionContent} />
               </div>
             </div>

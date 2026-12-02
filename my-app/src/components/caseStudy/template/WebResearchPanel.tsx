@@ -18,7 +18,7 @@ export function WebResearchPanel({ intro, findings }: { intro?: CmsBlock; findin
             )}
             {quote.trim() && (
               <blockquote className="border-l-3 border-accent-deep px-[20px] py-[10px]">
-                <p className="max-w-[1168px] font-display text-[clamp(20px,1.94vw,28px)] text-black">{quote}</p>
+                <p className="max-w-[1168px] font-display text-[clamp(20px,1.94vw,28px)] text-ink">{quote}</p>
               </blockquote>
             )}
           </div>
@@ -41,7 +41,7 @@ export function WebResearchPanel({ intro, findings }: { intro?: CmsBlock; findin
                 >
                   <p className="font-display text-[48px] font-bold text-peach">{number}</p>
                   <div className="flex flex-col gap-[16px]">
-                    <h3 className="font-display text-[clamp(20px,1.94vw,28px)] font-medium leading-[1.036] tracking-[-0.0357em] text-black lg:max-w-[344px]">
+                    <h3 className="font-display text-[clamp(20px,1.94vw,28px)] font-medium leading-[1.036] tracking-[-0.0357em] text-ink lg:max-w-[344px]">
                       {title}
                     </h3>
                     <p className="font-display text-[20px] text-body">{body}</p>

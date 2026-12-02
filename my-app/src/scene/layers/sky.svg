@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-sky">
+  <defs>
+    <radialGradient id="scene-sky-glow" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"
+      gradientTransform="translate(1360 560) scale(700 430)">
+      <stop offset="0" style="stop-color: var(--scene-sky-horizon); stop-opacity: 1"/>
+      <stop offset="0.45" style="stop-color: var(--scene-sky-horizon); stop-opacity: 0.8"/>
+      <stop offset="1" style="stop-color: var(--scene-sky-horizon); stop-opacity: 0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="560" style="fill: var(--scene-sky-top)"/>
+  <rect width="1600" height="560" fill="url(#scene-sky-glow)"/>
+</svg>

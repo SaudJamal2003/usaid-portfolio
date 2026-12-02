@@ -64,7 +64,7 @@ export function SiteFooter() {
           className="flex min-h-11 items-center justify-center gap-[8px] text-center"
           aria-label={`Copy email address ${email}`}
         >
-          <span className="font-display text-[clamp(18px,2vw,26px)] font-medium leading-[1.2] text-black">
+          <span className="font-display text-[clamp(18px,2vw,26px)] font-medium leading-[1.2] text-ink">
             {email}
           </span>
           <img src={copyIcon} alt="" className="size-[24px] shrink-0" />

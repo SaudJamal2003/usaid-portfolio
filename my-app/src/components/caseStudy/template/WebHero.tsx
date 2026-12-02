@@ -89,7 +89,7 @@ export function WebHero({
                       <article className="flex w-[323px] flex-col gap-[16px] rounded-[16px] border border-hairline bg-panel p-[32px] drop-shadow-[0_4px_20.5px_rgba(0,0,0,0.05)]">
                         <div className="flex items-center gap-[16px]">
                           <img src={arrowUp} alt="" className="size-[69px] shrink-0 -rotate-90" />
-                          <p className="font-display text-[64px] font-extrabold text-black">{value}</p>
+                          <p className="font-display text-[64px] font-extrabold text-ink">{value}</p>
                         </div>
                         <div className="flex flex-col gap-[6px]">
                           <p className="font-display text-[20px] font-bold capitalize text-onyx">{cardTitle}</p>
