@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useContent } from '../../content/context'
 import type { CmsExperience } from '../../content/types'
+import { experience, filled, type ExperienceEntry } from '../../content/site'
 import connectorDown from '../../assets/figma/connector-down.svg'
 import connectorUp from '../../assets/figma/connector-up.svg'
 import job1 from '../../assets/figma/job-1.png'
@@ -8,17 +9,8 @@ import job2 from '../../assets/figma/job-2.png'
 import job3 from '../../assets/figma/job-3.png'
 import job4 from '../../assets/figma/job-4.png'
 
-/* Bundled fallback bullets. These are Bytecorp's, and the portfolio has always
-   shown them under all four roles -- which is the bug the CMS fixes. They stay
-   here verbatim so the fallback render is byte-identical to what shipped. */
-const FALLBACK_HIGHLIGHTS = [
-  'Own end to end product design across Resident App, ERP, Payments, Helpdesk, and Smart Devices.',
-  'Led the design and launch of QuickPass, now used across 500+ societies with 28,000+ downloads.',
-  'Redesigned the Helpdesk ecosystem and contributed to large scale payments and access control experiences.',
-]
-
 type Role = {
-  /* Per-role, not shared. */
+  /* Per-role, never shared: an empty list renders no bullets at all. */
   highlights: string[]
   title: string
   company: string
@@ -26,71 +18,84 @@ type Role = {
   logo: string
   logoClassName: string
   rotate: number
-  period: { lead: string; accent?: string; tone: 'mint' | 'sky' }
+  /* null while the dates are still a TODO: the pill is left out. */
+  period: { lead: string; accent?: string; tone: 'mint' | 'sky' } | null
   connector: { asset: 'down' | 'up'; flipped: boolean }
   group: { width: number; height: number }
   card: { top: number; width: number; height: number }
   pill: { left: number; top: number; width: number; gap: number; place: 'above' | 'below' }
 }
 
-const FALLBACK_ROLES: Role[] = [
+type RoleLayout = Pick<Role, 'logo' | 'logoClassName' | 'rotate' | 'connector' | 'group' | 'card' | 'pill'>
+
+/* Geometry for each position on the rail, from the Figma file. Content comes
+   from src/content/site.ts, never from here. */
+const LAYOUTS: RoleLayout[] = [
   {
-    highlights: FALLBACK_HIGHLIGHTS,
-    title: 'Associate UX Designer',
-    company: 'Bytecorp Technologies',
-    location: 'KHI',
     logo: job1,
     logoClassName: 'size-[45px] rounded-[6px]',
     rotate: 2.28,
-    period: { lead: 'Jan \'26      -      ', accent: 'Present', tone: 'mint' },
     connector: { asset: 'down', flipped: false },
     group: { width: 462.087, height: 500.74 },
     card: { top: 70.31, width: 462.087, height: 430.427 },
     pill: { left: 144, top: 0, width: 139, gap: 5, place: 'above' },
   },
   {
-    highlights: FALLBACK_HIGHLIGHTS,
-    title: 'UX Designer',
-    company: 'Codefied',
-    location: 'KHI',
     logo: job2,
     logoClassName: 'size-[45px] rounded-[6px] border border-hairline',
     rotate: -3.58,
-    period: { lead: 'Jun \'25      -      Jan \'26', tone: 'sky' },
     connector: { asset: 'up', flipped: true },
     group: { width: 470.941, height: 505.828 },
     card: { top: 0, width: 470.941, height: 440.068 },
     pill: { left: 167, top: 423.33, width: 136, gap: 9, place: 'below' },
   },
   {
-    highlights: FALLBACK_HIGHLIGHTS,
-    title: 'UX Designer',
-    company: 'Techtree.io',
-    location: 'KHI',
     logo: job3,
     logoClassName: 'size-[45px] rounded-[6px] border border-hairline',
     rotate: 4.36,
-    period: { lead: 'Jun \'25      -      Jan \'26', tone: 'sky' },
     connector: { asset: 'up', flipped: false },
     group: { width: 476.134, height: 508.24 },
     card: { top: 62.5, width: 476.134, height: 445.74 },
     pill: { left: 170.43, top: 0, width: 136, gap: 6, place: 'above' },
   },
   {
-    highlights: FALLBACK_HIGHLIGHTS,
-    title: 'UI/UX Designer Intern',
-    company: 'Improdata',
-    location: 'KHI',
     logo: job4,
     logoClassName: 'size-[44.235px] rounded-[4px] border border-hairline',
     rotate: -3.58,
-    period: { lead: 'Jun \'25      -      Jan \'26', tone: 'sky' },
     connector: { asset: 'up', flipped: true },
     group: { width: 470.941, height: 505.828 },
     card: { top: 0, width: 470.941, height: 440.068 },
     pill: { left: 167, top: 423.33, width: 136, gap: 9, place: 'below' },
   },
 ]
+
+function toPeriod(entry: ExperienceEntry): Role['period'] {
+  const start = filled(entry.start)
+  const end = filled(entry.end)
+  if (!start || !end) return null
+  return end === 'present'
+    ? { lead: `${start}      -      `, accent: 'Present', tone: 'mint' }
+    : { lead: `${start}      -      ${end}`, tone: 'sky' }
+}
+
+/* Roles come from the site content: titles, dates and bullets that Usaid has
+   confirmed, with every TODO left out rather than filled. The CMS still
+   supplies the logo and location it already holds. */
+function buildRoles(cms: CmsExperience[]): Role[] {
+  return experience.map((entry, index) => {
+    const layout = LAYOUTS[index % LAYOUTS.length]
+    const match = cms.find((item) => item.company.toLowerCase() === entry.company.toLowerCase())
+    return {
+      ...layout,
+      highlights: filled(entry.bullets) ?? [],
+      title: entry.role,
+      company: entry.company,
+      location: match?.location ?? '',
+      logo: match?.logo?.thumbUrl ?? layout.logo,
+      period: toPeriod(entry),
+    }
+  })
+}
 
 function Connector({ connector }: { connector: Role['connector'] }) {
   return (
@@ -106,13 +111,13 @@ function Connector({ connector }: { connector: Role['connector'] }) {
   )
 }
 
-function PeriodPill({ period }: { period: Role['period'] }) {
+function PeriodPill({ period }: { period: NonNullable<Role['period']> }) {
   const tone =
     period.tone === 'mint' ? 'bg-mint border-mint-edge' : 'bg-sky border-sky-edge'
 
   return (
     <div className={`flex w-full items-center justify-center rounded-[40px] border p-[10px] ${tone}`}>
-      <p className="whitespace-pre text-[16px] leading-normal tracking-[-0.0625em] text-black font-display">
+      <p className="whitespace-pre text-[16px] leading-normal tracking-[-0.0625em] text-ink font-display">
         {period.lead}
         {period.accent && <span className="text-mint-edge">{period.accent}</span>}
       </p>
@@ -123,16 +128,16 @@ function PeriodPill({ period }: { period: Role['period'] }) {
 function RoleCard({ role }: { role: Role }) {
   return (
     <div
-      className="relative h-[413px] w-[446px] overflow-hidden rounded-[10px] border-[3px] border-white bg-panel shadow-[0_4px_14px_0_rgba(0,0,0,0.08)]"
+      className="relative h-[413px] w-[446px] overflow-hidden rounded-[10px] border-[3px] border-surface bg-panel shadow-card"
       style={{ transform: `rotate(${role.rotate}deg)` }}
     >
-      <div className="absolute inset-x-0 top-0 h-[92px] bg-white" />
+      <div className="absolute inset-x-0 top-0 h-[92px] bg-surface" />
 
       <div className="absolute left-[21px] top-[23px] flex w-[402px] items-center justify-between">
         <div className="flex items-center gap-[11px]">
           <img src={role.logo} alt="" className={`shrink-0 object-cover ${role.logoClassName}`} />
           <div className="flex min-w-[217px] flex-col gap-[8px] whitespace-nowrap font-display tracking-[-0.0417em]">
-            <p className="text-[24px] leading-normal text-black">{role.title}</p>
+            <p className="text-[24px] leading-normal text-ink">{role.title}</p>
             <p className="text-[16px] leading-normal text-muted">{role.company}</p>
           </div>
         </div>
@@ -176,13 +181,13 @@ function RoleGroup({ role }: { role: Role }) {
       >
         {above ? (
           <>
-            <PeriodPill period={role.period} />
+            {role.period && <PeriodPill period={role.period} />}
             <Connector connector={role.connector} />
           </>
         ) : (
           <>
             <Connector connector={role.connector} />
-            <PeriodPill period={role.period} />
+            {role.period && <PeriodPill period={role.period} />}
           </>
         )}
       </div>
@@ -324,37 +329,6 @@ function useScrollPinnedRail(active: boolean) {
   return { sectionRef, viewportRef, trackRef, travel }
 }
 
-/**
- * CMS roles are used only when they are at least as good as what ships bundled.
- *
- * Three of the four roles have no real bullets yet, so publishing naively would
- * drop the timeline from four cards to one -- a regression dressed up as a
- * migration. Until the CMS set is complete, the bundled content stays.
- */
-function isCmsExperienceComplete(entries: CmsExperience[]) {
-  return (
-    entries.length >= FALLBACK_ROLES.length &&
-    entries.every((entry) => entry.highlights.length > 0 && !entry.highlights.some((h) => h.startsWith('TODO')))
-  )
-}
-
-/* Geometry is the frontend's, not the CMS's: each card's rotation, connector
-   and pill placement come from the layout at that position. */
-function toRole(entry: CmsExperience, index: number): Role {
-  const layout = FALLBACK_ROLES[index % FALLBACK_ROLES.length]
-  return {
-    ...layout,
-    highlights: entry.highlights,
-    title: entry.role,
-    company: entry.company,
-    location: entry.location ?? '',
-    logo: entry.logo?.thumbUrl ?? layout.logo,
-    period: entry.isCurrent
-      ? { lead: `${entry.startDate}      -      `, accent: 'Present', tone: 'mint' }
-      : { lead: `${entry.startDate}      -      ${entry.endDate ?? ''}`, tone: 'sky' },
-  }
-}
-
 type JourneyProps = {
   /** section spacing — differs between the home page and the about page */
   className?: string
@@ -369,7 +343,7 @@ export function Journey({ className = 'mt-[175px]', align = 'left' }: JourneyPro
     useDragScroll()
   const content = useContent()
   const cmsRoles = content?.experience ?? []
-  const ROLES = isCmsExperienceComplete(cmsRoles) ? cmsRoles.map(toRole) : FALLBACK_ROLES
+  const ROLES = buildRoles(cmsRoles)
   const isDesktop = useMediaQuery(subscribeToDesktop, DESKTOP)
   const prefersReducedMotion = useMediaQuery(subscribeToReducedMotion, REDUCED_MOTION)
   // Narrow screens keep the drag rail — there is no width there for a pin to

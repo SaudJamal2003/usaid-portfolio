@@ -7,6 +7,9 @@
    with its plain description, no tags and the neutral card colour. */
 
 export type ProjectMeta = {
+  /** Under NDA: blurred cover, "email me for details", the card opens an
+      email instead of a case study. Set from `work.ndaSlugs` in site.ts. */
+  nda?: boolean
   /** Small grey pills under the project name. */
   tags?: string[]
   /** Replaces the CMS short description in the caption, when set. An empty

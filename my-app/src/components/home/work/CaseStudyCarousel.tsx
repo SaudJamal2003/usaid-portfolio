@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 import { handleLinkClick } from '../../../router'
+import { person } from '../../../content/site'
+import { bestSingleSource, optimisedSources } from '../../../content/media'
 import { CarouselEngine, COVER_ZOOM } from './carouselEngine'
 import type { ProjectMeta } from './projectMeta'
 
@@ -18,6 +20,26 @@ export type CarouselProject = {
 const DEFAULT_FOCUS = { x: 0.5, y: 0.5 }
 /* --color-shell: the card colour for a project with no entry in PROJECT_META. */
 const DEFAULT_BACKGROUND = '#f2f2f2'
+/* AVIF and WebP first where the snapshot has them; the original stays the
+   <img> fallback, which is also the element the engine fades out. */
+function CoverPicture({ src, children }: { src: string; children: ReactNode }) {
+  const sources = optimisedSources(src)
+  if (!sources) return <>{children}</>
+  return (
+    <picture className="contents">
+      <source srcSet={sources.avif} type="image/avif" />
+      <source srcSet={sources.webp} type="image/webp" />
+      {children}
+    </picture>
+  )
+}
+
+/* NDA cards: the cover is blurred past recognition, in both renderers. */
+const NDA_BLUR_PX = 24
+const NDA_NOTE = 'Under NDA, email me for details'
+const ndaMailto = (name: string) =>
+  `mailto:${person.email}?subject=${encodeURIComponent(`${name} (under NDA)`)}`
+
 /* Scroll distance per card while pinned, in viewport heights. */
 const SCROLL_PER_CARD_SVH = 80
 
@@ -96,10 +118,11 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
         pinned,
         lenis,
         cards: projects.map((p) => ({
-          src: p.cover,
+          src: bestSingleSource(p.cover),
           background: p.meta.background ?? DEFAULT_BACKGROUND,
           focus: p.meta.focus ?? DEFAULT_FOCUS,
           zoom: p.meta.zoom ?? COVER_ZOOM,
+          nda: p.meta.nda === true,
         })),
         onActiveChange: setActive,
       },
@@ -161,7 +184,7 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
         aria-describedby="case-carousel-help"
         tabIndex={0}
         onKeyDown={onKeyDown}
-        className={`case-carousel outline-none focus-visible:[&_[data-active=true]_[data-card]]:outline-3 focus-visible:[&_[data-active=true]_[data-card]]:outline-offset-4 focus-visible:[&_[data-active=true]_[data-card]]:outline-ink ${
+        className={`case-carousel focus-visible:outline-offset-[-8px] focus-visible:[&_[data-active=true]_[data-card]]:outline-3 focus-visible:[&_[data-active=true]_[data-card]]:outline-offset-4 focus-visible:[&_[data-active=true]_[data-card]]:outline-accent-text ${
           pinned ? 'sticky top-0 h-[100svh] overflow-hidden' : 'case-carousel--free relative'
         }`}
       >
@@ -178,11 +201,15 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
           {projects.map((project, i) => {
             const isActive = i === active
             const focus = project.meta.focus ?? DEFAULT_FOCUS
-            const result = project.meta.result ?? project.description
-            const Card = project.href ? 'a' : 'div'
-            const label = project.href
-              ? `Open the ${project.name} case study`
-              : `${project.name}, case study coming soon`
+            const nda = project.meta.nda === true
+            const result = nda ? NDA_NOTE : (project.meta.result ?? project.description)
+            const href = nda ? ndaMailto(project.name) : project.href
+            const Card = href ? 'a' : 'div'
+            const label = nda
+              ? `${project.name}, under NDA. Email Usaid for details`
+              : project.href
+                ? `Open the ${project.name} case study`
+                : `${project.name}, case study coming soon`
 
             return (
               <div
@@ -203,15 +230,19 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
                     if (el) cardRefs.current[i] = el
                   }}
                   data-card
-                  {...(project.href && {
-                    href: project.href,
-                    onClick: (e: MouseEvent<HTMLElement>) => handleLinkClick(e, project.href!),
+                  {...(href && {
+                    href,
+                    // Case studies route in-app; an NDA email leaves the site.
+                    ...(!nda && {
+                      onClick: (e: MouseEvent<HTMLElement>) => handleLinkClick(e, href),
+                    }),
                   })}
                   aria-label={label}
-                  tabIndex={isActive && project.href ? 0 : -1}
-                  className="block h-[var(--ch)] w-full overflow-hidden rounded-[12px] outline-offset-4 focus-visible:outline-3 focus-visible:outline-ink"
+                  tabIndex={isActive && href ? 0 : -1}
+                  className="block h-[var(--ch)] w-full overflow-hidden rounded-[12px] outline-offset-4"
                   style={{ backgroundColor: project.meta.background ?? DEFAULT_BACKGROUND }}
                 >
+                  <CoverPicture src={project.cover}>
                   <img
                     ref={(el) => {
                       if (el) imageRefs.current[i] = el
@@ -223,12 +254,15 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
                     draggable={false}
                     className="size-full object-cover"
                     style={{
+                      // NDA covers are only ever shown blurred.
+                      ...(nda && { filter: `blur(${NDA_BLUR_PX}px)` }),
                       objectPosition: `${focus.x * 100}% ${focus.y * 100}%`,
                       // Same crop as the WebGL texture, so the hand-over is seamless.
                       transform: `scale(${project.meta.zoom ?? COVER_ZOOM})`,
                       transformOrigin: `${focus.x * 100}% ${focus.y * 100}%`,
                     }}
                   />
+                  </CoverPicture>
                 </Card>
 
                 <div
@@ -249,7 +283,7 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
                           className="h-[24px] w-auto"
                         />
                       )}
-                      <h3 className="font-display text-[22px] font-medium leading-[1] tracking-[-0.0173em] text-black md:text-[24px]">
+                      <h3 className="font-display text-[22px] font-medium leading-[1] tracking-[-0.0173em] text-ink md:text-[24px]">
                         {project.name}
                       </h3>
                     </div>
@@ -258,7 +292,7 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
                         {project.meta.tags.map((tag) => (
                           <li
                             key={tag}
-                            className="rounded-[6px] bg-shell px-[8px] py-[3px] text-[13px] font-medium leading-[18px] text-body"
+                            className="rounded-[6px] bg-raised px-[8px] py-[2px] text-[14px] font-medium leading-[20px] text-ink-2"
                           >
                             {tag}
                           </li>
@@ -268,7 +302,7 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
                   </div>
                   {result && (
                     <p className="text-[16px] font-medium leading-[1.45] text-ink md:max-w-[52%] md:text-[clamp(16px,1.3vw,19px)]">
-                      <Result text={result} highlight={project.meta.highlight} />
+                      <Result text={result} highlight={nda ? undefined : project.meta.highlight} />
                     </p>
                   )}
                 </div>
@@ -298,7 +332,7 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
               <span
                 key={project.slug}
                 onClick={() => engineRef.current?.goTo(i)}
-                className={`h-[6px] cursor-pointer rounded-full transition-[width,background-color] duration-500 ease-out ${
+                className={`h-[6px] cursor-pointer rounded-full transition-colors duration-200 ease-out ${
                   i === active ? 'w-[30px] bg-ink' : 'w-[6px] bg-chip hover:bg-muted'
                 }`}
               />
@@ -328,7 +362,7 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
         >
           <span className="case-cursor__dot" />
           <span className="case-cursor__label whitespace-nowrap rounded-full bg-black px-4 py-2 text-[15px] font-medium text-white shadow-lg">
-            {current.href ? 'Click me 👆🏻' : 'Coming soon 👀'}
+            {current.meta.nda ? 'Email me for details' : current.href ? 'Click me' : 'Coming soon'}
           </span>
         </div>
       </div>

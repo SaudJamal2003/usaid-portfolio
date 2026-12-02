@@ -1,0 +1,177 @@
+/* Site copy for the redesign, and every gap only Usaid can fill.
+
+   The CMS snapshot (src/content/snapshot) is regenerated from the CMS, so
+   anything written there is lost on the next `content:snapshot`. Copy that
+   belongs to the redesign lives here instead, and wins over the snapshot for
+   every field it defines.
+
+   Rule: nothing here is invented. Where the real fact is missing the value is
+   `todo('…')`, which components treat as absent: it is never rendered. Search
+   for "todo(" to see everything still waiting on Usaid. */
+
+/** A gap only Usaid can fill. Never rendered. */
+export type Todo = { readonly todo: string }
+
+export const todo = (note: string): Todo => ({ todo: `TODO(usaid): ${note}` })
+
+export function isTodo(value: unknown): value is Todo {
+  return typeof value === 'object' && value !== null && 'todo' in value
+}
+
+/** A text slot: the real value, or a TODO until Usaid fills it. */
+export type Slot = string | Todo
+
+/** The value, or undefined while it is still a TODO. */
+export function filled<T>(value: T | Todo): T | undefined {
+  return isTodo(value) ? undefined : value
+}
+
+/* ------------------------------------------------------------------ person */
+
+export const person = {
+  name: 'Usaid Ahmed',
+  title: 'Product Designer',
+  company: 'ByteCorp',
+  city: 'Karachi',
+  email: 'usaid.ahmedmay@gmail.com',
+}
+
+/* -------------------------------------------------------------- experience */
+
+export type ExperienceEntry = {
+  /** Matches the CMS entry (for its logo and location) by this name. */
+  company: string
+  role: string
+  /** Display form, like "Jan '26". */
+  start: string | Todo
+  /** Display form, or 'present'. */
+  end: string | 'present' | Todo
+  bullets: string[] | Todo
+}
+
+export const experience: ExperienceEntry[] = [
+  {
+    company: 'Bytecorp Technologies',
+    role: 'Associate UX Designer',
+    start: "Jan '26",
+    end: 'present',
+    // The original design carried these three, and the live site showed them
+    // under every role. Confirm they are ByteCorp's and true before using:
+    //   'Own end to end product design across Resident App, ERP, Payments, Helpdesk, and Smart Devices.'
+    //   'Led the design and launch of QuickPass, now used across 500+ societies with 28,000+ downloads.'
+    //   'Redesigned the Helpdesk ecosystem and contributed to large scale payments and access control experiences.'
+    bullets: todo('ByteCorp bullets: the QuickPass set above, the CMS set, or new ones'),
+  },
+  {
+    company: 'Codefied',
+    role: 'UX Designer',
+    start: todo("Codefied start date, like Jun '25"),
+    end: todo('Codefied end date'),
+    bullets: todo('Codefied bullets, in your words'),
+  },
+  {
+    company: 'Techtree.io',
+    role: 'UX Designer',
+    start: todo('Techtree.io start date'),
+    end: todo('Techtree.io end date'),
+    bullets: todo('Techtree.io bullets, in your words'),
+  },
+  {
+    company: 'Improdata',
+    role: 'UI/UX Designer Intern',
+    start: todo('Improdata start date'),
+    end: todo('Improdata end date'),
+    bullets: todo('Improdata bullets, in your words'),
+  },
+]
+
+/* ----------------------------------------------------------- proof (ph. 2) */
+
+export type ProofFigure = { value: string; label: string }
+
+export const proof: (ProofFigure | Todo)[] = [
+  { value: '28,000+', label: 'QuickPass downloads' },
+  { value: '500+', label: 'societies using QuickPass' },
+  todo('products shipped, as a figure'),
+  todo('years designing, as a figure'),
+]
+
+/* ------------------------------------------------------------ hero (ph. 2) */
+
+export const hero = {
+  headlinePrefix: 'Design is my favorite thing to',
+  /** Each word comes with the handwritten note shown by the portrait. */
+  words: [
+    { word: 'Untangle', note: 'messy flows!' },
+    { word: 'Simplify', note: 'less clicks!' },
+    { word: 'Ship', note: 'live!' },
+  ],
+  intro:
+    "I'm a product designer at ByteCorp in Karachi. I led QuickPass, now used in 500+ societies with 28,000+ downloads.",
+  workedWith: ['ByteCorp', 'Codefied', 'Techtree.io', 'Improdata'],
+}
+
+export const audiences: {
+  recruiters: Record<'title' | 'years' | 'domains' | 'openTo' | 'topCaseStudies', Slot>
+  clients: Record<'proof' | 'startProjectUrl', Slot>
+} = {
+  recruiters: {
+    title: todo('your title as recruiters should read it'),
+    years: todo('years of experience'),
+    domains: todo('domains, like fintech, proptech, SaaS'),
+    openTo: todo('confirm: "Open to senior product design roles"'),
+    topCaseStudies: todo('the 3 case studies recruiters see first, by slug'),
+  },
+  clients: {
+    proof: todo('confirmed freelance numbers only, or leave empty'),
+    startProjectUrl: todo('where "Start a project" goes: email, form or booking link'),
+  },
+}
+
+/* ---------------------------------------------------------------- contact */
+
+export const contact: { email: string } & Record<'resumeUrl' | 'whatsapp' | 'phone' | 'linkedin' | 'portraitCutout', Slot> = {
+  email: person.email,
+  resumeUrl: todo('resume PDF'),
+  whatsapp: todo('WhatsApp number, if you are happy to publish it'),
+  phone: todo('phone number, if you are happy to publish it'),
+  linkedin: todo('LinkedIn profile URL'),
+  portraitCutout: todo('the portrait as a transparent PNG or WebP cutout, for night mode'),
+}
+
+/* ------------------------------------------------------- work (ph. 1 to 3) */
+
+export const work: { ndaSlugs: string[]; ndaNote: Slot; filters: Slot } = {
+  /** Project slugs to show as NDA cards (blurred cover, email for details). */
+  ndaSlugs: [],
+  ndaNote: todo('which projects, if any, are under NDA'),
+  // Captions and highlights live in components/home/work/projectMeta.ts;
+  // Karo Car's line is a TODO there.
+  filters: todo('which projects count as client work, motion and play'),
+}
+
+/* -------------------------------------------------------- testimonials (5) */
+
+export type Testimonial = { quote: string; name: string; role: string; company: string }
+
+/** Real quotes only, with permission. Empty renders nothing. */
+export const testimonials: Testimonial[] = []
+export const testimonialsNote = todo('2 or 3 quotes, with name, role, company and permission')
+
+/* ------------------------------------------------------------- eggs (3-5) */
+
+export const eggs: Record<'chaiCups' | 'hicksLawLine' | 'tvStills' | 'playUrl', Slot> = {
+  chaiCups: todo('a fixed, honest count of cups of chai behind this portfolio'),
+  hicksLawLine: todo('one handwritten line for the Hick\'s law constellation'),
+  tvStills: todo('3 or 4 stills or short loops of your motion work for the rooftop TV'),
+  playUrl: todo('where "Play" goes; there is no Play page yet'),
+}
+
+/* ------------------------------------------------------------------- meta */
+
+/* Mirrored by hand in index.html, which is static HTML read by crawlers. */
+export const meta = {
+  title: 'Usaid Ahmed - Product Designer',
+  description: 'Usaid Ahmed, product designer at ByteCorp in Karachi.',
+  ogImageNote: todo('the OG image still says "Design is my favorite thing to Overthink"; export a new one'),
+}

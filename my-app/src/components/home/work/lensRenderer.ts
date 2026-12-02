@@ -84,6 +84,7 @@ uniform vec3 uBg;
 uniform float uLoaded;
 uniform float uRadius;
 uniform float uBlur;     // blur at the screen edge, CSS px
+uniform float uMinBlur;  // blur everywhere on this card (NDA covers), CSS px
 
 varying vec2 vUv;
 varying vec2 vLocal;
@@ -107,7 +108,7 @@ void main() {
 
   // Frosted edge. Blur grows with e^2, so the inner part of a side card
   // stays nearly sharp and the blur gathers toward the screen edge.
-  float blurPx = uBlur * vEdge * vEdge;
+  float blurPx = max(uBlur * vEdge * vEdge, uMinBlur);
   vec3 color;
   if (blurPx < 0.35) {
     color = tap(uv, 0.0);
@@ -141,6 +142,8 @@ export type LensCard = {
   focus: { x: number; y: number }
   /** Crop zoom inside the card; COVER_ZOOM unless the cover needs more. */
   zoom: number
+  /** NDA: the cover is drawn blurred everywhere, never sharp. */
+  nda: boolean
 }
 
 export type LensFrame = {
@@ -223,6 +226,7 @@ export class LensRenderer {
           uSqueeze: { value: 1 },
           uWiden: { value: 1 },
           uBlur: { value: 0 },
+          uMinBlur: { value: card.nda ? 24 : 0 },
           uImage: { value: [1, 1] },
           uFocus: { value: [card.focus.x, card.focus.y] },
           uZoom: { value: card.zoom },

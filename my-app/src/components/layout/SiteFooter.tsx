@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useContent } from '../../content/context'
 import { handleLinkClick } from '../../router'
+import { contact, filled } from '../../content/site'
 import copyIcon from '../../assets/figma/copy-icon.svg'
 import socialX from '../../assets/figma/social-1.png'
 import socialInstagram from '../../assets/figma/social-2.png'
@@ -24,17 +25,25 @@ export function SiteFooter() {
   const content = useContent()
 
   /* The rotation of each badge is layout and stays here; the CMS supplies the
-     platform, the link and the artwork. An empty CMS list falls back rather
-     than emptying the footer. */
+     platform, the link and the artwork. A badge with no real URL is left out
+     rather than pointing somewhere it doesn't belong. LinkedIn also takes the
+     profile URL from site content once Usaid adds it. */
   const email = content?.footer?.email ?? EMAIL
-  const socials = content?.socials?.length
+  const linkedin = filled(contact.linkedin)
+  const source = content?.socials?.length
     ? content.socials.map((social, index) => ({
         name: social.platform,
         icon: social.icon?.thumbUrl ?? SOCIALS[index % SOCIALS.length].icon,
-        url: social.url || '#contact',
+        url: social.url,
         rotate: SOCIALS[index % SOCIALS.length].rotate,
       }))
-    : SOCIALS.map((social) => ({ ...social, url: '#contact' }))
+    : SOCIALS.map((social) => ({ ...social, url: '' }))
+  const socials = source
+    .map((social) => ({
+      ...social,
+      url: social.url || (social.name.toLowerCase() === 'linkedin' ? (linkedin ?? '') : ''),
+    }))
+    .filter((social) => /^https?:\/\//.test(social.url))
 
   async function copyEmail() {
     try {
@@ -52,7 +61,7 @@ export function SiteFooter() {
         <button
           type="button"
           onClick={copyEmail}
-          className="flex items-center justify-center gap-[8px] text-center"
+          className="flex min-h-11 items-center justify-center gap-[8px] text-center"
           aria-label={`Copy email address ${email}`}
         >
           <span className="font-display text-[clamp(18px,2vw,26px)] font-medium leading-[1.2] text-black">
@@ -64,25 +73,27 @@ export function SiteFooter() {
           </span>
         </button>
 
-        <ul className="flex h-[88px] items-center justify-center">
-          {socials.map((social) => (
-            <li key={social.name} className="flex size-[72px] items-center justify-center">
-              <a
-                href={social.url}
-                onClick={(e) => handleLinkClick(e, social.url)}
-                aria-label={social.name}
-                {...(social.url.startsWith('http') && { target: '_blank', rel: 'noreferrer' })}
-              >
-                <img
-                  src={social.icon}
-                  alt=""
-                  className="size-[64px] object-cover"
-                  style={{ transform: `rotate(${social.rotate}deg)` }}
-                />
-              </a>  
-            </li>
-          ))}
-        </ul>
+        {socials.length > 0 && (
+          <ul className="flex h-[88px] items-center justify-center">
+            {socials.map((social) => (
+              <li key={social.name} className="flex size-[72px] items-center justify-center">
+                <a
+                  href={social.url}
+                  onClick={(e) => handleLinkClick(e, social.url)}
+                  aria-label={social.name}
+                  {...(social.url.startsWith('http') && { target: '_blank', rel: 'noreferrer' })}
+                >
+                  <img
+                    src={social.icon}
+                    alt=""
+                    className="size-[64px] object-cover"
+                    style={{ transform: `rotate(${social.rotate}deg)` }}
+                  />
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </footer>
   )

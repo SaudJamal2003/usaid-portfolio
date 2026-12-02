@@ -14,6 +14,7 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { optimizeImages } from './optimize-images.mjs'
 
 const CMS_URL = (process.env.CMS_URL ?? 'https://cms.usaidux.space').replace(/\/$/, '')
 
@@ -86,3 +87,6 @@ await writeFile(path.join(snapshotDir, 'caseStudies.json'), `${JSON.stringify(fr
 console.log(
   `Snapshot of ${CMS_URL}: ${Object.keys(frozenCaseStudies).length} case study page(s), ${downloads.size} media file(s).`,
 )
+
+// AVIF and WebP copies of anything new, so pages never ship the raw PNGs.
+await optimizeImages(mediaDir)

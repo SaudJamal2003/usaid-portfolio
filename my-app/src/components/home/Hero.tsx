@@ -8,6 +8,7 @@ import doodleCar from '../../assets/figma/hero-doodle-car.png'
 import portraitFallback from '../../assets/figma/hero-portrait.png'
 import { TypingWord } from './TypingWord'
 import { useContent } from '../../content/context'
+import { optimisedSources } from '../../content/media'
 
 /* Cycle through on a shared 700ms timeline (100ms per doodle, see
    hero-doodle-cycle in index.css) — one flashes in, holds briefly, flashes
@@ -48,11 +49,22 @@ export function Hero() {
           1:6336 / 1:6337). The doodle box is centered on the same spot the
           crown used to occupy, sized to fit the widest doodle. */}
       <div className="relative mx-auto mt-[42px] aspect-[574/511] w-full max-w-[574px]">
-        <img
-          src={portrait}
-          alt="Portrait of Usaid Ahmed"
-          className="absolute inset-0 size-full object-contain"
-        />
+        <picture>
+          {optimisedSources(portrait) && (
+            <>
+              <source srcSet={optimisedSources(portrait)!.avif} type="image/avif" />
+              <source srcSet={optimisedSources(portrait)!.webp} type="image/webp" />
+            </>
+          )}
+          <img
+            src={portrait}
+            alt="Portrait of Usaid Ahmed"
+            fetchPriority="high"
+            // The photo sits on opaque white; multiply lets the paper show
+            // through. Dark mode needs a transparent cutout (TODO(usaid)).
+            className="absolute inset-0 size-full object-contain mix-blend-multiply"
+          />
+        </picture>
         <div className="absolute left-[19.72%] top-[-2.53%] h-[25.44%] w-[34.84%]" aria-hidden="true">
           {HERO_DOODLES.map((doodle, i) => (
             <img

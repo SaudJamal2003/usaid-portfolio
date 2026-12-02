@@ -15,7 +15,7 @@ import { SiteHeader } from '../components/layout/SiteHeader'
 export function ShukarHai() {
   return (
     <>
-      <div className="mx-auto w-full max-w-[1440px] overflow-x-hidden bg-white font-sans text-ink antialiased">
+      <div className="mx-auto w-full max-w-[1440px] overflow-x-clip bg-bg font-sans text-ink antialiased">
         <SiteHeader current="Work" className="h-[110px]" />
         <main className="pt-[204px]">
           <ShukarHaiIntro />

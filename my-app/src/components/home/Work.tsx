@@ -5,7 +5,8 @@ import karoCar from '../../assets/figma/work-karo-car.png'
 import shukarHai from '../../assets/figma/work-shukar-hai.png'
 import sprinto from '../../assets/figma/work-sprinto.png'
 import { CaseStudyCarousel, type CarouselProject } from './work/CaseStudyCarousel'
-import { FALLBACK_SLUGS, PROJECT_META } from './work/projectMeta'
+import { FALLBACK_SLUGS, PROJECT_META, type ProjectMeta } from './work/projectMeta'
+import { work } from '../../content/site'
 
 type Project = {
   name: string
@@ -44,6 +45,11 @@ const FALLBACK_PROJECTS: Project[] = [
   },
 ]
 
+/* Presentation details per project, plus the NDA flag from site content. */
+function metaFor(slug: string): ProjectMeta {
+  return { ...(PROJECT_META[slug] ?? {}), nda: work.ndaSlugs.includes(slug) }
+}
+
 export function Work() {
   const content = useContent()
 
@@ -61,11 +67,11 @@ export function Work() {
           description: project.shortDescription ?? '',
           cover: project.thumbnail?.url ?? '',
           href: project.caseStudySlug ? `/work/${project.caseStudySlug}` : undefined,
-          meta: PROJECT_META[project.slug] ?? {},
+          meta: metaFor(project.slug),
         }))
       : FALLBACK_PROJECTS.map((project) => {
           const slug = FALLBACK_SLUGS[project.name] ?? project.name
-          return { ...project, slug, meta: PROJECT_META[slug] ?? {} }
+          return { ...project, slug, meta: metaFor(slug) }
         })
 
   return (
@@ -81,11 +87,11 @@ export function Work() {
       <CaseStudyCarousel projects={projects} />
 
       <div className="mt-10 flex flex-col items-center justify-center gap-[20px] px-4 sm:px-6 lg:mt-[60px]">
-        <img src={teaser} alt="" className="h-[162px] w-[165px] object-contain" />
+        <img src={teaser} alt="" className="h-[162px] w-[165px] object-contain mix-blend-multiply" />
         <p className="text-center font-display text-[clamp(32px,3.9vw,56px)] leading-[1.119] tracking-[-0.05em] text-black">
           New cases are on the way,
           <br />
-          slowly but surely 😅
+          slowly but surely
         </p>
       </div>
     </section>

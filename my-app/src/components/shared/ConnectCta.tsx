@@ -1,5 +1,6 @@
 import { useContent } from '../../content/context'
 import { handleLinkClick } from '../../router'
+import { person } from '../../content/site'
 
 /* The Connect button is a stack of gradient shells, reproduced at the Figma
    dimensions and scaled down as a unit on narrow screens. */
@@ -61,7 +62,11 @@ export function ConnectCta({ className = 'mt-[222px]' }: { className?: string })
      the scaling are the frontend's business. */
   const note = content?.contactCta?.note ?? "Tap this 'tiny' button to highlight your product =)"
   const label = content?.contactCta?.buttonLabel ?? 'Connect'
-  const url = content?.contactCta?.buttonUrl ?? '#contact'
+  /* The CMS held a Gmail inbox URL from Usaid's own session, which opens
+     nothing for a visitor; anything pointing at a mail web app becomes a
+     plain mailto. This component is replaced by the chai-table footer. */
+  const cmsUrl = content?.contactCta?.buttonUrl
+  const url = cmsUrl && !/mail\.google\.com|outlook\./i.test(cmsUrl) ? cmsUrl : `mailto:${person.email}`
 
   return (
     <section id="contact" className={`flex justify-center overflow-hidden px-6 ${className}`}>

@@ -105,7 +105,7 @@ export function SignatureLoader({ children }: SignatureLoaderProps) {
       {!finished && (
         <div
           aria-hidden="true"
-          className={`fixed inset-0 z-[9999] flex items-center justify-center bg-white transition-opacity ease-out ${
+          className={`fixed inset-0 z-[9999] flex items-center justify-center bg-bg transition-opacity ease-out ${
             revealed ? "pointer-events-none opacity-0" : "opacity-100"
           }`}
           style={{ transitionDuration: `${timing.reveal}ms` }}
