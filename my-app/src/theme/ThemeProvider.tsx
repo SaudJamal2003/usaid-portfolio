@@ -95,7 +95,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const t = manualT ?? live
   const night = isNight(t)
   const resolved = saved.mode === 'auto' ? (night ? 'dark' : 'light') : saved.mode
-  const weather = dev.forceWeather ?? effectiveWeather(saved.weather, t)
+  // Development only; the whole override is compiled out of production.
+  const forced = import.meta.env.DEV ? dev.forceWeather : undefined
+  const weather = forced ?? effectiveWeather(saved.weather, t)
   const palette = useMemo(() => paletteAt(t), [t])
   const ink = useMemo(() => skyInk(palette, weather), [palette, weather])
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { addFrameTask } from '../../lib/frameLoop'
 import { useTheme } from '../../theme/context'
 import type { Weather } from '../../theme/weather'
 
@@ -161,17 +162,17 @@ export function WeatherCanvas() {
       }
     }
 
-    let raf = 0
+    // A task on the site's shared animation loop: it draws while the canvas
+    // is on screen and the tab is visible, and goes dormant otherwise.
     let onScreen = true
-    const loop = (now: number) => {
+    const running = () => onScreen && document.visibilityState === 'visible' && !reduced
+    const task = addFrameTask((now) => {
+      if (!running()) return false
       draw(now)
-      raf = onScreen && document.visibilityState === 'visible' && !reduced ? requestAnimationFrame(loop) : 0
-    }
+      return true
+    })
     const start = () => {
-      if (!raf && onScreen && document.visibilityState === 'visible') {
-        last = performance.now()
-        raf = requestAnimationFrame(loop)
-      }
+      if (running() && task.wake()) last = performance.now()
     }
 
     measure()
@@ -195,7 +196,7 @@ export function WeatherCanvas() {
     document.addEventListener('visibilitychange', onVisibility)
 
     return () => {
-      cancelAnimationFrame(raf)
+      task.remove()
       observer.disconnect()
       resize.disconnect()
       document.removeEventListener('visibilitychange', onVisibility)

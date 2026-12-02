@@ -170,6 +170,24 @@ export type LensFrame = {
    leaves; covers zoomed further keep the extra margin as a safe crop. */
 const MAX_SHIFT = (1 - 1 / COVER_ZOOM) / 2
 
+/* Decode a cover off the main thread where the browser can
+   (createImageBitmap), flipped for WebGL, so the upload has no decode work
+   left to do. Older browsers fall back to a plain image. */
+async function loadCover(src: string) {
+  try {
+    const response = await fetch(src)
+    const blob = await response.blob()
+    const bitmap = await createImageBitmap(blob, { imageOrientation: 'flipY' })
+    return { source: bitmap as unknown as HTMLImageElement, width: bitmap.width, height: bitmap.height, flipped: true }
+  } catch {
+    const image = new Image()
+    image.decoding = 'async'
+    image.src = src
+    await image.decode()
+    return { source: image, width: image.naturalWidth, height: image.naturalHeight, flipped: false }
+  }
+}
+
 function hexToRgb(hex: string): [number, number, number] {
   const n = parseInt(hex.replace('#', ''), 16)
   return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
@@ -181,10 +199,15 @@ export class LensRenderer {
   private scene = new Transform()
   private meshes: Mesh[] = []
   private disposed = false
+  /* Decoded covers waiting for their GPU upload: one per rendered frame, so
+     the first frame of the carousel never stalls on four at once. */
+  private pending: (() => void)[] = []
+  private requestFrame: () => void
 
   /** onCardReady fires once a card's cover is uploaded, so the HTML image
       underneath can be hidden. */
-  constructor(cards: LensCard[], onCardReady: (index: number) => void) {
+  constructor(cards: LensCard[], onCardReady: (index: number) => void, requestFrame: () => void) {
+    this.requestFrame = requestFrame
     this.renderer = new Renderer({
       dpr: Math.min(window.devicePixelRatio || 1, 2),
       alpha: true,
@@ -202,8 +225,10 @@ export class LensRenderer {
     cards.forEach((card, index) => {
       // Trilinear mipmaps: the blur reads pre-shrunk levels, so it stays a
       // handful of taps instead of a wide kernel.
+      // Bitmaps arrive pre-flipped (WebGL ignores the flip flag for them); the
+      // plain-image fallback turns flipY back on.
       const texture = new Texture(gl, {
-        flipY: true,
+        flipY: false,
         generateMipmaps: true,
         minFilter: gl.LINEAR_MIPMAP_LINEAR,
         magFilter: gl.LINEAR,
@@ -240,17 +265,17 @@ export class LensRenderer {
       mesh.setParent(this.scene)
       this.meshes.push(mesh)
 
-      const image = new Image()
-      image.decoding = 'async'
-      image.src = card.src
-      image
-        .decode()
-        .then(() => {
+      loadCover(card.src)
+        .then(({ source, width, height, flipped }) => {
           if (this.disposed) return
-          texture.image = image
-          program.uniforms.uImage.value = [image.naturalWidth, image.naturalHeight]
-          program.uniforms.uLoaded.value = 1
-          onCardReady(index)
+          this.pending.push(() => {
+            texture.flipY = !flipped
+            texture.image = source
+            program.uniforms.uImage.value = [width, height]
+            program.uniforms.uLoaded.value = 1
+            onCardReady(index)
+          })
+          this.requestFrame()
         })
         .catch(() => {
           /* Leave the solid card colour; the HTML image stays visible. */
@@ -258,8 +283,15 @@ export class LensRenderer {
     })
   }
 
+  /** Whether covers are still waiting to be uploaded. */
+  get hasPending() {
+    return this.pending.length > 0
+  }
+
   render(frame: LensFrame) {
     if (this.disposed) return
+    // At most one new texture per frame.
+    this.pending.shift()?.()
     const { width, height } = frame
     if (this.renderer.width !== width || this.renderer.height !== height) {
       this.renderer.setSize(width, height)

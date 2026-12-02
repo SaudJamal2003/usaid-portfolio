@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { addFrameTask } from '../../lib/frameLoop'
 import { useTheme } from '../../theme/context'
 
 /* The weather's tints over the whole scene. Their opacities are the same
@@ -12,8 +13,8 @@ import { useTheme } from '../../theme/context'
    - storm: a dark veil, 40%
 
    The heat shimmer is an SVG turbulence filter whose seed steps at about 12
-   frames a second while the scene is on screen; with reduced motion it
-   holds one still frame. */
+   frames a second while the scene is on screen, on the shared animation
+   loop; with reduced motion it holds one still frame. */
 
 const ROOF_LINE = 77 // % down the band
 
@@ -35,30 +36,32 @@ function HeatShimmer() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let seed = 1
-    let raf = 0
     let last = 0
-    const host = turbulence.current?.closest('.scene') ?? null
     let onScreen = true
-    const observer = new IntersectionObserver(([e]) => {
-      onScreen = e.isIntersecting
-      if (onScreen && !raf) raf = requestAnimationFrame(step)
-    })
-    if (host) observer.observe(host)
-    const step = (now: number) => {
+    // A task on the site's shared animation loop; dormant off screen or in a
+    // hidden tab.
+    const task = addFrameTask((now) => {
+      if (!onScreen || document.visibilityState !== 'visible') return false
       if (now - last > 80) {
         seed = (seed % 60) + 1
         turbulence.current?.setAttribute('seed', String(seed))
         last = now
       }
-      raf = onScreen && document.visibilityState === 'visible' ? requestAnimationFrame(step) : 0
-    }
-    raf = requestAnimationFrame(step)
+      return true
+    })
+    const host = turbulence.current?.closest('.scene') ?? null
+    const observer = new IntersectionObserver(([e]) => {
+      onScreen = e.isIntersecting
+      if (onScreen) task.wake()
+    })
+    if (host) observer.observe(host)
     const onVisibility = () => {
-      if (document.visibilityState === 'visible' && !raf) raf = requestAnimationFrame(step)
+      if (document.visibilityState === 'visible') task.wake()
     }
     document.addEventListener('visibilitychange', onVisibility)
+    task.wake()
     return () => {
-      cancelAnimationFrame(raf)
+      task.remove()
       observer.disconnect()
       document.removeEventListener('visibilitychange', onVisibility)
     }

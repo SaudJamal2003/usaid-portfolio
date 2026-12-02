@@ -20,6 +20,7 @@
    - free (prefers-reduced-motion): no pinning, no lens. A flat carousel that
      swipes, loops, and snaps quickly. */
 import type Lenis from 'lenis'
+import { addFrameTask, type FrameTask } from '../../../lib/frameLoop'
 import type { LensCard, LensRenderer } from './lensRenderer'
 
 export type EngineElements = {
@@ -82,7 +83,8 @@ export class CarouselEngine {
 
   private pos = 0
   private lastDrawnPos = Number.NaN
-  private raf = 0
+  /* A task on the site's shared animation loop (src/lib/frameLoop.ts). */
+  private task: FrameTask
   private lastFrame = 0
   private visible = true
   private dirty = true
@@ -133,8 +135,14 @@ export class CarouselEngine {
     this.opts = opts
     this.lenis = opts.lenis
     this.n = el.slides.length
+    this.task = addFrameTask((now) => this.frame(now))
     this.measure()
     this.bind()
+    // Lenis animates only while it has somewhere to go; a wheel turn is what
+    // gives it one, so that is what wakes the loop.
+    if (this.lenis) {
+      this.cleanups.push(this.lenis.on('virtual-scroll', () => this.start()))
+    }
     this.start()
   }
 
@@ -167,11 +175,19 @@ export class CarouselEngine {
     const { LensRenderer } = await import('./lensRenderer')
     if (this.disposed) return false
     try {
-      this.lens = new LensRenderer(this.opts.cards, (index) => {
-        this.pendingReady.push(index)
-        this.dirty = true
-        this.start()
-      })
+      this.lens = new LensRenderer(
+        this.opts.cards,
+        (index) => {
+          this.pendingReady.push(index)
+          this.dirty = true
+          this.start()
+        },
+        // A decoded cover is waiting for upload: draw a frame for it.
+        () => {
+          this.dirty = true
+          this.start()
+        },
+      )
     } catch {
       return false
     }
@@ -196,8 +212,7 @@ export class CarouselEngine {
 
   dispose() {
     this.disposed = true
-    cancelAnimationFrame(this.raf)
-    this.raf = 0
+    this.task.remove()
     window.clearTimeout(this.wheelTimer)
     this.cleanups.forEach((fn) => fn())
     this.lens?.dispose()
@@ -486,14 +501,14 @@ export class CarouselEngine {
   }
 
   private start() {
-    if (this.raf || this.disposed) return
-    this.lastFrame = performance.now()
-    this.raf = requestAnimationFrame(this.frame)
+    if (this.disposed) return
+    // Only a dormant task restarts its clock; waking a running one is free.
+    if (this.task.wake()) this.lastFrame = performance.now()
   }
 
-  /** The one animation loop on the page. */
-  private frame = (now: number) => {
-    this.raf = 0
+  /** One frame of the carousel, called by the shared loop. Returns whether
+      it still needs frames. */
+  private frame(now: number): boolean {
     const dt = Math.min(64, Math.max(0, now - this.lastFrame))
     this.lastFrame = now
     this.lenis?.raf(now)
@@ -508,8 +523,12 @@ export class CarouselEngine {
       }
     }
 
-    // Lenis needs every frame; otherwise only run while something moves.
-    if (this.lenis || moving || this.dirty) this.raf = requestAnimationFrame(this.frame)
+    // Keep going while Lenis is still easing a scroll or anything here
+    // moves; otherwise sleep until input, a scroll or a resize wakes us.
+    const lenisBusy =
+      this.lenis !== null &&
+      (this.lenis.isScrolling !== false || Math.abs(this.lenis.targetScroll - this.lenis.animatedScroll) > 0.5)
+    return lenisBusy || moving || this.dirty
   }
 
   /** Returns whether anything is still in motion. */
