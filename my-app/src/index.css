@@ -58,56 +58,58 @@
   /* One-off surface some case study components still use. */
   --peach: #ffd1b2;
 
-  /* Time-of-day palettes for the scene (phase 3). The engine blends between
-     these keyframes by the hour; each set darkens toward the front. */
+  /* Time-of-day palettes for the scene. The engine blends between these
+     keyframes by the hour. Each set has three depth steps: the skyline (far)
+     sits close to the sky, the roof-far (middle) a clear step darker, and
+     roof-near and props (near) darkest. */
   --tod-dawn-sky-top: #2f3b5c;
   --tod-dawn-sky-horizon: #f2b9a0;
   --tod-dawn-sun: #ffd8b8;
-  --tod-dawn-sea: #6b7a99;
-  --tod-dawn-skyline: #4a5674;
-  --tod-dawn-roof-far: #3a4562;
-  --tod-dawn-roof-near: #2a3249;
-  --tod-dawn-props: #1e2436;
+  --tod-dawn-sea: #7a87a3;
+  --tod-dawn-skyline: #6f7a9c;
+  --tod-dawn-roof-far: #454f6e;
+  --tod-dawn-roof-near: #262d45;
+  --tod-dawn-props: #181d2e;
   --tod-dawn-window: transparent;
 
   --tod-day-sky-top: #8fc3e6;
   --tod-day-sky-horizon: #e9f1f2;
   --tod-day-sun: #fff4d6;
-  --tod-day-sea: #5b9cc0;
-  --tod-day-skyline: #9aaab8;
-  --tod-day-roof-far: #b9b2a4;
-  --tod-day-roof-near: #8f8678;
-  --tod-day-props: #5f574d;
+  --tod-day-sea: #8fb6cf;
+  --tod-day-skyline: #b6cadb;
+  --tod-day-roof-far: #a59886;
+  --tod-day-roof-near: #5e5347;
+  --tod-day-props: #3b332b;
   --tod-day-window: transparent;
 
   --tod-golden-sky-top: #7aa6c9;
   --tod-golden-sky-horizon: #ffc58a;
   --tod-golden-sun: #ffd27a;
-  --tod-golden-sea: #4f86a3;
-  --tod-golden-skyline: #b08e74;
-  --tod-golden-roof-far: #9a7258;
-  --tod-golden-roof-near: #6e4f3d;
-  --tod-golden-props: #4a3529;
+  --tod-golden-sea: #87a8b6;
+  --tod-golden-skyline: #d1ad92;
+  --tod-golden-roof-far: #93705a;
+  --tod-golden-roof-near: #583f31;
+  --tod-golden-props: #36261d;
   --tod-golden-window: transparent;
 
   --tod-dusk-sky-top: #2b2f55;
   --tod-dusk-sky-horizon: #ff9a6e;
   --tod-dusk-sun: #ffb08a;
-  --tod-dusk-sea: #3c4370;
-  --tod-dusk-skyline: #5a4a6a;
-  --tod-dusk-roof-far: #3b3150;
-  --tod-dusk-roof-near: #262036;
-  --tod-dusk-props: #19152a;
+  --tod-dusk-sea: #5b5679;
+  --tod-dusk-skyline: #7a6283;
+  --tod-dusk-roof-far: #44375a;
+  --tod-dusk-roof-near: #251e35;
+  --tod-dusk-props: #160f24;
   --tod-dusk-window: #ffcf7a;
 
   --tod-night-sky-top: #070a16;
   --tod-night-sky-horizon: #1b2340;
   --tod-night-sun: #e9ecf5;
-  --tod-night-sea: #121a33;
-  --tod-night-skyline: #1c2238;
-  --tod-night-roof-far: #141a2c;
-  --tod-night-roof-near: #0e1322;
-  --tod-night-props: #0a0d18;
+  --tod-night-sea: #161e38;
+  --tod-night-skyline: #29304c;
+  --tod-night-roof-far: #181e33;
+  --tod-night-roof-near: #0c1121;
+  --tod-night-props: #070a14;
   --tod-night-window: #ffc46b;
   --tod-night-stars: #dfe6ff;
 
@@ -127,6 +129,9 @@
   /* Behind the portrait in night mode, until a transparent cutout exists:
      the photo is on opaque white, so it needs paper under it. */
   --portrait-paper: #f2eee7;
+  /* The hero's portrait chip: terracotta from the rooftops, the same at
+     every hour, so the cutout sits on one warm ground by day and night. */
+  --portrait-chip: #c98a5e;
 
   /* Text over the sky: set live by the theme engine from the palette and
      weather (src/theme/skyInk.ts); these are the daytime defaults. */
@@ -302,18 +307,19 @@
 }
 
 /* The rooftop scene (src/scene). Layers are inline SVGs on one frame.
-   The frame is 1600 x 560, drawn with xMidYMax slice. On ultrawide bands it
-   would crop the top of the sky (the kite, the stars), so it is capped at
-   1600 x 512 of the band's height and centred; the band behind it is the
-   sky's own top colour, and the frame's sides fade into it. Below the cap
-   the fade is 0 and nothing changes. */
+   The frame is 1600 x 560, drawn with xMidYMax slice. The hero's band is
+   1600 x 448 in shape on desktops, so the frame shows its full width from
+   y 112 down. A band any wider would crop more sky, so the frame is capped
+   at that shape and centred, and its sides fade into the sky colour behind
+   it. Below the cap the fade is 0 and nothing changes. */
 .scene {
   container-type: size;
   background: var(--scene-sky-top);
+  view-transition-name: scene;
 }
 
 .scene-frame {
-  --frame-w: min(100cqw, 100cqh * 1600 / 512);
+  --frame-w: min(100cqw, 100cqh * 1600 / 448);
   position: absolute;
   inset-block: 0;
   left: calc((100cqw - var(--frame-w)) / 2);
@@ -322,12 +328,53 @@
 
 /* Only capped bands get the mask, so the usual frame stays one plain layer
    under the rain. */
-@container (min-aspect-ratio: 1600 / 512) {
+@container (min-aspect-ratio: 1620 / 448) {
   .scene-frame {
     --fade: min((100cqw - var(--frame-w)) / 2, 200px);
     /* A mask reads only alpha; any opaque token will do. */
     mask-image: linear-gradient(to right, transparent, var(--ink) var(--fade), var(--ink) calc(100% - var(--fade)), transparent);
   }
+}
+
+/* Static film grain over the scene only; the interface stays flat. */
+.scene-grain {
+  background-image: url("./scene/layers/grain.svg");
+  background-size: 160px 160px;
+  opacity: 0.09;
+}
+
+.scene[data-night="true"] .scene-grain {
+  opacity: 0.12;
+}
+
+/* Day, dusk and night cross-fade (src/theme/transition.ts): only the scene
+   band fades, by opacity, over 1.2s. The rest of the page switches in the
+   same frame as its text, so text and its ground change together and never
+   pass through a low-contrast blend. */
+::view-transition-group(scene) {
+  animation-duration: 1.2s;
+}
+
+::view-transition-old(scene),
+::view-transition-new(scene) {
+  animation-duration: 1.2s;
+  animation-timing-function: var(--ease-scrub);
+}
+
+/* The page, and the floating controls that sit over the band (the dock,
+   the scene preview, the egg list), switch at once and stay on top. */
+::view-transition-old(root),
+::view-transition-old(dock),
+::view-transition-old(scene-preview),
+::view-transition-old(egg-list) {
+  display: none;
+}
+
+::view-transition-new(root),
+::view-transition-new(dock),
+::view-transition-new(scene-preview),
+::view-transition-new(egg-list) {
+  animation: none;
 }
 
 .scene-layer > svg {
@@ -467,7 +514,7 @@
 
 /* Compact layout, phones in portrait (src/scene/layout.ts, same query):
    the stair door and the rickshaw move into the part of the frame a phone
-   shows, and the kite drops below the header to the left of the sun's
+   shows, and the kite moves left of the sun's
    track. The water tank and its cricket bat stay out of frame. */
 @media (max-width: 1023px) and (max-aspect-ratio: 725/1000) {
   .scene #stair-door,
@@ -477,7 +524,7 @@
 
   .scene #kite-frame,
   .scene .egg-kite-frame {
-    transform: translate(-360px, 90px);
+    transform: translateX(-360px);
   }
 
   .scene #rickshaw-lane,

@@ -1,23 +1,19 @@
 import { useEffect, useState, useSyncExternalStore, type RefObject } from 'react'
 
 /* The scene is one 1600 x 560 frame drawn with "xMidYMax slice": it fills
-   its band and crops whatever does not fit, mostly the sides.
+   its band and crops whatever does not fit.
 
-   - Wide layout: every egg prop sits between x 240 and 1360, which stays in
-     frame from 1024px desktops down to portrait tablets.
-   - Compact layout (phones in portrait, where only about x 460 to 1140
-     shows): a few prop groups move into view (index.css, same query), the
-     kite drops below the header, and the cricket egg is left out.
-
-   The query follows the band: below 1024px it is 36svh tall, so the frame
-   shows at least x 240 to 1360 while width / height stays above 0.725. */
+   The hero's band is 1600 x 448 in shape on desktops (at least 260px tall),
+   so a desktop sees the whole width from y 112 down: everything that matters
+   sits below y 130.
+   - Compact layout (phones in portrait, where the 260px band shows about
+     x 414 to 1186, full height): a few prop groups move into view
+     (index.css, same query), the kite moves left, and the cricket egg is
+     left out. */
 export const COMPACT_QUERY = '(max-width: 1023px) and (max-aspect-ratio: 725/1000)'
 
 /** The kite's whole group moves by this much in the compact layout. */
-export const KITE_COMPACT_SHIFT = { x: -360, y: 90 }
-
-/** Height of the site header over the scene, in CSS px. */
-export const HEADER_PX = 72
+export const KITE_COMPACT_SHIFT = { x: -360, y: 0 }
 
 function subscribe(query: string) {
   return (onChange: () => void) => {

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { crossFadeScene } from '../../theme/transition'
 import { SlidersHorizontal, X } from 'lucide-react'
 import { useTheme } from '../../theme/context'
 import { PALETTE_HOURS, formatHour, isNight, type PaletteName } from '../../theme/timeOfDay'
@@ -72,7 +73,7 @@ export function ScenePreview() {
   const activeTime = manual ? TIMES.find((x) => Math.abs(PALETTE_HOURS[x.name] - t) < 0.01)?.name : undefined
 
   return (
-    <div className="fixed right-0 top-1/2 z-[var(--z-dock)] flex -translate-y-1/2 items-start">
+    <div className="fixed right-0 top-1/2 z-[var(--z-dock)] flex -translate-y-1/2 items-start [view-transition-name:scene-preview]">
       {open && (
         <div
           ref={panelRef}
@@ -94,12 +95,12 @@ export function ScenePreview() {
                 type="button"
                 aria-pressed={activeTime === time.name}
                 className={OPTION}
-                onClick={() => setHour(PALETTE_HOURS[time.name])}
+                onClick={() => crossFadeScene(() => setHour(PALETTE_HOURS[time.name]))}
               >
                 {time.label}
               </button>
             ))}
-            <button type="button" aria-pressed={!manual} className={OPTION} onClick={resetToLive}>
+            <button type="button" aria-pressed={!manual} className={OPTION} onClick={() => crossFadeScene(resetToLive)}>
               Live
             </button>
           </Group>
@@ -123,7 +124,7 @@ export function ScenePreview() {
 
           <Group title="Theme">
             {(['auto', 'light', 'dark'] as const).map((m) => (
-              <button key={m} type="button" aria-pressed={mode === m} className={OPTION} onClick={() => setMode(m)}>
+              <button key={m} type="button" aria-pressed={mode === m} className={OPTION} onClick={() => crossFadeScene(() => setMode(m))}>
                 {m === 'auto' ? 'Follow the time' : m === 'light' ? 'Light' : 'Dark'}
               </button>
             ))}

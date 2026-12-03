@@ -1,101 +1,60 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-rooftops-near">
-  <g fill="currentColor">
-    <rect x="-10" y="452" width="530" height="108"/>
-    <rect x="0" y="440" width="10" height="14"/>
-    <rect x="74" y="440" width="10" height="14"/>
-    <rect x="148" y="440" width="10" height="14"/>
-    <rect x="222" y="440" width="10" height="14"/>
-    <rect x="296" y="440" width="10" height="14"/>
-    <rect x="370" y="440" width="10" height="14"/>
-    <rect x="444" y="440" width="10" height="14"/>
-    <rect x="556" y="440" width="476" height="120"/>
-    <rect x="566" y="428" width="10" height="14"/>
-    <rect x="640" y="428" width="10" height="14"/>
-    <rect x="714" y="428" width="10" height="14"/>
-    <rect x="788" y="428" width="10" height="14"/>
-    <rect x="862" y="428" width="10" height="14"/>
-    <rect x="936" y="428" width="10" height="14"/>
-    <rect x="1010" y="428" width="10" height="14"/>
-    <rect x="1066" y="458" width="544" height="102"/>
-    <rect x="1076" y="446" width="10" height="14"/>
-    <rect x="1150" y="446" width="10" height="14"/>
-    <rect x="1224" y="446" width="10" height="14"/>
-    <rect x="1298" y="446" width="10" height="14"/>
-    <rect x="1372" y="446" width="10" height="14"/>
-    <rect x="1446" y="446" width="10" height="14"/>
-    <rect x="1520" y="446" width="10" height="14"/>
-    <rect x="1594" y="446" width="10" height="14"/>
-    <rect x="-10" y="540" width="1620" height="20"/>
+  <!-- Near plane: three roofs and the street. The middle roof, with the chai
+       on its ledge, is the focus: tallest, widest, and the only one with a
+       lit edge along its parapet, toward the light. Props sit on these
+       roof lines (left 452, middle 440, right 458). -->
+  <!-- The side roofs sit a step lighter than the focal roof, so the eye
+       lands in the middle. -->
+  <g style="fill: color-mix(in oklab, currentColor 80%, var(--scene-sky-horizon))">
+    <path d="M-20 560V452h580v108z"/>
+    <path d="M1020 560V458h600v102z"/>
   </g>
+  <g fill="currentColor">
+    <path d="M548 560V440h12v-8h460v8h12v120z"/>
+    <rect x="-20" y="528" width="1640" height="32"/>
+  </g>
+  <!-- The lit edge: the focal roof's parapet catching the light. -->
+  <rect x="560" y="432" width="460" height="2.5" style="fill: var(--scene-sun); opacity: 0.55"/>
+  <!-- A bulb on a bent pole over the chai: the roof's own light, lit
+       through dusk and night like the windows. -->
+  <path d="M1012 432V372h-32v12" fill="none" stroke="currentColor" stroke-width="2.5"/>
+  <circle id="chai-bulb" cx="980" cy="389" r="5" style="fill: var(--scene-window); opacity: var(--scene-window-alpha)"/>
   <g id="fairy-lights">
-    <circle class="accent" cx="4" cy="434" r="3"/>
-    <circle class="warm" cx="26" cy="438" r="3"/>
-    <circle class="accent" cx="48" cy="438" r="3"/>
-    <circle class="warm" cx="70" cy="434" r="3"/>
-    <circle class="accent" cx="92" cy="434" r="3"/>
-    <circle class="warm" cx="114" cy="438" r="3"/>
-    <circle class="accent" cx="136" cy="438" r="3"/>
-    <circle class="warm" cx="158" cy="434" r="3"/>
-    <circle class="accent" cx="180" cy="434" r="3"/>
-    <circle class="warm" cx="202" cy="438" r="3"/>
-    <circle class="accent" cx="224" cy="438" r="3"/>
-    <circle class="warm" cx="246" cy="434" r="3"/>
-    <circle class="accent" cx="268" cy="434" r="3"/>
-    <circle class="warm" cx="290" cy="438" r="3"/>
-    <circle class="accent" cx="312" cy="438" r="3"/>
-    <circle class="warm" cx="334" cy="434" r="3"/>
-    <circle class="accent" cx="356" cy="434" r="3"/>
-    <circle class="warm" cx="378" cy="438" r="3"/>
-    <circle class="accent" cx="400" cy="438" r="3"/>
-    <circle class="warm" cx="422" cy="434" r="3"/>
-    <circle class="accent" cx="444" cy="434" r="3"/>
-    <circle class="warm" cx="466" cy="438" r="3"/>
-    <circle class="accent" cx="488" cy="438" r="3"/>
-    <circle class="warm" cx="510" cy="434" r="3"/>
-    <circle class="accent" cx="570" cy="422" r="3"/>
-    <circle class="warm" cx="592" cy="426" r="3"/>
-    <circle class="accent" cx="614" cy="426" r="3"/>
-    <circle class="warm" cx="636" cy="422" r="3"/>
-    <circle class="accent" cx="658" cy="422" r="3"/>
-    <circle class="warm" cx="680" cy="426" r="3"/>
-    <circle class="accent" cx="702" cy="426" r="3"/>
-    <circle class="warm" cx="724" cy="422" r="3"/>
-    <circle class="accent" cx="746" cy="422" r="3"/>
-    <circle class="warm" cx="768" cy="426" r="3"/>
-    <circle class="accent" cx="790" cy="426" r="3"/>
-    <circle class="warm" cx="812" cy="422" r="3"/>
-    <circle class="accent" cx="834" cy="422" r="3"/>
-    <circle class="warm" cx="856" cy="426" r="3"/>
-    <circle class="accent" cx="878" cy="426" r="3"/>
-    <circle class="warm" cx="900" cy="422" r="3"/>
-    <circle class="accent" cx="922" cy="422" r="3"/>
-    <circle class="warm" cx="944" cy="426" r="3"/>
-    <circle class="accent" cx="966" cy="426" r="3"/>
-    <circle class="warm" cx="988" cy="422" r="3"/>
-    <circle class="accent" cx="1010" cy="422" r="3"/>
-    <circle class="accent" cx="1080" cy="440" r="3"/>
-    <circle class="warm" cx="1102" cy="444" r="3"/>
-    <circle class="accent" cx="1124" cy="444" r="3"/>
-    <circle class="warm" cx="1146" cy="440" r="3"/>
-    <circle class="accent" cx="1168" cy="440" r="3"/>
-    <circle class="warm" cx="1190" cy="444" r="3"/>
-    <circle class="accent" cx="1212" cy="444" r="3"/>
-    <circle class="warm" cx="1234" cy="440" r="3"/>
-    <circle class="accent" cx="1256" cy="440" r="3"/>
-    <circle class="warm" cx="1278" cy="444" r="3"/>
-    <circle class="accent" cx="1300" cy="444" r="3"/>
-    <circle class="warm" cx="1322" cy="440" r="3"/>
-    <circle class="accent" cx="1344" cy="440" r="3"/>
-    <circle class="warm" cx="1366" cy="444" r="3"/>
-    <circle class="accent" cx="1388" cy="444" r="3"/>
-    <circle class="warm" cx="1410" cy="440" r="3"/>
-    <circle class="accent" cx="1432" cy="440" r="3"/>
-    <circle class="warm" cx="1454" cy="444" r="3"/>
-    <circle class="accent" cx="1476" cy="444" r="3"/>
-    <circle class="warm" cx="1498" cy="440" r="3"/>
-    <circle class="accent" cx="1520" cy="440" r="3"/>
-    <circle class="warm" cx="1542" cy="444" r="3"/>
-    <circle class="accent" cx="1564" cy="444" r="3"/>
-    <circle class="warm" cx="1586" cy="440" r="3"/>
+    <circle class="accent" cx="20" cy="444" r="3"/>
+    <circle class="warm" cx="60" cy="447" r="3"/>
+    <circle class="accent" cx="100" cy="444" r="3"/>
+    <circle class="warm" cx="140" cy="447" r="3"/>
+    <circle class="accent" cx="180" cy="444" r="3"/>
+    <circle class="warm" cx="220" cy="447" r="3"/>
+    <circle class="accent" cx="260" cy="444" r="3"/>
+    <circle class="warm" cx="300" cy="447" r="3"/>
+    <circle class="accent" cx="340" cy="444" r="3"/>
+    <circle class="warm" cx="380" cy="447" r="3"/>
+    <circle class="accent" cx="420" cy="444" r="3"/>
+    <circle class="warm" cx="460" cy="447" r="3"/>
+    <circle class="accent" cx="500" cy="444" r="3"/>
+    <circle class="accent" cx="580" cy="424" r="3"/>
+    <circle class="warm" cx="620" cy="427" r="3"/>
+    <circle class="accent" cx="660" cy="424" r="3"/>
+    <circle class="warm" cx="700" cy="427" r="3"/>
+    <circle class="accent" cx="740" cy="424" r="3"/>
+    <circle class="warm" cx="780" cy="427" r="3"/>
+    <circle class="accent" cx="820" cy="424" r="3"/>
+    <circle class="warm" cx="860" cy="427" r="3"/>
+    <circle class="accent" cx="900" cy="424" r="3"/>
+    <circle class="warm" cx="1020" cy="427" r="3"/>
+    <circle class="accent" cx="1090" cy="450" r="3"/>
+    <circle class="warm" cx="1130" cy="453" r="3"/>
+    <circle class="accent" cx="1170" cy="450" r="3"/>
+    <circle class="warm" cx="1210" cy="453" r="3"/>
+    <circle class="accent" cx="1250" cy="450" r="3"/>
+    <circle class="warm" cx="1290" cy="453" r="3"/>
+    <circle class="accent" cx="1330" cy="450" r="3"/>
+    <circle class="warm" cx="1370" cy="453" r="3"/>
+    <circle class="accent" cx="1410" cy="450" r="3"/>
+    <circle class="warm" cx="1450" cy="453" r="3"/>
+    <circle class="accent" cx="1490" cy="450" r="3"/>
+    <circle class="warm" cx="1530" cy="453" r="3"/>
+    <circle class="accent" cx="1570" cy="450" r="3"/>
   </g>
 </svg>

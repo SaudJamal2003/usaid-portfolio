@@ -1,3 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-sea">
-  <rect x="840" y="372" width="760" height="188" fill="currentColor"/>
+  <!-- Far: the Arabian Sea behind Clifton, a strip at the horizon.
+       Pre-blurred like the rest of the far plane. -->
+  <defs>
+    <filter id="scene-sea-blur" x="-2%" y="-20%" width="104%" height="140%">
+      <feGaussianBlur stdDeviation="2"/>
+    </filter>
+  </defs>
+  <rect x="780" y="404" width="840" height="156" fill="currentColor" filter="url(#scene-sea-blur)"/>
 </svg>

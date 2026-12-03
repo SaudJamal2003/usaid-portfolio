@@ -85,6 +85,16 @@ export function SunMoon({ track }: { track: BodyTrack }) {
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
     >
+      {/* The light source's glow: wide and soft around the sun by day and
+          at dusk, smaller and cooler around the moon. Behind the skyline. */}
+      <defs>
+        <radialGradient id="scene-body-glow">
+          <stop offset="0" style={{ stopColor: 'var(--scene-sun)', stopOpacity: night ? 0.28 : 0.5 }} />
+          <stop offset="0.4" style={{ stopColor: 'var(--scene-sun)', stopOpacity: night ? 0.1 : 0.22 }} />
+          <stop offset="1" style={{ stopColor: 'var(--scene-sun)', stopOpacity: 0 }} />
+        </radialGradient>
+      </defs>
+      <circle cx={x} cy={y} r={night ? 180 : 320} fill="url(#scene-body-glow)" aria-hidden="true" />
       <g
         ref={bodyRef}
         role="slider"

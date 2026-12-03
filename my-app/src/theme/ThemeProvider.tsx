@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
 import { ThemeContext, type ThemeMode, type ThemeState } from './context'
 import { skyInk } from './skyInk'
 import { isNight, liveHour, paletteAt, wrapHour } from './timeOfDay'
@@ -103,8 +103,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const palette = useMemo(() => paletteAt(t), [t])
   const ink = useMemo(() => skyInk(palette, weather), [palette, weather])
 
-  // Theme and sky-ink onto <html>: everything else reads tokens.
-  useEffect(() => {
+  // Theme and sky-ink onto <html>: everything else reads tokens. A layout
+  // effect, so a switch inside a view transition lands in the same frame
+  // as the scene it goes with (theme/transition.ts).
+  useLayoutEffect(() => {
     const root = document.documentElement
     root.dataset.theme = resolved
     root.style.setProperty('--sky-ink', ink.ink)

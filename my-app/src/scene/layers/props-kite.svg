@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-props-kite">
   <g id="kite-frame">
-  <path id="kite-string" d="M902 150c-10 60 -40 110 -36 170s-30 80 -30 120" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  <path id="kite-string" d="M902 230c-10 50 -40 80 -36 120s-30 50 -30 90" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
   <g id="kite">
-    <path d="M902 80l26 34-26 38-26-38z" style="fill: var(--accent)"/>
-    <path d="M902 80v72M876 114h52" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
-    <path d="M902 152l-6 10 6 6 6-6z" style="fill: var(--accent)"/>
+    <path d="M902 160l26 34-26 38-26-38z" style="fill: var(--accent)"/>
+    <path d="M902 160v72M876 194h52" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
+    <path d="M902 232l-6 10 6 6 6-6z" style="fill: var(--accent)"/>
   </g>
   </g>
 </svg>

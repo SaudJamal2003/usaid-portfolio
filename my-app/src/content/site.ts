@@ -106,6 +106,11 @@ export const hero = {
   ],
   intro:
     "I'm a product designer at ByteCorp in Karachi. I led QuickPass, now used in 500+ societies with 28,000+ downloads.",
+  /** The redesigned hero: a greeting, then one sentence built from the
+      intro's facts. Phrases between ** are set in bold. */
+  greeting: "Hi, I'm Usaid.",
+  sentence:
+    "I'm a **product designer** at ByteCorp in Karachi, where I led **QuickPass**, now used in **500+ societies** with 28,000+ downloads.",
   workedWith: ['ByteCorp', 'Codefied', 'Techtree.io', 'Improdata'],
 }
 

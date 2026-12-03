@@ -2,7 +2,9 @@ import { useMemo, useRef } from 'react'
 import skySvg from './layers/sky.svg?raw'
 import seaSvg from './layers/sea.svg?raw'
 import skylineSvg from './layers/skyline-clifton.svg?raw'
+import hazeFarSvg from './layers/haze-far.svg?raw'
 import roofFarSvg from './layers/rooftops-far.svg?raw'
+import hazeNearSvg from './layers/haze-near.svg?raw'
 import roofNearSvg from './layers/rooftops-near.svg?raw'
 import waterTankSvg from './layers/props-water-tank.svg?raw'
 import stairDoorSvg from './layers/props-stair-door.svg?raw'
@@ -14,7 +16,7 @@ import kiteSvg from './layers/props-kite.svg?raw'
 import rickshawSvg from './layers/props-rickshaw.svg?raw'
 import { useTheme } from '../theme/context'
 import { BODY_TRACK, BODY_TRACK_COMPACT, fitTrack, paletteVars } from '../theme/timeOfDay'
-import { HEADER_PX, useCompact, useSceneFit } from './layout'
+import { useCompact, useSceneFit } from './layout'
 import { EidGreeting, SunMoon } from './SunMoon'
 import { WeatherCanvas } from './weather/WeatherCanvas'
 import { WeatherVeils } from './weather/WeatherVeils'
@@ -25,11 +27,17 @@ import { SceneEggs } from '../eggs/scene/SceneEggs'
    Each layer is its own SVG in ./layers, all on one 1600 x 560 frame and
    inlined at build time, so Usaid can replace any of them with a Figma
    export of the same name and frame. Layers paint in currentColor; the
-   engine sets that colour per layer from the time-of-day palette, darker
-   toward the front, which is where the depth comes from.
+   engine sets that colour per layer from the time-of-day palette.
 
-   Back to front: sky, sun or moon, sea, skyline, weather particles, far
-   rooftops, near rooftops, props, weather veils. */
+   Three depth planes, paler and softer toward the back:
+   - far: sky, sun or moon (the one light source, with its glow), sea and
+     the Clifton skyline, pre-blurred in their own files;
+   - middle: the neighbourhood's rooftops;
+   - near: the three roofs, the chai roof in the middle as the focal point,
+     and the props, darkest and sharpest.
+   Haze in the horizon colour sits between the planes, and a static grain
+   lies over the whole band. Weather particles fall between far and middle,
+   the weather veils over everything. */
 
 function Layer({ svg, color, id }: { svg: string; color: string; id: string }) {
   return (
@@ -66,9 +74,9 @@ function LiveScene({ className }: { className: string }) {
   const frameRef = useRef<HTMLDivElement>(null)
   const compact = useCompact()
   const { scale, top } = useSceneFit(frameRef)
-  // The sun's track for this layout, its peak kept below the header.
+  // The sun's track for this layout, its peak kept inside the band.
   const track = useMemo(
-    () => fitTrack(compact ? BODY_TRACK_COMPACT : BODY_TRACK, scale, top, HEADER_PX),
+    () => fitTrack(compact ? BODY_TRACK_COMPACT : BODY_TRACK, scale, top, 0),
     [compact, scale, top],
   )
 
@@ -92,13 +100,16 @@ function LiveScene({ className }: { className: string }) {
         <SunMoon track={track} />
         <Layer id="sea" svg={seaSvg} color="var(--scene-sea)" />
         <Layer id="skyline-clifton" svg={skylineSvg} color="var(--scene-skyline)" />
+        <Layer id="haze-far" svg={hazeFarSvg} color="var(--scene-sky-horizon)" />
         <WeatherCanvas />
         <Layer id="rooftops-far" svg={roofFarSvg} color="var(--scene-roof-far)" />
+        <Layer id="haze-near" svg={hazeNearSvg} color="var(--scene-sky-horizon)" />
         <Layer id="rooftops-near" svg={roofNearSvg} color="var(--scene-roof-near)" />
         {PROPS.map((svg, i) => (
           <Layer key={i} id={`props-${i}`} svg={svg} color="var(--scene-props)" />
         ))}
         <WeatherVeils />
+        <div aria-hidden="true" className="scene-grain pointer-events-none absolute inset-0" />
         <EidGreeting track={track} />
         <SceneEggs />
       </div>

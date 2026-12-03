@@ -16,8 +16,8 @@ export function Home() {
     <>
       <div className="bg-bg font-sans text-ink antialiased">
         <main className="relative">
-          <SiteHeader overScene />
-          {/* Full-bleed: the rooftop scene runs edge to edge behind the hero. */}
+          <SiteHeader />
+          {/* The rooftop scene is a band under the header; the text sits below it. */}
           <Hero />
           <div className={COLUMN}>
             <ProofStrip />

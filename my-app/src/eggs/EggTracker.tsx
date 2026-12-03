@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Egg as EggIcon } from 'lucide-react'
+import { EggBadge, EggShape } from './EggShape'
 import { useEggs } from './context'
 
 /* The egg tracker, top right of every page: "0/15", opening a list of the
@@ -50,11 +50,12 @@ export function EggTracker() {
       <button
         type="button"
         aria-expanded={open}
-        aria-label={`Easter eggs found: ${count} of ${eggs.length}`}
+        // The accessible name starts with the visible "N/15" (WCAG 2.5.3).
+        aria-label={`${count}/${eggs.length} Easter eggs found`}
         onClick={() => setOpen((o) => !o)}
         className="inline-flex h-11 items-center gap-2 rounded-[12px] px-3 text-[16px] font-medium tabular-nums underline-offset-4 hover:underline"
       >
-        <EggIcon size={18} strokeWidth={1.5} aria-hidden />
+        <EggShape className="h-[18px] w-[15px]" />
         {count}/{eggs.length}
       </button>
 
@@ -62,7 +63,7 @@ export function EggTracker() {
         <div
           role="dialog"
           aria-label="Easter eggs"
-          className="absolute right-0 top-[calc(100%+8px)] z-[var(--z-tracker)] max-h-[calc(100svh-96px)] w-[300px] overflow-y-auto overscroll-contain rounded-[20px] border border-hairline bg-surface p-5 text-ink shadow-card"
+          className="absolute right-0 top-[calc(100%+8px)] z-[var(--z-tracker)] [view-transition-name:egg-list] max-h-[calc(100svh-96px)] w-[300px] overflow-y-auto overscroll-contain rounded-[20px] border border-hairline bg-surface p-5 text-ink shadow-card"
         >
           <p className="text-[16px] font-semibold leading-6">
             {count} of {eggs.length} found
@@ -71,8 +72,8 @@ export function EggTracker() {
             {eggs.map((egg, i) => {
               const isFound = found.has(egg.id)
               return (
-                <li key={egg.id} className="flex items-baseline gap-3 text-[15px] leading-6">
-                  <span className="w-5 text-right text-ink-3 tabular-nums">{i + 1}</span>
+                <li key={egg.id} className="flex items-center gap-3 text-[15px] leading-6">
+                  <EggBadge n={i + 1} found={isFound} />
                   {isFound ? (
                     <span className="text-ink">{egg.name}</span>
                   ) : (

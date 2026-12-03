@@ -18,10 +18,10 @@ import { useTheme } from '../../theme/context'
    ids.
 
    Every egg is a focusable control with a label, reachable by Tab, and
-   works with Enter or Space as well as the mouse or a finger. None sits
-   over the headline: the scene's left side (where the text is) only holds
-   eggs below the text, under the empty part of its box. Reduced motion
-   changes state without animating. */
+   works with Enter or Space as well as the mouse or a finger. The text sits
+   below the band now, so the whole band is open to them; on desktops the
+   band shows y 112 down, so everything sits below y 130 (scene/layout.ts).
+   Reduced motion changes state without animating. */
 
 const W = 1600
 const H = 560
@@ -106,8 +106,8 @@ function Hotspot({ egg, label, x, y, w, h, onActivate, onKeyDown, onPointerDown,
 
 /* ---------------------------------------------------------------- 5. Kite */
 
-const KITE = { x: 902, y: 116, anchorX: 836, anchorY: 440 }
-const RIVAL_START = { x: 1580, y: 150 }
+const KITE = { x: 902, y: 196, anchorX: 836, anchorY: 440 }
+const RIVAL_START = { x: 1580, y: 210 }
 const RIVAL_ANCHOR = { x: 1300, y: 456 }
 
 type Rival = { state: 'away' | 'in' | 'cut'; x: number; y: number; opacity: number }
@@ -196,7 +196,7 @@ function KiteEgg({ svgRef }: { svgRef: React.RefObject<SVGSVGElement | null> }) 
   const moveTo = (dx: number, dy: number) => {
     // The kite stays in the sky right of the headline.
     // On phones it may not climb under the header.
-    const next = { dx: Math.max(-40, Math.min(560, dx)), dy: Math.max(shiftRef.current.y ? -10 : -50, Math.min(150, dy)) }
+    const next = { dx: Math.max(-40, Math.min(560, dx)), dy: Math.max(-50, Math.min(110, dy)) }
     setKite(next)
     checkCut(next)
   }
@@ -619,12 +619,11 @@ const LINKS: [number, number][] = [
   [2, 6],
 ]
 
-/* Where it sits (hit area 96 x 112). Wide: between the headline's right
-   edge (x 747 at most, measured from 1024 to 2560px) and the kite's hit area
-   (x 868), below the header. Compact: between the moon's night positions
-   (x 606 to 829 and 951 to 1174), below the header, above the roof
-   props' hit areas on the shortest phones (y 343). */
-const STARS_AT = { wide: { x: 762, y: 132 }, compact: { x: 842, y: 200 } }
+/* Where it sits (hit area 96 x 112). Wide: the open sky over the left
+   roofs, above the minaret's tip and the water tank, clear of the sun's
+   track (x 1000 and up). Compact: between the moon's night positions
+   (x 606 to 829 and 951 to 1174), above the roof props' hit areas. */
+const STARS_AT = { wide: { x: 280, y: 150 }, compact: { x: 842, y: 170 } }
 
 function StarsEgg() {
   const { markFound } = useEggs()

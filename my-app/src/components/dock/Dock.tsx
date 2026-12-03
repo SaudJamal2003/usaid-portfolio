@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { crossFadeScene } from '../../theme/transition'
 import {
   CloudFog,
   CloudLightning,
@@ -138,7 +139,7 @@ function ThemeSwitch() {
       aria-label="Night mode"
       className={ITEM}
       onClick={(e) => {
-        setMode(dark ? 'light' : 'dark')
+        crossFadeScene(() => setMode(dark ? 'light' : 'dark'))
         markFound('day-night', e.currentTarget)
       }}
       data-egg="day-night"
@@ -199,10 +200,12 @@ function Clock() {
         <button
           type="button"
           className={ITEM}
-          onClick={() => {
-            resetToLive()
-            setMode('auto')
-          }}
+          onClick={() =>
+            crossFadeScene(() => {
+              resetToLive()
+              setMode('auto')
+            })
+          }
         >
           <RotateCcw {...ICON} />
           <span>Live time</span>
@@ -238,7 +241,7 @@ function useDayNightShortcut() {
   const { markFound } = useEggs()
   const { resolved, setMode } = useTheme()
   useKeyShortcut('n', () => {
-    setMode(resolved === 'dark' ? 'light' : 'dark')
+    crossFadeScene(() => setMode(resolved === 'dark' ? 'light' : 'dark'))
     const shown = [...document.querySelectorAll('[data-egg="day-night"]')].find((el) => el.getClientRects().length > 0)
     markFound('day-night', shown)
   })
@@ -277,7 +280,7 @@ export function Dock() {
   return (
     <nav
       aria-label="Dock"
-      className="fixed bottom-4 left-1/2 z-[var(--z-dock)] flex max-w-[calc(100%-32px)] -translate-x-1/2 items-center gap-1 rounded-[20px] border border-hairline bg-surface p-1.5 shadow-card"
+      className="fixed bottom-4 left-1/2 z-[var(--z-dock)] flex [view-transition-name:dock] max-w-[calc(100%-32px)] -translate-x-1/2 items-center gap-1 rounded-[20px] border border-hairline bg-surface p-1.5 shadow-card"
     >
       <Avatar />
       {whatsapp && (

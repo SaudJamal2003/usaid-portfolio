@@ -1,7 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-props-chai">
+  <!-- The focal point: a cup of chai on the ledge, the kettle beside it. -->
   <g id="chai-cup" fill="currentColor">
-    <path d="M971 422h18l-2 14h-14z"/>
-    <path d="M989 425h4a4 4 0 0 1 0 8h-4v-2h4a2 2 0 0 0 0-4h-4z"/>
-    <ellipse cx="980" cy="437" rx="12" ry="2.5"/>
+    <path d="M969 418h22l-2.5 14h-17z"/>
+    <path d="M991 421h4a5 5 0 0 1 0 10h-4v-2.5h4a2.5 2.5 0 0 0 0-5h-4z"/>
+    <ellipse cx="980" cy="432.5" rx="14" ry="2.5"/>
+  </g>
+  <g id="chai-kettle" fill="currentColor">
+    <path d="M934 432c0-11 5-18 11-18s11 7 11 18z"/>
+    <rect x="941" y="409" width="8" height="6" rx="2"/>
+    <path d="M955 424l9-8 2 3-9 7z"/>
   </g>
 </svg>
