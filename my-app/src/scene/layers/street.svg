@@ -1,0 +1,434 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-street">
+  <!-- Middle plane, front: the far side of a narrow street. A row of
+       buildings with shops at street level (signboards, shutters, lit fronts
+       with goods and awnings), water tanks on the roofs, and the road. A gap
+       at x 560 to 720 is left for the chai stall (props-chai.svg). -->
+  <defs>
+    <linearGradient id="k-st-w1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-w1) 82%, var(--k-lit))"/>
+      <stop offset="1" style="stop-color: color-mix(in oklab, var(--k-w1) 88%, var(--k-shade))"/>
+    </linearGradient>
+    <linearGradient id="k-st-w2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-w2) 82%, var(--k-lit))"/>
+      <stop offset="1" style="stop-color: color-mix(in oklab, var(--k-w2) 88%, var(--k-shade))"/>
+    </linearGradient>
+    <linearGradient id="k-st-w3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-w3) 82%, var(--k-lit))"/>
+      <stop offset="1" style="stop-color: color-mix(in oklab, var(--k-w3) 88%, var(--k-shade))"/>
+    </linearGradient>
+    <linearGradient id="k-st-w4" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-w4) 82%, var(--k-lit))"/>
+      <stop offset="1" style="stop-color: color-mix(in oklab, var(--k-w4) 88%, var(--k-shade))"/>
+    </linearGradient>
+    <linearGradient id="k-st-w5" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-w5) 82%, var(--k-lit))"/>
+      <stop offset="1" style="stop-color: color-mix(in oklab, var(--k-w5) 88%, var(--k-shade))"/>
+    </linearGradient>
+    <linearGradient id="k-st-w6" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-w6) 82%, var(--k-lit))"/>
+      <stop offset="1" style="stop-color: color-mix(in oklab, var(--k-w6) 88%, var(--k-shade))"/>
+    </linearGradient>
+    <linearGradient id="k-st-side" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-shade) 30%, transparent)"/>
+      <stop offset="1" style="stop-color: color-mix(in oklab, var(--k-shade) 45%, transparent)"/>
+    </linearGradient>
+    <linearGradient id="k-tank-tank" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-tank) 70%, var(--k-shade))"/>
+      <stop offset="0.65" style="stop-color: color-mix(in oklab, var(--k-tank) 78%, var(--k-lit))"/>
+      <stop offset="1" style="stop-color: var(--k-tank)"/>
+    </linearGradient>
+    <linearGradient id="k-tank-tank-blue" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-tank-blue) 70%, var(--k-shade))"/>
+      <stop offset="0.65" style="stop-color: color-mix(in oklab, var(--k-tank-blue) 78%, var(--k-lit))"/>
+      <stop offset="1" style="stop-color: var(--k-tank-blue)"/>
+    </linearGradient>
+    <linearGradient id="k-road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: var(--k-road-far)"/>
+      <stop offset="1" style="stop-color: var(--k-road)"/>
+    </linearGradient>
+    <linearGradient id="k-shutter" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-shutter) 80%, var(--k-lit))"/>
+      <stop offset="1" style="stop-color: color-mix(in oklab, var(--k-shutter) 80%, var(--k-shade))"/>
+    </linearGradient>
+    <radialGradient id="k-shop-glow" cx="0.5" cy="0" r="1">
+      <stop offset="0" style="stop-color: var(--k-window); stop-opacity: 0.9"/>
+      <stop offset="1" style="stop-color: var(--k-window); stop-opacity: 0"/>
+    </radialGradient>
+  </defs>
+  <rect x="-20" y="456" width="1640" height="104" fill="url(#k-road)"/>
+  <rect x="-20" y="456" width="1640" height="2" style="fill: var(--k-shade)" opacity="0.25"/>
+  <rect x="-10" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="60" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="130" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="200" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="270" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="340" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="410" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="480" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="550" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="620" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="690" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="760" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="830" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="900" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="970" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="1040" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="1110" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="1180" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="1250" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="1320" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="1390" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="1460" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="1530" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <rect x="1600" y="470" width="30" height="1.6" rx="0.8" style="fill: var(--k-road-mark)" opacity="0.6"/>
+  <g>
+    <rect x="-20" y="419" width="126" height="37" fill="url(#k-st-w2)"/>
+    <rect x="-20" y="419" width="15" height="37" fill="url(#k-st-side)"/>
+    <rect x="-22" y="416" width="130" height="4" rx="1" style="fill: color-mix(in oklab, var(--k-w2) 55%, var(--k-lit))"/>
+    <rect x="-20" y="420" width="126" height="3" style="fill: var(--k-shade)" opacity="0.22"/>
+    <rect x="111" y="394" width="94" height="62" fill="url(#k-st-w4)"/>
+    <rect x="111" y="394" width="11" height="62" fill="url(#k-st-side)"/>
+    <rect x="109" y="391" width="98" height="4" rx="1" style="fill: color-mix(in oklab, var(--k-w4) 55%, var(--k-lit))"/>
+    <rect x="111" y="395" width="94" height="3" style="fill: var(--k-shade)" opacity="0.22"/>
+    <rect x="206" y="418" width="147" height="38" fill="url(#k-st-w6)"/>
+    <rect x="206" y="418" width="18" height="38" fill="url(#k-st-side)"/>
+    <rect x="204" y="415" width="151" height="4" rx="1" style="fill: color-mix(in oklab, var(--k-w6) 55%, var(--k-lit))"/>
+    <rect x="206" y="419" width="147" height="3" style="fill: var(--k-shade)" opacity="0.22"/>
+    <rect x="359" y="419" width="134" height="37" fill="url(#k-st-w2)"/>
+    <rect x="359" y="419" width="16" height="37" fill="url(#k-st-side)"/>
+    <rect x="357" y="416" width="138" height="4" rx="1" style="fill: color-mix(in oklab, var(--k-w2) 55%, var(--k-lit))"/>
+    <rect x="359" y="420" width="134" height="3" style="fill: var(--k-shade)" opacity="0.22"/>
+    <rect x="493" y="389" width="94" height="67" fill="url(#k-st-w4)"/>
+    <rect x="493" y="389" width="11" height="67" fill="url(#k-st-side)"/>
+    <rect x="491" y="386" width="98" height="4" rx="1" style="fill: color-mix(in oklab, var(--k-w4) 55%, var(--k-lit))"/>
+    <rect x="493" y="390" width="94" height="3" style="fill: var(--k-shade)" opacity="0.22"/>
+    <g>
+      <rect x="549" y="374" width="20" height="16" rx="2" fill="url(#k-tank-tank-blue)"/>
+      <ellipse cx="559" cy="374" rx="10" ry="3" style="fill: color-mix(in oklab, var(--k-tank-blue) 70%, var(--k-lit))"/>
+    </g>
+    <rect x="589" y="420" width="102" height="36" fill="url(#k-st-w6)"/>
+    <rect x="589" y="420" width="12" height="36" fill="url(#k-st-side)"/>
+    <rect x="587" y="417" width="106" height="4" rx="1" style="fill: color-mix(in oklab, var(--k-w6) 55%, var(--k-lit))"/>
+    <rect x="589" y="421" width="102" height="3" style="fill: var(--k-shade)" opacity="0.22"/>
+    <rect x="695" y="420" width="102" height="36" fill="url(#k-st-w2)"/>
+    <rect x="695" y="420" width="12" height="36" fill="url(#k-st-side)"/>
+    <rect x="693" y="417" width="106" height="4" rx="1" style="fill: color-mix(in oklab, var(--k-w2) 55%, var(--k-lit))"/>
+    <rect x="695" y="421" width="102" height="3" style="fill: var(--k-shade)" opacity="0.22"/>
+    <rect x="799" y="393" width="96" height="63" fill="url(#k-st-w4)"/>
+    <rect x="799" y="393" width="12" height="63" fill="url(#k-st-side)"/>
+    <rect x="797" y="390" width="100" height="4" rx="1" style="fill: color-mix(in oklab, var(--k-w4) 55%, var(--k-lit))"/>
+    <rect x="799" y="394" width="96" height="3" style="fill: var(--k-shade)" opacity="0.22"/>
+    <rect x="895" y="421" width="121" height="35" fill="url(#k-st-w6)"/>
+    <rect x="895" y="421" width="15" height="35" fill="url(#k-st-side)"/>
+    <rect x="893" y="418" width="125" height="4" rx="1" style="fill: color-mix(in oklab, var(--k-w6) 55%, var(--k-lit))"/>
+    <rect x="895" y="422" width="121" height="3" style="fill: var(--k-shade)" opacity="0.22"/>
+    <rect x="1017" y="421" width="131" height="35" fill="url(#k-st-w2)"/>
+    <rect x="1017" y="421" width="16" height="35" fill="url(#k-st-side)"/>
+    <rect x="1015" y="418" width="135" height="4" rx="1" style="fill: color-mix(in oklab, var(--k-w2) 55%, var(--k-lit))"/>
+    <rect x="1017" y="422" width="131" height="3" style="fill: var(--k-shade)" opacity="0.22"/>
+    <g>
+      <rect x="1080" y="406" width="20" height="16" rx="2" fill="url(#k-tank-tank-blue)"/>
+      <ellipse cx="1090" cy="406" rx="10" ry="3" style="fill: color-mix(in oklab, var(--k-tank-blue) 70%, var(--k-lit))"/>
+    </g>
+    <rect x="1150" y="397" width="136" height="59" fill="url(#k-st-w4)"/>
+    <rect x="1150" y="397" width="16" height="59" fill="url(#k-st-side)"/>
+    <rect x="1148" y="394" width="140" height="4" rx="1" style="fill: color-mix(in oklab, var(--k-w4) 55%, var(--k-lit))"/>
+    <rect x="1150" y="398" width="136" height="3" style="fill: var(--k-shade)" opacity="0.22"/>
+    <g>
+      <rect x="1212" y="382" width="20" height="16" rx="2" fill="url(#k-tank-tank)"/>
+      <ellipse cx="1222" cy="382" rx="10" ry="3" style="fill: color-mix(in oklab, var(--k-tank) 70%, var(--k-lit))"/>
+    </g>
+    <rect x="1292" y="418" width="105" height="38" fill="url(#k-st-w6)"/>
+    <rect x="1292" y="418" width="13" height="38" fill="url(#k-st-side)"/>
+    <rect x="1290" y="415" width="109" height="4" rx="1" style="fill: color-mix(in oklab, var(--k-w6) 55%, var(--k-lit))"/>
+    <rect x="1292" y="419" width="105" height="3" style="fill: var(--k-shade)" opacity="0.22"/>
+    <rect x="1398" y="422" width="106" height="34" fill="url(#k-st-w2)"/>
+    <rect x="1398" y="422" width="13" height="34" fill="url(#k-st-side)"/>
+    <rect x="1396" y="419" width="110" height="4" rx="1" style="fill: color-mix(in oklab, var(--k-w2) 55%, var(--k-lit))"/>
+    <rect x="1398" y="423" width="106" height="3" style="fill: var(--k-shade)" opacity="0.22"/>
+    <rect x="1508" y="394" width="90" height="62" fill="url(#k-st-w4)"/>
+    <rect x="1508" y="394" width="11" height="62" fill="url(#k-st-side)"/>
+    <rect x="1506" y="391" width="94" height="4" rx="1" style="fill: color-mix(in oklab, var(--k-w4) 55%, var(--k-lit))"/>
+    <rect x="1508" y="395" width="90" height="3" style="fill: var(--k-shade)" opacity="0.22"/>
+    <rect x="1601" y="419" width="132" height="37" fill="url(#k-st-w6)"/>
+    <rect x="1601" y="419" width="16" height="37" fill="url(#k-st-side)"/>
+    <rect x="1599" y="416" width="136" height="4" rx="1" style="fill: color-mix(in oklab, var(--k-w6) 55%, var(--k-lit))"/>
+    <rect x="1601" y="420" width="132" height="3" style="fill: var(--k-shade)" opacity="0.22"/>
+  </g>
+  <g>
+    <rect x="-12" y="422" width="110" height="9" rx="1.5" style="fill: var(--k-sign1)"/>
+    <rect x="-6" y="425" width="16" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="14" y="425" width="10" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="30" y="425" width="16" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="50" y="425" width="16" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="71" y="425" width="16" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="-8" y="432" width="102" height="24" fill="url(#k-shutter)"/>
+    <rect x="-8" y="435" width="102" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="-8" y="438" width="102" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="-8" y="441" width="102" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="-8" y="444" width="102" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="-8" y="447" width="102" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="-8" y="450" width="102" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="-8" y="453" width="102" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="119" y="422" width="78" height="9" rx="1.5" style="fill: var(--k-sign2)"/>
+    <rect x="125" y="425" width="15" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="146" y="425" width="10" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="161" y="425" width="14" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="179" y="425" width="7" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="123" y="432" width="70" height="24" fill="url(#k-shutter)"/>
+    <rect x="123" y="435" width="70" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="123" y="438" width="70" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="123" y="441" width="70" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="123" y="444" width="70" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="123" y="447" width="70" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="123" y="450" width="70" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="123" y="453" width="70" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="214" y="422" width="131" height="9" rx="1.5" style="fill: var(--k-sign3)"/>
+    <rect x="220" y="425" width="11" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="234" y="425" width="16" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="255" y="425" width="9" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="269" y="425" width="11" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="283" y="425" width="11" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="299" y="425" width="14" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="319" y="425" width="12" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="218" y="432" width="123" height="24" style="fill: var(--k-shop-in)"/>
+    <rect class="shop-glow" x="218" y="432" width="123" height="24" fill="url(#k-shop-glow)" style="opacity: var(--k-lights)"/>
+    <rect x="222" y="447" width="5" height="3" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="229" y="443" width="5" height="7" rx="0.8" style="fill: var(--k-sign1)" opacity="0.75"/>
+    <rect x="236" y="447" width="5" height="3" rx="0.8" style="fill: var(--k-sign2)" opacity="0.75"/>
+    <rect x="243" y="447" width="5" height="3" rx="0.8" style="fill: var(--k-sign1)" opacity="0.75"/>
+    <rect x="250" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign1)" opacity="0.75"/>
+    <rect x="257" y="447" width="5" height="3" rx="0.8" style="fill: var(--k-sign4)" opacity="0.75"/>
+    <rect x="264" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="271" y="446" width="5" height="4" rx="0.8" style="fill: var(--k-sign2)" opacity="0.75"/>
+    <rect x="278" y="444" width="5" height="6" rx="0.8" style="fill: var(--k-sign4)" opacity="0.75"/>
+    <rect x="285" y="443" width="5" height="7" rx="0.8" style="fill: var(--k-sign4)" opacity="0.75"/>
+    <rect x="292" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign4)" opacity="0.75"/>
+    <rect x="299" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign4)" opacity="0.75"/>
+    <rect x="306" y="447" width="5" height="3" rx="0.8" style="fill: var(--k-sign1)" opacity="0.75"/>
+    <rect x="313" y="444" width="5" height="6" rx="0.8" style="fill: var(--k-sign4)" opacity="0.75"/>
+    <rect x="320" y="444" width="5" height="6" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="327" y="447" width="5" height="3" rx="0.8" style="fill: var(--k-sign2)" opacity="0.75"/>
+    <rect x="334" y="447" width="5" height="3" rx="0.8" style="fill: var(--k-sign4)" opacity="0.75"/>
+    <path d="M214 431h131l4 7h-139z" style="fill: var(--k-sign3)"/>
+    <rect x="367" y="422" width="118" height="9" rx="1.5" style="fill: var(--k-sign4)"/>
+    <rect x="373" y="425" width="13" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="392" y="425" width="6" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="401" y="425" width="15" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="421" y="425" width="13" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="439" y="425" width="12" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="457" y="425" width="10" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="371" y="432" width="110" height="24" style="fill: var(--k-shop-in)"/>
+    <rect class="shop-glow" x="371" y="432" width="110" height="24" fill="url(#k-shop-glow)" style="opacity: var(--k-lights)"/>
+    <rect x="375" y="444" width="5" height="6" rx="0.8" style="fill: var(--k-sign4)" opacity="0.75"/>
+    <rect x="382" y="447" width="5" height="3" rx="0.8" style="fill: var(--k-sign4)" opacity="0.75"/>
+    <rect x="389" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="396" y="446" width="5" height="4" rx="0.8" style="fill: var(--k-sign1)" opacity="0.75"/>
+    <rect x="403" y="446" width="5" height="4" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="410" y="443" width="5" height="7" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="417" y="443" width="5" height="7" rx="0.8" style="fill: var(--k-sign2)" opacity="0.75"/>
+    <rect x="424" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign4)" opacity="0.75"/>
+    <rect x="431" y="444" width="5" height="6" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="438" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign1)" opacity="0.75"/>
+    <rect x="445" y="447" width="5" height="3" rx="0.8" style="fill: var(--k-sign2)" opacity="0.75"/>
+    <rect x="452" y="444" width="5" height="6" rx="0.8" style="fill: var(--k-sign1)" opacity="0.75"/>
+    <rect x="459" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign1)" opacity="0.75"/>
+    <rect x="466" y="443" width="5" height="7" rx="0.8" style="fill: var(--k-sign1)" opacity="0.75"/>
+    <rect x="473" y="446" width="5" height="4" rx="0.8" style="fill: var(--k-sign2)" opacity="0.75"/>
+    <path d="M367 431h118l4 7h-126z" style="fill: var(--k-sign2)"/>
+    <rect x="501" y="422" width="78" height="9" rx="1.5" style="fill: var(--k-sign1)"/>
+    <rect x="507" y="425" width="8" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="521" y="425" width="6" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="530" y="425" width="8" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="544" y="425" width="6" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="553" y="425" width="15" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="505" y="432" width="70" height="24" style="fill: var(--k-shop-in)"/>
+    <rect class="shop-glow" x="505" y="432" width="70" height="24" fill="url(#k-shop-glow)" style="opacity: var(--k-lights)"/>
+    <rect x="509" y="446" width="5" height="4" rx="0.8" style="fill: var(--k-sign1)" opacity="0.75"/>
+    <rect x="516" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="523" y="447" width="5" height="3" rx="0.8" style="fill: var(--k-sign4)" opacity="0.75"/>
+    <rect x="530" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign1)" opacity="0.75"/>
+    <rect x="537" y="447" width="5" height="3" rx="0.8" style="fill: var(--k-sign1)" opacity="0.75"/>
+    <rect x="544" y="444" width="5" height="6" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="551" y="443" width="5" height="7" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="558" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign2)" opacity="0.75"/>
+    <rect x="565" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign1)" opacity="0.75"/>
+    <path d="M501 431h78l4 7h-86z" style="fill: var(--k-sign3)"/>
+    <rect x="807" y="422" width="80" height="9" rx="1.5" style="fill: var(--k-sign4)"/>
+    <rect x="813" y="425" width="11" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="828" y="425" width="6" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="837" y="425" width="6" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="846" y="425" width="8" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="859" y="425" width="8" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="872" y="425" width="10" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="811" y="432" width="72" height="24" fill="url(#k-shutter)"/>
+    <rect x="811" y="435" width="72" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="811" y="438" width="72" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="811" y="441" width="72" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="811" y="444" width="72" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="811" y="447" width="72" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="811" y="450" width="72" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="811" y="453" width="72" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="903" y="422" width="105" height="9" rx="1.5" style="fill: var(--k-sign1)"/>
+    <rect x="909" y="425" width="15" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="930" y="425" width="15" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="950" y="425" width="10" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="964" y="425" width="6" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="975" y="425" width="8" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="989" y="425" width="6" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="907" y="432" width="97" height="24" fill="url(#k-shutter)"/>
+    <rect x="907" y="435" width="97" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="907" y="438" width="97" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="907" y="441" width="97" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="907" y="444" width="97" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="907" y="447" width="97" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="907" y="450" width="97" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="907" y="453" width="97" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="1025" y="422" width="115" height="9" rx="1.5" style="fill: var(--k-sign2)"/>
+    <rect x="1031" y="425" width="11" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1046" y="425" width="12" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1061" y="425" width="9" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1074" y="425" width="14" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1092" y="425" width="12" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1107" y="425" width="15" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1029" y="432" width="107" height="24" fill="url(#k-shutter)"/>
+    <rect x="1029" y="435" width="107" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="1029" y="438" width="107" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="1029" y="441" width="107" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="1029" y="444" width="107" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="1029" y="447" width="107" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="1029" y="450" width="107" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="1029" y="453" width="107" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="1158" y="422" width="120" height="9" rx="1.5" style="fill: var(--k-sign3)"/>
+    <rect x="1164" y="425" width="13" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1183" y="425" width="7" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1195" y="425" width="13" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1212" y="425" width="10" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1226" y="425" width="6" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1235" y="425" width="8" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1247" y="425" width="12" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1162" y="432" width="112" height="24" fill="url(#k-shutter)"/>
+    <rect x="1162" y="435" width="112" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="1162" y="438" width="112" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="1162" y="441" width="112" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="1162" y="444" width="112" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="1162" y="447" width="112" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="1162" y="450" width="112" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="1162" y="453" width="112" height="0.8" style="fill: var(--k-shade)" opacity="0.25"/>
+    <rect x="1300" y="422" width="89" height="9" rx="1.5" style="fill: var(--k-sign4)"/>
+    <rect x="1306" y="425" width="8" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1320" y="425" width="8" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1331" y="425" width="12" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1346" y="425" width="15" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1367" y="425" width="12" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1304" y="432" width="81" height="24" style="fill: var(--k-shop-in)"/>
+    <rect class="shop-glow" x="1304" y="432" width="81" height="24" fill="url(#k-shop-glow)" style="opacity: var(--k-lights)"/>
+    <rect x="1308" y="444" width="5" height="6" rx="0.8" style="fill: var(--k-sign4)" opacity="0.75"/>
+    <rect x="1315" y="446" width="5" height="4" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="1322" y="446" width="5" height="4" rx="0.8" style="fill: var(--k-sign4)" opacity="0.75"/>
+    <rect x="1329" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign4)" opacity="0.75"/>
+    <rect x="1336" y="446" width="5" height="4" rx="0.8" style="fill: var(--k-sign4)" opacity="0.75"/>
+    <rect x="1343" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign1)" opacity="0.75"/>
+    <rect x="1350" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign2)" opacity="0.75"/>
+    <rect x="1357" y="444" width="5" height="6" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="1364" y="447" width="5" height="3" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="1371" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign2)" opacity="0.75"/>
+    <rect x="1378" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign4)" opacity="0.75"/>
+    <path d="M1300 431h89l4 7h-97z" style="fill: var(--k-sign1)"/>
+    <rect x="1406" y="422" width="90" height="9" rx="1.5" style="fill: var(--k-sign1)"/>
+    <rect x="1412" y="425" width="12" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1429" y="425" width="11" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1443" y="425" width="9" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1455" y="425" width="12" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1472" y="425" width="9" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1410" y="432" width="82" height="24" style="fill: var(--k-shop-in)"/>
+    <rect class="shop-glow" x="1410" y="432" width="82" height="24" fill="url(#k-shop-glow)" style="opacity: var(--k-lights)"/>
+    <rect x="1414" y="443" width="5" height="7" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="1421" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="1428" y="447" width="5" height="3" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="1435" y="447" width="5" height="3" rx="0.8" style="fill: var(--k-sign2)" opacity="0.75"/>
+    <rect x="1442" y="443" width="5" height="7" rx="0.8" style="fill: var(--k-sign2)" opacity="0.75"/>
+    <rect x="1449" y="447" width="5" height="3" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="1456" y="447" width="5" height="3" rx="0.8" style="fill: var(--k-sign4)" opacity="0.75"/>
+    <rect x="1463" y="443" width="5" height="7" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="1470" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign1)" opacity="0.75"/>
+    <rect x="1477" y="444" width="5" height="6" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="1484" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <path d="M1406 431h90l4 7h-98z" style="fill: var(--k-sign2)"/>
+    <rect x="1516" y="422" width="74" height="9" rx="1.5" style="fill: var(--k-sign2)"/>
+    <rect x="1522" y="425" width="13" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1540" y="425" width="7" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1552" y="425" width="12" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1569" y="425" width="8" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1520" y="432" width="66" height="24" style="fill: var(--k-shop-in)"/>
+    <rect class="shop-glow" x="1520" y="432" width="66" height="24" fill="url(#k-shop-glow)" style="opacity: var(--k-lights)"/>
+    <rect x="1524" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign2)" opacity="0.75"/>
+    <rect x="1531" y="446" width="5" height="4" rx="0.8" style="fill: var(--k-sign4)" opacity="0.75"/>
+    <rect x="1538" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="1545" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="1552" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="1559" y="443" width="5" height="7" rx="0.8" style="fill: var(--k-sign1)" opacity="0.75"/>
+    <rect x="1566" y="445" width="5" height="5" rx="0.8" style="fill: var(--k-sign2)" opacity="0.75"/>
+    <rect x="1573" y="443" width="5" height="7" rx="0.8" style="fill: var(--k-sign1)" opacity="0.75"/>
+    <rect x="1580" y="444" width="5" height="6" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <path d="M1516 431h74l4 7h-82z" style="fill: var(--k-sign2)"/>
+    <rect x="1609" y="422" width="116" height="9" rx="1.5" style="fill: var(--k-sign3)"/>
+    <rect x="1615" y="425" width="12" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1631" y="425" width="8" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1644" y="425" width="15" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1663" y="425" width="12" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1679" y="425" width="16" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1701" y="425" width="7" height="2.4" rx="1" style="fill: var(--k-sign-ink)" opacity="0.85"/>
+    <rect x="1613" y="432" width="108" height="24" style="fill: var(--k-shop-in)"/>
+    <rect class="shop-glow" x="1613" y="432" width="108" height="24" fill="url(#k-shop-glow)" style="opacity: var(--k-lights)"/>
+    <rect x="1617" y="443" width="5" height="7" rx="0.8" style="fill: var(--k-sign2)" opacity="0.75"/>
+    <rect x="1624" y="446" width="5" height="4" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="1631" y="443" width="5" height="7" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="1638" y="443" width="5" height="7" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="1645" y="444" width="5" height="6" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="1652" y="446" width="5" height="4" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <rect x="1659" y="446" width="5" height="4" rx="0.8" style="fill: var(--k-sign1)" opacity="0.75"/>
+    <rect x="1666" y="447" width="5" height="3" rx="0.8" style="fill: var(--k-sign1)" opacity="0.75"/>
+    <rect x="1673" y="447" width="5" height="3" rx="0.8" style="fill: var(--k-sign2)" opacity="0.75"/>
+    <rect x="1680" y="446" width="5" height="4" rx="0.8" style="fill: var(--k-sign4)" opacity="0.75"/>
+    <rect x="1687" y="443" width="5" height="7" rx="0.8" style="fill: var(--k-sign1)" opacity="0.75"/>
+    <rect x="1694" y="444" width="5" height="6" rx="0.8" style="fill: var(--k-sign2)" opacity="0.75"/>
+    <rect x="1701" y="447" width="5" height="3" rx="0.8" style="fill: var(--k-sign4)" opacity="0.75"/>
+    <rect x="1708" y="444" width="5" height="6" rx="0.8" style="fill: var(--k-sign1)" opacity="0.75"/>
+    <rect x="1715" y="443" width="5" height="7" rx="0.8" style="fill: var(--k-sign3)" opacity="0.75"/>
+    <path d="M1609 431h116l4 7h-124z" style="fill: var(--k-sign1)"/>
+  </g>
+  <g style="fill: var(--k-glass)">
+    <rect x="123" y="404" width="10" height="9" rx="1"/>
+    <rect x="145" y="404" width="10" height="9" rx="1"/>
+    <rect x="167" y="404" width="10" height="9" rx="1"/>
+    <rect x="505" y="399" width="10" height="9" rx="1"/>
+    <rect x="527" y="399" width="10" height="9" rx="1"/>
+    <rect x="549" y="399" width="10" height="9" rx="1"/>
+    <rect x="811" y="403" width="10" height="9" rx="1"/>
+    <rect x="833" y="403" width="10" height="9" rx="1"/>
+    <rect x="855" y="403" width="10" height="9" rx="1"/>
+    <rect x="877" y="403" width="10" height="9" rx="1"/>
+    <rect x="1162" y="407" width="10" height="9" rx="1"/>
+    <rect x="1184" y="407" width="10" height="9" rx="1"/>
+    <rect x="1206" y="407" width="10" height="9" rx="1"/>
+    <rect x="1228" y="407" width="10" height="9" rx="1"/>
+    <rect x="1250" y="407" width="10" height="9" rx="1"/>
+    <rect x="1520" y="404" width="10" height="9" rx="1"/>
+    <rect x="1542" y="404" width="10" height="9" rx="1"/>
+    <rect x="1564" y="404" width="10" height="9" rx="1"/>
+  </g>
+  <g id="street-windows" style="fill: var(--k-window); opacity: var(--k-lights)">
+    <rect x="123" y="404" width="10" height="9" rx="1"/>
+    <rect x="145" y="404" width="10" height="9" rx="1"/>
+    <rect x="167" y="404" width="10" height="9" rx="1"/>
+    <rect x="505" y="399" width="10" height="9" rx="1"/>
+    <rect x="549" y="399" width="10" height="9" rx="1"/>
+    <rect x="833" y="403" width="10" height="9" rx="1"/>
+    <rect x="855" y="403" width="10" height="9" rx="1"/>
+    <rect x="877" y="403" width="10" height="9" rx="1"/>
+    <rect x="1184" y="407" width="10" height="9" rx="1"/>
+    <rect x="1520" y="404" width="10" height="9" rx="1"/>
+    <rect x="1564" y="404" width="10" height="9" rx="1"/>
+  </g>
+</svg>

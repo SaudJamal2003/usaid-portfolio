@@ -1,10 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-props-kite">
+  <!-- Kites over the roofs: the main one in the accent colour (the kite egg),
+       and two smaller ones by day only (.kite-extra). -->
   <g id="kite-frame">
-  <path id="kite-string" d="M902 230c-10 50 -40 80 -36 120s-30 50 -30 90" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  <path id="kite-string" d="M760 306c-6 40-30 50-26 70s-22 26-22 40" fill="none" style="stroke: var(--k-wire)" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/>
   <g id="kite">
-    <path d="M902 160l26 34-26 38-26-38z" style="fill: var(--accent)"/>
-    <path d="M902 160v72M876 194h52" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
-    <path d="M902 232l-6 10 6 6 6-6z" style="fill: var(--accent)"/>
+    <path d="M760 246.0l22.0 30.0-22.0 32.0-22.0-32.0z" style="fill: var(--accent)"/>
+    <path d="M760 246.0l22.0 30.0-22.0 32.0z" style="fill: var(--k-shade)" opacity="0.18"/>
+    <path d="M760 278.0l-5.0 9.0 5.0 5.0 5.0-5.0z" style="fill: var(--accent)"/>
+  </g>
+  </g>
+  <g class="kite-extra">
+  <path d="M470 286c4 50 30 70 40 120" fill="none" style="stroke: var(--k-wire)" stroke-width="1" opacity="0.5"/>
+  <g>
+    <path d="M470 248.4l13.2 18.0-13.2 19.2-13.2-19.2z" style="fill: var(--k-sign1)"/>
+    <path d="M470 248.4l13.2 18.0-13.2 19.2z" style="fill: var(--k-shade)" opacity="0.18"/>
+    <path d="M470 267.6l-3.0 5.3999999999999995 3.0 3.0 3.0-3.0z" style="fill: var(--k-sign1)"/>
+  </g>
+  <path d="M1500 312c-8 40-30 60-48 100" fill="none" style="stroke: var(--k-wire)" stroke-width="1" opacity="0.5"/>
+  <g>
+    <path d="M1500 277.7l12.100000000000001 16.5-12.100000000000001 17.6-12.100000000000001-17.6z" style="fill: var(--k-sign3)"/>
+    <path d="M1500 277.7l12.100000000000001 16.5-12.100000000000001 17.6z" style="fill: var(--k-shade)" opacity="0.18"/>
+    <path d="M1500 295.3l-2.75 4.95 2.75 2.75 2.75-2.75z" style="fill: var(--k-sign3)"/>
   </g>
   </g>
 </svg>

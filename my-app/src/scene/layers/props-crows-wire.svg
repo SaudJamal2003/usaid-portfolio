@@ -1,11 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-props-crows-wire">
-  <path d="M0 424q210 18 440-6" fill="none" stroke="currentColor" stroke-width="2"/>
-  <rect x="436" y="404" width="8" height="52" fill="currentColor"/>
-  <!-- The crows perch on the middle roof, by the kite's anchor, where
-       every screen size can see them. -->
-  <g id="crows" fill="currentColor">
-    <path transform="translate(818 425)" d="M0 0c6-8 16-9 22-3l6-1-5 4c0 6-8 10-16 9l-9 6 2-7z"/>
-    <path transform="translate(860 413)" d="M0 0c6-8 16-9 22-3l6-1-5 4c0 6-8 10-16 9l-9 6 2-7z"/>
-    <path transform="translate(904 425) scale(-1 1)" d="M0 0c6-8 16-9 22-3l6-1-5 4c0 6-8 10-16 9l-9 6 2-7z"/>
+  <!-- Electric wires sagging between the PMT pole and the edges of the frame,
+       service drops to the shops, and three crows on the left span. -->
+  <g fill="none" style="stroke: var(--k-wire)" stroke-width="1.6" stroke-linecap="round">
+    <path d="M-20 288Q430 352 868 300"/>
+    <path d="M-20 298Q430 366 888 300"/>
+    <path d="M940 300Q1280 346 1620 292"/>
+    <path d="M920 300Q1280 360 1620 302"/>
+    <path d="M904 345Q760 390 640 418" stroke-width="1.1"/>
+    <path d="M904 345Q1010 394 1120 412" stroke-width="1.1"/>
+  </g>
+  <g id="crows" style="fill: var(--k-crow)">
+    <path transform="translate(515.7 311)" d="M0 0c6-8 16-9 22-3l6-1-5 4c0 6-8 10-16 9l-9 6 2-7z"/>
+    <path transform="translate(568.8 310)" d="M0 0c6-8 16-9 22-3l6-1-5 4c0 6-8 10-16 9l-9 6 2-7z"/>
+    <path transform="translate(630.6 307.6) scale(-1 1)" d="M0 0c6-8 16-9 22-3l6-1-5 4c0 6-8 10-16 9l-9 6 2-7z"/>
   </g>
 </svg>

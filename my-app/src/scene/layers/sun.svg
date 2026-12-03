@@ -1,3 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" id="layer-sun">
-  <circle cx="50" cy="50" r="24" fill="currentColor"/>
+  <!-- The sun: a white-hot core easing into its own colour. Its rays and
+       wide glow are drawn by SunMoon, around wherever it sits. -->
+  <defs>
+    <radialGradient id="k-sun-disc">
+      <stop offset="0" style="stop-color: #ffffff"/>
+      <stop offset="0.55" style="stop-color: #fffdf3"/>
+      <stop offset="1" style="stop-color: var(--k-sun, currentColor)"/>
+    </radialGradient>
+  </defs>
+  <circle cx="50" cy="50" r="22" fill="url(#k-sun-disc)"/>
 </svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-props-string-lights">
+  <!-- String lights across the street, lit at night only (--k-lights). -->
+  <g id="string-lights" style="opacity: var(--k-lights)">
+    <path d="M240 414Q400 436 560 418" fill="none" style="stroke: var(--k-wire)" stroke-width="0.9"/>
+    <path d="M1200 412Q1360 434 1520 416" fill="none" style="stroke: var(--k-wire)" stroke-width="0.9"/>
+    <circle cx="266.7" cy="420.4" r="5" style="fill: var(--k-sign1)" opacity="0.25"/>
+    <circle cx="266.7" cy="420.4" r="1.9" style="fill: var(--k-sign1)"/>
+    <circle cx="293.3" cy="423.2" r="5" style="fill: var(--k-sign3)" opacity="0.25"/>
+    <circle cx="293.3" cy="423.2" r="1.9" style="fill: var(--k-sign3)"/>
+    <circle cx="320" cy="425.5" r="5" style="fill: var(--k-sign2)" opacity="0.25"/>
+    <circle cx="320" cy="425.5" r="1.9" style="fill: var(--k-sign2)"/>
+    <circle cx="346.7" cy="427.2" r="5" style="fill: var(--k-window)" opacity="0.25"/>
+    <circle cx="346.7" cy="427.2" r="1.9" style="fill: var(--k-window)"/>
+    <circle cx="373.3" cy="428.4" r="5" style="fill: var(--k-sign1)" opacity="0.25"/>
+    <circle cx="373.3" cy="428.4" r="1.9" style="fill: var(--k-sign1)"/>
+    <circle cx="400" cy="429" r="5" style="fill: var(--k-sign3)" opacity="0.25"/>
+    <circle cx="400" cy="429" r="1.9" style="fill: var(--k-sign3)"/>
+    <circle cx="426.7" cy="429.1" r="5" style="fill: var(--k-sign2)" opacity="0.25"/>
+    <circle cx="426.7" cy="429.1" r="1.9" style="fill: var(--k-sign2)"/>
+    <circle cx="453.3" cy="428.6" r="5" style="fill: var(--k-window)" opacity="0.25"/>
+    <circle cx="453.3" cy="428.6" r="1.9" style="fill: var(--k-window)"/>
+    <circle cx="480" cy="427.5" r="5" style="fill: var(--k-sign1)" opacity="0.25"/>
+    <circle cx="480" cy="427.5" r="1.9" style="fill: var(--k-sign1)"/>
+    <circle cx="506.7" cy="425.9" r="5" style="fill: var(--k-sign3)" opacity="0.25"/>
+    <circle cx="506.7" cy="425.9" r="1.9" style="fill: var(--k-sign3)"/>
+    <circle cx="533.3" cy="423.7" r="5" style="fill: var(--k-sign2)" opacity="0.25"/>
+    <circle cx="533.3" cy="423.7" r="1.9" style="fill: var(--k-sign2)"/>
+    <circle cx="1226.7" cy="418.4" r="5" style="fill: var(--k-sign1)" opacity="0.25"/>
+    <circle cx="1226.7" cy="418.4" r="1.9" style="fill: var(--k-sign1)"/>
+    <circle cx="1253.3" cy="421.2" r="5" style="fill: var(--k-sign3)" opacity="0.25"/>
+    <circle cx="1253.3" cy="421.2" r="1.9" style="fill: var(--k-sign3)"/>
+    <circle cx="1280" cy="423.5" r="5" style="fill: var(--k-sign2)" opacity="0.25"/>
+    <circle cx="1280" cy="423.5" r="1.9" style="fill: var(--k-sign2)"/>
+    <circle cx="1306.7" cy="425.2" r="5" style="fill: var(--k-window)" opacity="0.25"/>
+    <circle cx="1306.7" cy="425.2" r="1.9" style="fill: var(--k-window)"/>
+    <circle cx="1333.3" cy="426.4" r="5" style="fill: var(--k-sign1)" opacity="0.25"/>
+    <circle cx="1333.3" cy="426.4" r="1.9" style="fill: var(--k-sign1)"/>
+    <circle cx="1360" cy="427" r="5" style="fill: var(--k-sign3)" opacity="0.25"/>
+    <circle cx="1360" cy="427" r="1.9" style="fill: var(--k-sign3)"/>
+    <circle cx="1386.7" cy="427.1" r="5" style="fill: var(--k-sign2)" opacity="0.25"/>
+    <circle cx="1386.7" cy="427.1" r="1.9" style="fill: var(--k-sign2)"/>
+    <circle cx="1413.3" cy="426.6" r="5" style="fill: var(--k-window)" opacity="0.25"/>
+    <circle cx="1413.3" cy="426.6" r="1.9" style="fill: var(--k-window)"/>
+    <circle cx="1440" cy="425.5" r="5" style="fill: var(--k-sign1)" opacity="0.25"/>
+    <circle cx="1440" cy="425.5" r="1.9" style="fill: var(--k-sign1)"/>
+    <circle cx="1466.7" cy="423.9" r="5" style="fill: var(--k-sign3)" opacity="0.25"/>
+    <circle cx="1466.7" cy="423.9" r="1.9" style="fill: var(--k-sign3)"/>
+    <circle cx="1493.3" cy="421.7" r="5" style="fill: var(--k-sign2)" opacity="0.25"/>
+    <circle cx="1493.3" cy="421.7" r="1.9" style="fill: var(--k-sign2)"/>
+  </g>
+</svg>

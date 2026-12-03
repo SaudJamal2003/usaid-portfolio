@@ -1,11 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-props-dish-tv">
-  <g fill="currentColor">
-    <g id="dish"><ellipse cx="664" cy="398" rx="30" ry="13" transform="rotate(-28 664 398)"/></g>
-    <rect x="661" y="402" width="5" height="38"/>
-    <g id="tv">
-      <rect x="756" y="408" width="44" height="30" rx="3"/>
-      <rect x="774" y="438" width="8" height="4"/>
-    </g>
+  <!-- A satellite dish on a roof (the dish egg turns it). -->
+  <g style="fill: var(--k-dish)">
+    <g id="dish"><ellipse cx="1012" cy="406" rx="13" ry="6" transform="rotate(-28 1012 406)"/><rect x="1010" y="408" width="3" height="10"/></g>
+    <g id="tv"/>
   </g>
-  <rect id="tv-screen" x="760" y="411" width="36" height="24" rx="1" fill="transparent"/>
 </svg>

@@ -15,7 +15,7 @@ export function Home() {
     <>
       <div className="bg-bg font-sans text-ink antialiased">
         <main className="relative">
-          <SiteHeader />
+          <SiteHeader overScene />
           {/* The rooftop scene is a band under the header; the text and the
               stats sit below it. */}
           <Hero />

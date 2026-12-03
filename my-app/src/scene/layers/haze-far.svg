@@ -1,13 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-haze-far">
-  <!-- Atmosphere between the far and middle planes: the horizon colour,
-       thickest at the skyline's feet, so the far plane recedes. -->
+  <!-- Atmosphere between the far plane and the rooftops: the haze colour,
+       thickest at the shoreline, so the far plane recedes. -->
   <defs>
-    <linearGradient id="scene-haze-far" x1="0" y1="230" x2="0" y2="470" gradientUnits="userSpaceOnUse">
-      <stop offset="0" style="stop-color: var(--scene-sky-horizon); stop-opacity: 0"/>
-      <stop offset="0.5" style="stop-color: var(--scene-sky-horizon); stop-opacity: 0.32"/>
-      <stop offset="0.75" style="stop-color: var(--scene-sky-horizon); stop-opacity: 0.5"/>
-      <stop offset="1" style="stop-color: var(--scene-sky-horizon); stop-opacity: 0.55"/>
+    <linearGradient id="k-haze-far" x1="0" y1="290" x2="0" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0" style="stop-color: var(--k-haze); stop-opacity: 0"/>
+      <stop offset="0.7" style="stop-color: var(--k-haze); stop-opacity: 0.55"/>
+      <stop offset="1" style="stop-color: var(--k-haze); stop-opacity: 0.33"/>
     </linearGradient>
   </defs>
-  <rect y="230" width="1600" height="330" fill="url(#scene-haze-far)"/>
+  <rect x="-20" y="290" width="1640" height="102" fill="url(#k-haze-far)"/>
 </svg>

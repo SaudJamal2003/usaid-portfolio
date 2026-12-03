@@ -15,6 +15,21 @@ import { bodyPosition, formatHour, hourAtX, BODY_HIT_RADIUS, type BodyTrack } fr
 
 const SIZE = 72 // scene units
 
+/* Sparkle on the water under the light: [offset from the light's x at the
+   horizon, y, width, opacity], fanning wider toward the shore. */
+const GLINTS: [number, number, number, number][] = Array.from({ length: 46 }, (_, i) => {
+  const r = (n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1
+  const y = 362 + r(1) ** 1.4 * 44
+  return [(r(2) - 0.5) * 60, y, 4 + r(3) * 18, 0.35 + r(4) * 0.6]
+})
+
+/* The sun's rays: angle (deg), length and width at the sun, in scene units. */
+const RAYS: [number, number, number][] = [
+  [-170, 340, 10], [-150, 260, 7], [-128, 300, 9], [-104, 220, 6], [-80, 280, 9], [-56, 240, 7],
+  [-34, 320, 10], [-12, 260, 7], [10, 300, 9], [34, 220, 6], [58, 260, 8], [82, 200, 6],
+  [106, 240, 7], [130, 280, 9], [154, 230, 7],
+]
+
 /* The SVG files are 100 x 100; strip their own <svg> wrapper and nest the
    inside at the body's position. */
 const inner = (svg: string) => svg.slice(svg.indexOf('>') + 1, svg.lastIndexOf('</svg>'))
@@ -85,16 +100,36 @@ export function SunMoon({ track }: { track: BodyTrack }) {
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
     >
-      {/* The light source's glow: wide and soft around the sun by day and
-          at dusk, smaller and cooler around the moon. Behind the skyline. */}
+      {/* The light source: a wide, soft glow, and by day long rays fanning
+          out from the sun (static; their softness is baked into a filter).
+          Behind the clouds and the skyline. */}
       <defs>
         <radialGradient id="scene-body-glow">
-          <stop offset="0" style={{ stopColor: 'var(--scene-sun)', stopOpacity: night ? 0.28 : 0.5 }} />
-          <stop offset="0.4" style={{ stopColor: 'var(--scene-sun)', stopOpacity: night ? 0.1 : 0.22 }} />
-          <stop offset="1" style={{ stopColor: 'var(--scene-sun)', stopOpacity: 0 }} />
+          <stop offset="0" style={{ stopColor: 'var(--k-glow)', stopOpacity: night ? 0.35 : 0.85 }} />
+          <stop offset="0.25" style={{ stopColor: 'var(--k-glow-wide)', stopOpacity: night ? 0.14 : 0.4 }} />
+          <stop offset="1" style={{ stopColor: 'var(--k-glow-wide)', stopOpacity: 0 }} />
         </radialGradient>
+        <linearGradient id="scene-ray" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" style={{ stopColor: 'var(--k-sparkle)', stopOpacity: 0.7 }} />
+          <stop offset="1" style={{ stopColor: 'var(--k-sparkle)', stopOpacity: 0 }} />
+        </linearGradient>
+        <filter id="scene-ray-soft" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="3" />
+        </filter>
       </defs>
-      <circle cx={x} cy={y} r={night ? 180 : 320} fill="url(#scene-body-glow)" aria-hidden="true" />
+      <circle cx={x} cy={y} r={night ? 200 : 360} fill="url(#scene-body-glow)" aria-hidden="true" />
+      {!night && (
+        <g filter="url(#scene-ray-soft)" aria-hidden="true" opacity={0.55}>
+          {RAYS.map(([angle, length, width], i) => (
+            <path
+              key={i}
+              d={`M0 ${-width / 2}L${length} -1L${length} 1L0 ${width / 2}z`}
+              transform={`translate(${x} ${y}) rotate(${angle})`}
+              fill="url(#scene-ray)"
+            />
+          ))}
+        </g>
+      )}
       <g
         ref={bodyRef}
         role="slider"
@@ -160,51 +195,28 @@ export function SeaGlint({ track }: { track: BodyTrack }) {
   const { x, y, night } = bodyPosition(t, track)
   // Brightest when the light is low over the water.
   const low = Math.max(0, Math.min(1, (y - track.zenith) / (track.horizon - track.zenith)))
-  const strength = Math.min(1, (night ? 0.7 : 0.5) + low * 0.4)
-  const glints = [
-    [322, 0.6, 1],
-    [329, 0.9, 0.85],
-    [337, 1.2, 0.9],
-    [346, 1.5, 0.75],
-    [356, 1.8, 0.7],
-    [367, 2.1, 0.6],
-    [379, 2.5, 0.5],
-  ]
+  const strength = Math.min(1, (night ? 0.75 : 0.85) + low * 0.2)
+  const glints = GLINTS
   return (
     <svg viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
       <defs>
-        <linearGradient id="scene-glint-column" x1="0" y1="318" x2="0" y2="410" gradientUnits="userSpaceOnUse">
-          <stop offset="0" style={{ stopColor: 'var(--scene-sun)', stopOpacity: 0.9 }} />
-          <stop offset="1" style={{ stopColor: 'var(--scene-sun)', stopOpacity: 0 }} />
+        <linearGradient id="scene-glint-column" x1="0" y1="360" x2="0" y2="430" gradientUnits="userSpaceOnUse">
+          <stop offset="0" style={{ stopColor: 'var(--k-sparkle)', stopOpacity: 0.9 }} />
+          <stop offset="1" style={{ stopColor: 'var(--k-sparkle)', stopOpacity: 0 }} />
         </linearGradient>
         <filter id="scene-glint-blur" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="3.2" />
+          <feGaussianBlur stdDeviation="5" />
+        </filter>
+        <filter id="scene-sparkle-soft" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="0.5" />
         </filter>
       </defs>
-      <g opacity={strength} filter="url(#scene-glint-blur)">
-        <path d={`M${x - 20} 319L${x + 20} 319L${x + 56} 410L${x - 56} 410z`} fill="url(#scene-glint-column)" opacity={0.6} />
-        {glints.map(([gy, spread, o]) => (
-          <rect key={gy} x={x - 22 * spread} y={gy} width={44 * spread} height={1.3} rx={0.65} style={{ fill: 'var(--scene-sun)' }} opacity={o} />
+      <path d={`M${x - 24} 360L${x + 24} 360L${x + 70} 430L${x - 70} 430z`} fill="url(#scene-glint-column)" opacity={0.5 * strength} filter="url(#scene-glint-blur)" />
+      <g opacity={strength} filter="url(#scene-sparkle-soft)">
+        {glints.map(([dx, gy, gw, o], i) => (
+          <rect key={i} x={x + dx * (1 + (gy - 360) / 30) - gw / 2} y={gy} width={gw} height={1.4} rx={0.7} style={{ fill: 'var(--k-sparkle)' }} opacity={o} />
         ))}
       </g>
-    </svg>
-  )
-}
-
-/* The same light along the roofs: a low, wide wash in the light's colour
-   centred under it, so the roof line nearest the sun or moon catches it. */
-export function RoofLight({ track }: { track: BodyTrack }) {
-  const { t } = useTheme()
-  const { x, night } = bodyPosition(t, track)
-  return (
-    <svg viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
-      <defs>
-        <radialGradient id="scene-roof-light">
-          <stop offset="0" style={{ stopColor: 'var(--scene-sun)', stopOpacity: night ? 0.16 : 0.24 }} />
-          <stop offset="1" style={{ stopColor: 'var(--scene-sun)', stopOpacity: 0 }} />
-        </radialGradient>
-      </defs>
-      <ellipse cx={x - 120} cy={430} rx={560} ry={70} fill="url(#scene-roof-light)" />
     </svg>
   )
 }

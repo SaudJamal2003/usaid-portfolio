@@ -1,14 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-sky">
-  <!-- Far: the sky. Sky-top at the zenith shifting softly to the horizon
-       colour toward the rooftops. The light source's own glow is drawn by
-       SunMoon, so it follows the sun or the moon. -->
+  <!-- Far: the sky, deep at the top, pale and bright toward the sea, with a
+       soft bloom along the horizon. Colours per scene: index.css, --k-sky-*. -->
   <defs>
-    <linearGradient id="scene-sky-shift" x1="0" y1="0" x2="0" y2="560" gradientUnits="userSpaceOnUse">
-      <stop offset="0.15" style="stop-color: var(--scene-sky-horizon); stop-opacity: 0"/>
-      <stop offset="0.6" style="stop-color: var(--scene-sky-horizon); stop-opacity: 0.35"/>
-      <stop offset="0.82" style="stop-color: var(--scene-sky-horizon); stop-opacity: 0.85"/>
+    <linearGradient id="k-sky" x1="0" y1="0" x2="0" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0" style="stop-color: var(--k-sky-top)"/>
+      <stop offset="0.55" style="stop-color: var(--k-sky-mid)"/>
+      <stop offset="1" style="stop-color: var(--k-sky-horizon)"/>
     </linearGradient>
+    <radialGradient id="k-sky-bloom" cx="0.5" cy="1" r="0.6">
+      <stop offset="0" style="stop-color: var(--k-sky-bloom); stop-opacity: 0.85"/>
+      <stop offset="1" style="stop-color: var(--k-sky-bloom); stop-opacity: 0"/>
+    </radialGradient>
   </defs>
-  <rect width="1600" height="560" style="fill: var(--scene-sky-top)"/>
-  <rect width="1600" height="560" fill="url(#scene-sky-shift)"/>
+  <rect width="1600" height="560" fill="url(#k-sky)"/>
+  <rect x="-200" y="160" width="2000" height="240" fill="url(#k-sky-bloom)"/>
 </svg>

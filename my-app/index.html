@@ -59,18 +59,16 @@
     </style>
     <!-- Theme before first paint: "/" and "/about" are pre-rendered
          (scripts/prerender.mjs), so they paint before the app runs. Same rule
-         as the app (src/theme/ThemeProvider.tsx, isNight in timeOfDay.ts): a
-         saved light/dark choice wins, otherwise night from 19:45 to 05:30. -->
+         as the app (src/theme/ThemeProvider.tsx): a saved light/dark choice
+         wins, otherwise the system preference. -->
     <script>
       (function () {
         var mode = 'auto'
         try {
           mode = (JSON.parse(localStorage.getItem('usaid:theme')) || {}).mode || 'auto'
         } catch (e) {}
-        var d = new Date()
-        var h = d.getHours() + d.getMinutes() / 60
-        var night = h >= 19.75 || h < 5.5
-        var dark = mode === 'dark' || (mode !== 'light' && night)
+        var system = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+        var dark = mode === 'dark' || (mode !== 'light' && system)
         document.documentElement.dataset.theme = dark ? 'dark' : 'light'
         // Same flag main.tsx sets, early enough for the pre-rendered paint.
         document.documentElement.classList.add('js')

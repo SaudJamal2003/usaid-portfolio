@@ -1,22 +1,26 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
 import { ThemeContext, type ThemeMode, type ThemeState } from './context'
 import { skyInk } from './skyInk'
-import { isNight, liveHour, paletteAt, wrapHour } from './timeOfDay'
-import { effectiveWeather, isWeather, periodOf, type Weather } from './weather'
+import { paletteAt, wrapHour } from './timeOfDay'
+import { isWeather, periodOf, type Weather } from './weather'
 
-/* One place for time of day, the day/night override and the weather.
+/* One place for the theme, the scene and the weather.
 
-   - t follows the visitor's local clock, minute by minute, unless someone
-     drags the sun (manual), until they press reset in the dock.
-   - The theme follows t (night after 19:45, day from 05:30) unless the dock
-     switch overrides it.
+   - The theme follows the system preference unless the dock switch
+     overrides it. Light shows the day scene, dark the night scene: the
+     theme is the only thing that picks the scene.
+   - t is only where the sun or the moon sits: a fixed morning sun by day
+     and a late moon by night, unless someone drags it (manual).
    - Weather is chosen separately for day and night; the scene shows the one
-     for the current period.
+     for the current scene.
    The override and the weather persist in localStorage (if it's there).
 
    The colours for text over the sky are written straight onto <html> as CSS
    variables, so the hero reads them without re-rendering while the sun is
    dragged. */
+
+/** The hour each scene is drawn at: a morning sun, a late moon. */
+const SCENE_HOUR = { day: 10.5, night: 1 }
 
 type Saved = { mode: ThemeMode; weather: { day: Weather; night: Weather } }
 
@@ -54,6 +58,9 @@ function devOverrides() {
   const weather = q.get('weather')
   const mode = q.get('mode')
   const forced = q.get('wx')
+  // Round 1 palette review: ?palette=marigold|sea|chili (index.css).
+  const palette = q.get('palette')
+  if (palette) document.documentElement.dataset.palette = palette
   return {
     forceWeather: isWeather(forced) ? forced : undefined,
     t: t !== undefined && Number.isFinite(t) ? wrapHour(t) : undefined,
@@ -70,37 +77,28 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     if (dev.weather) loaded.weather = { ...loaded.weather, [periodOf(dev.weather)]: dev.weather }
     return loaded
   })
-  // Pre-rendering at build time pins noon, so the static HTML never depends
-  // on when the site was built; the visitor's clock takes over on load.
-  const [live, setLive] = useState(() => (import.meta.env.SSR ? 12 : liveHour()))
   const [manualT, setManualT] = useState<number | null>(dev.t ?? null)
 
-  // The live clock, a tick a minute, paused while the tab is hidden.
+  // The system preference, followed live. Pre-rendering assumes light.
+  const [systemDark, setSystemDark] = useState(
+    () => !import.meta.env.SSR && window.matchMedia('(prefers-color-scheme: dark)').matches,
+  )
   useEffect(() => {
-    let timer = 0
-    const tick = () => {
-      setLive(liveHour())
-      timer = window.setTimeout(tick, 60_000 - (Date.now() % 60_000))
-    }
-    const onVisible = () => {
-      window.clearTimeout(timer)
-      if (document.visibilityState === 'visible') tick()
-    }
-    tick()
-    document.addEventListener('visibilitychange', onVisible)
-    return () => {
-      window.clearTimeout(timer)
-      document.removeEventListener('visibilitychange', onVisible)
-    }
+    const query = window.matchMedia('(prefers-color-scheme: dark)')
+    const onChange = () => setSystemDark(query.matches)
+    query.addEventListener('change', onChange)
+    return () => query.removeEventListener('change', onChange)
   }, [])
 
-  const t = manualT ?? live
-  const night = isNight(t)
-  const resolved = saved.mode === 'auto' ? (night ? 'dark' : 'light') : saved.mode
+  const resolved = saved.mode === 'auto' ? (systemDark ? 'dark' : 'light') : saved.mode
+  const night = resolved === 'dark'
+  // Where the sun or moon sits when nobody has moved it.
+  const t = manualT ?? (night ? SCENE_HOUR.night : SCENE_HOUR.day)
   // Development only; the whole override is compiled out of production.
   const forced = import.meta.env.DEV ? dev.forceWeather : undefined
-  const weather = forced ?? effectiveWeather(saved.weather, t)
-  const palette = useMemo(() => paletteAt(t), [t])
+  const weather = forced ?? (night ? saved.weather.night : saved.weather.day)
+  // One fixed palette per scene, for the weather and the sky ink.
+  const palette = useMemo(() => paletteAt(night ? SCENE_HOUR.night : SCENE_HOUR.day), [night])
   const ink = useMemo(() => skyInk(palette, weather), [palette, weather])
 
   // Theme and sky-ink onto <html>: everything else reads tokens. A layout
@@ -131,10 +129,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const setHour = useCallback((h: number) => setManualT(wrapHour(h)), [])
-  const resetToLive = useCallback(() => {
-    setManualT(null)
-    setLive(liveHour())
-  }, [])
+  const resetToLive = useCallback(() => setManualT(null), [])
 
   const value: ThemeState = {
     t,

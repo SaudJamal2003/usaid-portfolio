@@ -6,58 +6,59 @@ import skylineSvg from './layers/skyline-clifton.svg?raw'
 import hazeFarSvg from './layers/haze-far.svg?raw'
 import roofFarSvg from './layers/rooftops-far.svg?raw'
 import hazeNearSvg from './layers/haze-near.svg?raw'
+import streetSvg from './layers/street.svg?raw'
 import roofNearSvg from './layers/rooftops-near.svg?raw'
 import waterTankSvg from './layers/props-water-tank.svg?raw'
 import stairDoorSvg from './layers/props-stair-door.svg?raw'
 import dishTvSvg from './layers/props-dish-tv.svg?raw'
 import chaiSvg from './layers/props-chai.svg?raw'
 import washingLineSvg from './layers/props-washing-line.svg?raw'
+import stringLightsSvg from './layers/props-string-lights.svg?raw'
 import crowsWireSvg from './layers/props-crows-wire.svg?raw'
+import pmtSvg from './layers/props-pmt.svg?raw'
 import kiteSvg from './layers/props-kite.svg?raw'
 import rickshawSvg from './layers/props-rickshaw.svg?raw'
 import { useTheme } from '../theme/context'
 import { BODY_TRACK, BODY_TRACK_COMPACT, fitTrack, paletteVars } from '../theme/timeOfDay'
 import { useCompact, useSceneFit } from './layout'
-import { EidGreeting, RoofLight, SeaGlint, SunMoon } from './SunMoon'
+import { EidGreeting, SeaGlint, SunMoon } from './SunMoon'
 import { Particles } from './Particles'
 import { WeatherCanvas } from './weather/WeatherCanvas'
 import { WeatherVeils } from './weather/WeatherVeils'
 import { SceneEggs } from '../eggs/scene/SceneEggs'
 
-/* The rooftop scene: Karachi at whatever hour the visitor is in.
+/* The scene: a Karachi street seen from above the rooftops, by day in the
+   light theme and by night in the dark one.
 
    Each layer is its own SVG in ./layers, all on one 1600 x 560 frame and
-   inlined at build time, so Usaid can replace any of them with a Figma
-   export of the same name and frame. Layers paint in currentColor; the
-   engine sets that colour per layer from the time-of-day palette.
+   inlined at build time, so Usaid can replace any of them with painted art
+   (or a WebP of the same frame) under the same name. Colours are CSS
+   variables per scene (index.css, --k-*), so one file serves both.
 
-   Three depth planes, paler and softer toward the back:
-   - far: sky, sun or moon (the one light source, with its glow), soft
-     clouds, the sea with the light's path across it, and the Clifton
-     skyline, pre-blurred in their own files;
-   - middle: the neighbourhood's rooftops;
-   - near: the three roofs, the chai roof in the middle as the focal point,
-     and the props, darkest and sharpest, with the light washing along
-     the roof line.
-   Haze in the horizon colour sits between the planes, and a static grain
-   lies over the whole band. A few particles (dust by day, fireflies at
-   night) drift over the roofs. Weather particles fall between far and middle,
-   the weather veils over everything. */
+   Three depth planes, paler and softer toward the back, haze between them:
+   - far: sky, the sun with its rays or the moon, clouds, the sea with the
+     light's sparkle on it, and Clifton's towers on the shore;
+   - middle: the neighbourhood's rooftops and water tanks, then the shop
+     row across the street, the chai stall and the rickshaw;
+   - near: the PMT on its pole, the wires and crows, and the parapets of
+     the roof we stand on, which the band fades into the page.
+   A static grain lies over the whole band; a few particles (dust by day,
+   fireflies at night) drift over the roofs; weather sits on top. */
 
-function Layer({ svg, color, id }: { svg: string; color: string; id: string }) {
+function Layer({ svg, color, id }: { svg: string; color?: string; id: string }) {
   return (
     <div
       aria-hidden="true"
       data-layer={id}
       // Art only: clicks pass through to the sun and the egg hotspots.
       className="scene-layer pointer-events-none absolute inset-0"
-      style={{ color }}
+      style={color ? { color } : undefined}
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   )
 }
 
-const PROPS = [waterTankSvg, stairDoorSvg, dishTvSvg, chaiSvg, washingLineSvg, crowsWireSvg, kiteSvg, rickshawSvg]
+const STREET_PROPS = [chaiSvg, stairDoorSvg, dishTvSvg, waterTankSvg, washingLineSvg, stringLightsSvg, rickshawSvg]
 
 export function Scene({ className = '' }: { className?: string }) {
   // Pre-rendered pages (scripts/prerender.mjs) get the empty band: the art
@@ -101,21 +102,24 @@ function LiveScene({ className }: { className: string }) {
           at 1600 x 512 (so at most 48 units of sky are cropped) and its sides
           fade into the sky colour behind it (index.css, .scene-frame). */}
       <div ref={frameRef} className="scene-frame">
-        <Layer id="sky" svg={skySvg} color="var(--scene-sky-top)" />
+        <Layer id="sky" svg={skySvg} />
         <SunMoon track={track} />
-        <Layer id="clouds" svg={cloudsSvg} color="var(--scene-sky-horizon)" />
-        <Layer id="sea" svg={seaSvg} color="var(--scene-sea)" />
+        <Layer id="clouds" svg={cloudsSvg} />
+        <Layer id="sea" svg={seaSvg} />
         <SeaGlint track={track} />
-        <Layer id="skyline-clifton" svg={skylineSvg} color="var(--scene-skyline)" />
-        <Layer id="haze-far" svg={hazeFarSvg} color="var(--scene-sky-horizon)" />
+        <Layer id="skyline-clifton" svg={skylineSvg} />
+        <Layer id="haze-far" svg={hazeFarSvg} />
         <WeatherCanvas />
-        <Layer id="rooftops-far" svg={roofFarSvg} color="var(--scene-roof-far)" />
-        <Layer id="haze-near" svg={hazeNearSvg} color="var(--scene-sky-horizon)" />
-        <Layer id="rooftops-near" svg={roofNearSvg} color="var(--scene-roof-near)" />
-        <RoofLight track={track} />
-        {PROPS.map((svg, i) => (
-          <Layer key={i} id={`props-${i}`} svg={svg} color="var(--scene-props)" />
+        <Layer id="props-kite" svg={kiteSvg} />
+        <Layer id="rooftops-far" svg={roofFarSvg} />
+        <Layer id="haze-near" svg={hazeNearSvg} />
+        <Layer id="street" svg={streetSvg} />
+        {STREET_PROPS.map((svg, i) => (
+          <Layer key={i} id={`props-${i}`} svg={svg} />
         ))}
+        <Layer id="props-crows-wire" svg={crowsWireSvg} />
+        <Layer id="props-pmt" svg={pmtSvg} />
+        <Layer id="rooftops-near" svg={roofNearSvg} />
         <Particles />
         <WeatherVeils />
         <div aria-hidden="true" className="scene-grain pointer-events-none absolute inset-0" />

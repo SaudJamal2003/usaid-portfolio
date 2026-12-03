@@ -3,6 +3,7 @@
 /* Hallmark · waive 72 · side captions of the case study carousel at 375px · they ride off the screen edge with their cards by design, while the centred caption keeps its gutter */
 /* Hallmark · waive 26b · no disabled states styled · the site has no control that can be disabled, so there is nothing to style */
 /* Hallmark · waive 80 · div.scene, the rooftop scene · the brief asks for a layered silhouette scene of a Karachi rooftop as the hero's one moment; Usaid replaces the layers with his own Figma art */
+/* Hallmark · waive 81 · div.hero-glow · the soft grainy glow behind the headline is decoration Usaid's hero brief asks for (static, pre-blurred, from the palette), not a missing picture */
 /* Hallmark · waive 82 · the lit windows on the scene's towers (src/scene/layers/skyline-clifton.svg) · they are painted texture in the illustration, not a count of anything. Inside the scene only, Usaid's hero brief allows gradients, glow, baked blur and grain (clouds, haze, light on the water, particles); the interface stays flat */
 /* Hallmark · waive 44c · the hero with the scene band above it · the band sits over the hero by design; the fold rule that matters (headline, intro and action inside 1280 by 800) is measured and met */
 @import "tailwindcss";
@@ -45,6 +46,8 @@
      edge and a soft top highlight. */
   --glass: color-mix(in oklab, var(--surface) 55%, transparent);
   --glass-edge: var(--hairline-strong);
+  /* The second colour of the hero's glow and the stats' tone. */
+  --glow-2: var(--info);
   --glass-highlight: color-mix(in oklab, var(--surface) 95%, transparent);
 
   /* Accent. Fills use --accent with --on-accent (= --accent-ink) text, 7.7:1.
@@ -68,6 +71,20 @@
 
   /* One-off surface some case study components still use. */
   --peach: #ffd1b2;
+
+  /* Palette candidates for round 1 (see [data-palette] at the end). */
+  --pal-marigold-accent: #f4b32f;
+  --pal-marigold-on-accent: #1a1a1a;
+  --pal-marigold-accent-text: #8a5300;
+  --pal-marigold-glow-2: #2f9e6e;
+  --pal-sea-accent: #0d7770;
+  --pal-sea-on-accent: #ffffff;
+  --pal-sea-accent-text: #0b6b65;
+  --pal-sea-glow-2: #f2a25c;
+  --pal-chili-accent: #c9342a;
+  --pal-chili-on-accent: #ffffff;
+  --pal-chili-accent-text: #b02a20;
+  --pal-chili-glow-2: #f2b632;
 
   /* Time-of-day palettes for the scene. The engine blends between these
      keyframes by the hour. Each set has three depth steps: the skyline (far)
@@ -201,6 +218,19 @@
 
   --grid-line: color-mix(in oklab, var(--ink) 4.5%, transparent);
   --glass: color-mix(in oklab, var(--raised) 45%, transparent);
+  /* Palette candidates for round 1 (see [data-palette] at the end). */
+  --pal-marigold-accent: #f6bd45;
+  --pal-marigold-on-accent: #1a1a1a;
+  --pal-marigold-accent-text: #f6c25a;
+  --pal-marigold-glow-2: #3bb37f;
+  --pal-sea-accent: #3cc4b4;
+  --pal-sea-on-accent: #0b0d14;
+  --pal-sea-accent-text: #5fd3c5;
+  --pal-sea-glow-2: #f0a060;
+  --pal-chili-accent: #ff6a5c;
+  --pal-chili-on-accent: #1a1a1a;
+  --pal-chili-accent-text: #ff8b80;
+  --pal-chili-glow-2: #f2b632;
   --glass-highlight: color-mix(in oklab, var(--ink) 14%, transparent);
 }
 
@@ -329,12 +359,12 @@
    it. Below the cap the fade is 0 and nothing changes. */
 .scene {
   container-type: size;
-  background: var(--scene-sky-top);
+  background: linear-gradient(var(--k-sky-top), var(--k-sky-horizon));
   view-transition-name: scene;
 }
 
 .scene-frame {
-  --frame-w: min(100cqw, 100cqh * 1600 / 448);
+  --frame-w: min(100cqw, 100cqh * 1600 / 300);
   position: absolute;
   inset-block: 0;
   left: calc((100cqw - var(--frame-w)) / 2);
@@ -343,7 +373,7 @@
 
 /* Only capped bands get the mask, so the usual frame stays one plain layer
    under the rain. */
-@container (min-aspect-ratio: 1620 / 448) {
+@container (min-aspect-ratio: 1620 / 300) {
   .scene-frame {
     --fade: min((100cqw - var(--frame-w)) / 2, 200px);
     /* A mask reads only alpha; any opaque token will do. */
@@ -362,9 +392,135 @@
   opacity: 0.12;
 }
 
-/* Clouds hold back at night: only a faint, moonlit shape. */
-.scene[data-night="true"] [data-layer="clouds"] {
-  opacity: 0.45;
+/* ---- The Karachi street's colours (src/scene/layers, --k-*) -----------
+   One set per scene: light mode is the day, dark mode the night. Inside the
+   scene only, gradients, glow, baked blur and grain are allowed (Usaid's
+   hero brief); the interface stays flat. --k-lights is 0 by day and 1 at
+   night: windows, shop fronts, string lights and the PMT's lamp. The theme
+   picks the scene, so these sit with the theme's tokens: day in :root,
+   night with the dark theme. */
+:root {
+  --k-sky-top: #3f8fe4;
+  --k-sky-mid: #74b5f1;
+  --k-sky-horizon: #d8edfc;
+  --k-sky-bloom: #ffffff;
+  --k-cloud-lit: #ffffff;
+  --k-cloud-core: #f0f6fc;
+  --k-cloud-shade: #b6cbe3;
+  --k-sea-far: #bfe0f7;
+  --k-sea: #4f9ee0;
+  --k-sea-near: #2f78c0;
+  --k-sea-ripple: #e8f5ff;
+  --k-far: #9fb8d3;
+  --k-far-lit: #c6d8ec;
+  --k-haze: #e4f1fc;
+  --k-w1: #edd5b0;
+  --k-w2: #f2b996;
+  --k-w3: #f5e6b4;
+  --k-w4: #b9d8d0;
+  --k-w5: #eec4bd;
+  --k-w6: #c9dcef;
+  --k-lit: #fffaf0;
+  --k-shade: #5b4033;
+  --k-tank: #2b2f36;
+  --k-tank-blue: #3a73c4;
+  --k-dome: #3f9a6e;
+  --k-glass: #7c93a8;
+  --k-window: #ffd27a;
+  --k-lights: 0;
+  --k-shop-in: #5a4a3e;
+  --k-shutter: #a7b0ba;
+  --k-sign1: #e0483e;
+  --k-sign2: #2f9e6e;
+  --k-sign3: #f2b632;
+  --k-sign4: #2f74c8;
+  --k-sign-ink: #ffffff;
+  --k-road: #b7a593;
+  --k-road-far: #cbbba8;
+  --k-road-mark: #f4ecdf;
+  --k-near: #8e7a68;
+  --k-near-lit: #b9a590;
+  --k-pole: #8a8f96;
+  --k-insulator: #d8dde3;
+  --k-pmt: #9aa3ad;
+  --k-wire: #2a2e35;
+  --k-crow: #1f2227;
+  --k-wood: #8a5a36;
+  --k-awning-light: #fff4e6;
+  --k-kettle: #3b3f46;
+  --k-cup: #f4efe6;
+  --k-rickshaw: #2f9e6e;
+  --k-rickshaw-top: #f2c230;
+  --k-tyre: #23262b;
+  --k-dish: #e9edf2;
+  /* The light: the glow round the sun or moon, its rays, the sparkle. */
+  --k-glow: #fffbe6;
+  --k-glow-wide: #fff4c4;
+  --k-sparkle: #ffffff;
+}
+
+:root[data-theme="dark"] {
+  --k-sky-top: #050915;
+  --k-sky-mid: #0d1838;
+  --k-sky-horizon: #263a66;
+  --k-sky-bloom: #3a5490;
+  --k-cloud-lit: #34446c;
+  --k-cloud-core: #1b2542;
+  --k-cloud-shade: #0f1529;
+  --k-sea-far: #2c406c;
+  --k-sea: #142448;
+  --k-sea-near: #0c1733;
+  --k-sea-ripple: #5a73a8;
+  --k-far: #1c2848;
+  --k-far-lit: #2b3b62;
+  --k-haze: #1e2c50;
+  --k-w1: #3a3540;
+  --k-w2: #40353f;
+  --k-w3: #3c3b45;
+  --k-w4: #2c3a45;
+  --k-w5: #3e3443;
+  --k-w6: #2e3750;
+  --k-lit: #8ea2d6;
+  --k-shade: #000000;
+  --k-tank: #14161c;
+  --k-tank-blue: #1e3358;
+  --k-dome: #23503f;
+  --k-glass: #1a2133;
+  --k-window: #ffc565;
+  --k-lights: 1;
+  --k-shop-in: #2a2220;
+  --k-shutter: #3a404c;
+  --k-sign1: #c84038;
+  --k-sign2: #23805a;
+  --k-sign3: #e2a52c;
+  --k-sign4: #2c62ad;
+  --k-sign-ink: #ffe9c4;
+  --k-road: #1c2030;
+  --k-road-far: #252a3b;
+  --k-road-mark: #4a5068;
+  --k-near: #0d1019;
+  --k-near-lit: #232a3e;
+  --k-pole: #3a3f4a;
+  --k-insulator: #8a93a3;
+  --k-pmt: #4a5260;
+  --k-wire: #05070c;
+  --k-crow: #05070c;
+  --k-wood: #4a3424;
+  --k-awning-light: #d8c8b4;
+  --k-kettle: #20232a;
+  --k-cup: #d9d2c6;
+  --k-rickshaw: #1f6e4e;
+  --k-rickshaw-top: #b8922a;
+  --k-tyre: #090a0d;
+  --k-dish: #8b93a3;
+  --k-glow: #dfe6ff;
+  --k-glow-wide: #9fb4ff;
+  --k-sparkle: #dfe6ff;
+}
+
+/* Fewer kites at night: only the main one (the kite egg). */
+.scene[data-night="true"] .kite-extra {
+  display: none;
 }
 
 /* Particles (src/scene/Particles.tsx): a slow drift and a breath of
@@ -402,24 +558,24 @@
   }
 }
 
-/* No hard bottom edge: the band fades into the page's own ground, at any
-   hour, so the headline below sits in the same sky. A mask reads only
+/* No hard bottom edge: the band fades into the page's own ground, day or
+   night, so the headline below sits in the same sky. A mask reads only
    alpha; any opaque token will do. On the band itself, so the day and
    night cross-fade (which captures the band) fades the masked band too. */
 .scene {
-  --scene-fade: 96px;
+  --scene-fade-from: 68%;
   mask-image: linear-gradient(
     to bottom,
-    var(--ink) calc(100% - var(--scene-fade)),
-    color-mix(in oklab, var(--ink) 70%, transparent) calc(100% - var(--scene-fade) * 0.55),
-    color-mix(in oklab, var(--ink) 25%, transparent) calc(100% - var(--scene-fade) * 0.2),
+    var(--ink) var(--scene-fade-from),
+    color-mix(in oklab, var(--ink) 72%, transparent) calc(var(--scene-fade-from) + (100% - var(--scene-fade-from)) * 0.4),
+    color-mix(in oklab, var(--ink) 25%, transparent) calc(var(--scene-fade-from) + (100% - var(--scene-fade-from)) * 0.75),
     transparent
   );
 }
 
 @media (max-width: 1023px) {
   .scene {
-    --scene-fade: 64px;
+    --scene-fade-from: 76%;
   }
 }
 
@@ -639,23 +795,12 @@
 }
 
 /* Compact layout, phones in portrait (src/scene/layout.ts, same query):
-   the stair door and the rickshaw move into the part of the frame a phone
-   shows, and the kite moves left of the sun's
-   track. The water tank and its cricket bat stay out of frame. */
+   the Karachi street is drawn so a phone's crop (x 345 to 1255) already
+   holds the kite, the chai and the rickshaw; only the stair door moves in. */
 @media (max-width: 1023px) and (max-aspect-ratio: 725/1000) {
   .scene #stair-door,
   .scene .egg-stair-door {
     transform: translateX(100px);
-  }
-
-  .scene #kite-frame,
-  .scene .egg-kite-frame {
-    transform: translateX(-360px);
-  }
-
-  .scene #rickshaw-lane,
-  .scene .egg-rickshaw-lane {
-    transform: translateX(-230px);
   }
 }
 
@@ -1004,6 +1149,33 @@
   mask-composite: intersect;
 }
 
+/* A soft, grainy glow in the palette's colours behind the headline:
+   static radial gradients (already soft) with the scene's grain tile
+   masked over them. Nothing moves or blurs at run time. */
+.hero-glow {
+  background:
+    radial-gradient(closest-side at 32% 66%, color-mix(in oklab, var(--accent) 12%, transparent), transparent),
+    radial-gradient(closest-side at 70% 52%, color-mix(in oklab, var(--glow-2) 10%, transparent), transparent);
+}
+
+.hero-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* Coloured grain: the grain tile is the mask, the palette the paint. */
+  background:
+    radial-gradient(closest-side at 32% 62%, var(--accent), transparent),
+    radial-gradient(closest-side at 70% 48%, var(--glow-2), transparent);
+  opacity: 0.12;
+  mask-image: url("./scene/layers/grain.svg");
+  mask-size: 160px 160px;
+}
+
+/* The portrait's shoulders end in a soft fade, not a cut. */
+.hero-portrait img {
+  mask-image: linear-gradient(to bottom, var(--ink) 78%, transparent);
+}
+
 /* Stat cards: glass on a soft colour tone. The tone is two static radial
    gradients from the palette (already soft, nothing to blur at run time);
    the cards blur what is behind them with a small backdrop-filter, on
@@ -1011,7 +1183,7 @@
 .stats-tone {
   background:
     radial-gradient(closest-side at 30% 55%, color-mix(in oklab, var(--accent) 22%, transparent), transparent),
-    radial-gradient(closest-side at 72% 45%, color-mix(in oklab, var(--info) 16%, transparent), transparent);
+    radial-gradient(closest-side at 72% 45%, color-mix(in oklab, var(--glow-2) 16%, transparent), transparent);
 }
 
 .glass-card {
@@ -1036,4 +1208,31 @@
   .glass-card:hover {
     transform: none;
   }
+}
+
+/* ---- Palette candidates (round 1 review only) --------------------------
+   Three accents to choose from, applied to the whole site by the dev-only
+   ?palette= parameter (ThemeProvider). The colours are tokens above
+   (--pal-*), light and dark. Every pair passes 4.5:1: button text on the
+   fill, and accent text on the page and on surfaces. The one Usaid picks
+   replaces the accent tokens; the rest go. */
+:root[data-palette="marigold"] {
+  --accent: var(--pal-marigold-accent);
+  --on-accent: var(--pal-marigold-on-accent);
+  --accent-text: var(--pal-marigold-accent-text);
+  --glow-2: var(--pal-marigold-glow-2);
+}
+
+:root[data-palette="sea"] {
+  --accent: var(--pal-sea-accent);
+  --on-accent: var(--pal-sea-on-accent);
+  --accent-text: var(--pal-sea-accent-text);
+  --glow-2: var(--pal-sea-glow-2);
+}
+
+:root[data-palette="chili"] {
+  --accent: var(--pal-chili-accent);
+  --on-accent: var(--pal-chili-on-accent);
+  --accent-text: var(--pal-chili-accent-text);
+  --glow-2: var(--pal-chili-glow-2);
 }
