@@ -12,20 +12,20 @@ export function WebExplorations({ gallery }: { gallery?: CmsBlock }) {
 
   return (
     <section className="mt-[200px] px-4 sm:px-6">
-      <div className="mx-auto flex w-full max-w-[1226px] flex-col gap-[45px]">
-        <header className="flex max-w-[1188px] flex-col gap-[18px]">
-          <h2 className="font-display text-[clamp(32px,3.89vw,56px)] font-medium tracking-[-0.0357em] text-ink">
+      <div className="mx-auto flex w-full max-w-[1226px] flex-col gap-12">
+        <header className="flex max-w-[1188px] flex-col gap-4">
+          <h2 className="font-display text-[clamp(32px,3.89vw,56px)] font-medium leading-[1.107] tracking-[-0.0357em] text-ink text-balance">
             Iterating in multiple directions
           </h2>
         </header>
 
-        <div className="grid grid-cols-1 items-center gap-[44px] lg:grid-cols-2">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
           {images.map((image) => (
             <div
               key={image.id}
-              className="relative aspect-[589/514] w-full max-w-[589px] overflow-hidden rounded-[20px] border border-surface bg-panel shadow-[0_4px_21px_0_rgba(0,0,0,0.07)]"
+              className="relative aspect-[589/514] w-full max-w-[589px] overflow-hidden rounded-panel border border-hairline bg-panel shadow-card"
             >
-              <img src={image.mediumUrl} alt={image.alt} className="absolute inset-0 size-full object-cover" />
+              <img src={image.mediumUrl} alt={image.alt} loading="lazy" className="absolute inset-0 size-full object-cover" />
             </div>
           ))}
         </div>

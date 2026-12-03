@@ -18,7 +18,7 @@ export function ShukarHai() {
       <div className="mx-auto w-full max-w-[1440px] overflow-x-clip bg-bg font-sans text-ink antialiased">
         <SkyStrip />
         <SiteHeader />
-        <main className="pt-[94px]">
+        <main className="pt-24">
           <ShukarHaiIntro />
           <hr className="mt-[156px] border-t border-hairline" />
           <ShukarHaiChallenge />

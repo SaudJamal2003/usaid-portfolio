@@ -4,7 +4,7 @@ import { SiteFooter } from '../components/layout/SiteFooter'
 import { SiteHeader } from '../components/layout/SiteHeader'
 import { SkyStrip } from '../scene/SkyStrip'
 import { findSnapshotCaseStudy } from '../content/snapshot'
-import { handleLinkClick } from '../router'
+import { ActionLink } from '../components/shared/ActionLink'
 
 /**
  * A case study authored as content blocks.
@@ -29,10 +29,10 @@ export function CaseStudy({ slug, previewToken }: { slug: string; previewToken?:
         <SkyStrip />
         <SiteHeader />
 
-        <main className="pt-[94px]">
+        <main className="pt-24">
           {load.state === 'ready' && load.preview && (
-            <div className="mx-auto mb-[40px] w-full max-w-[1240px] px-4 sm:px-6">
-              <p className="rounded-[12px] bg-mint px-4 py-2 font-display text-[16px] text-ink">
+            <div className="mx-auto mb-10 w-full max-w-[1240px] px-4 sm:px-6">
+              <p className="rounded-card bg-mint px-4 py-2 text-[16px] leading-6 text-ink">
                 Preview: this is a draft and is not visible on the live site.
               </p>
             </div>
@@ -40,8 +40,8 @@ export function CaseStudy({ slug, previewToken }: { slug: string; previewToken?:
 
           {load.state === 'loading' && (
             <section className="px-4 sm:px-6">
-              <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-[24px]">
-                <h1 className="font-display text-[clamp(40px,5.56vw,80px)] leading-[1.1] tracking-[-0.0375em] text-ink">
+              <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-6">
+                <h1 className="font-display text-[clamp(40px,5.56vw,80px)] leading-[1.1] tracking-[-0.0375em] text-ink text-balance">
                   {' '}
                 </h1>
               </div>
@@ -53,16 +53,16 @@ export function CaseStudy({ slug, previewToken }: { slug: string; previewToken?:
                only, styled like the "isn't available" empty state below,
                deliberately not the full Web hero/meta/block treatment. */
             <section className="px-4 sm:px-6">
-              <div className="mx-auto flex w-full max-w-[1240px] flex-col items-start gap-[20px]">
-                <h1 className="font-display text-[clamp(32px,3.89vw,56px)] font-medium leading-[1.107] tracking-[-0.0357em] text-ink">
+              <div className="mx-auto flex w-full max-w-[1240px] flex-col items-start gap-5">
+                <h1 className="font-display text-[clamp(32px,3.89vw,56px)] font-medium leading-[1.107] tracking-[-0.0357em] text-ink text-balance">
                   {load.caseStudy.title}
                 </h1>
                 {load.caseStudy.client && (
-                  <p className="font-display text-[clamp(18px,1.6vw,24px)] text-muted">
+                  <p className="font-display text-[clamp(18px,1.6vw,24px)] text-ink-3">
                     {load.caseStudy.client}
                   </p>
                 )}
-                <p className="font-display text-[clamp(18px,1.6vw,24px)] text-body">Coming soon.</p>
+                <p className="font-display text-[clamp(18px,1.6vw,24px)] text-ink-2">Coming soon.</p>
               </div>
             </section>
           )}
@@ -73,20 +73,14 @@ export function CaseStudy({ slug, previewToken }: { slug: string; previewToken?:
 
           {load.state === 'missing' && (
             <section className="px-4 sm:px-6">
-              <div className="mx-auto flex w-full max-w-[1240px] flex-col items-start gap-[20px]">
-                <h2 className="font-display text-[clamp(32px,3.89vw,56px)] font-medium leading-[1.107] tracking-[-0.0357em] text-ink">
+              <div className="mx-auto flex w-full max-w-[1240px] flex-col items-start gap-5">
+                <h2 className="font-display text-[clamp(32px,3.89vw,56px)] font-medium leading-[1.107] tracking-[-0.0357em] text-ink text-balance">
                   This case study isn&rsquo;t available.
                 </h2>
-                <p className="font-display text-[clamp(18px,1.6vw,24px)] text-body">
+                <p className="font-display text-[clamp(18px,1.6vw,24px)] text-ink-2">
                   It may have moved, or it may not be published yet.
                 </p>
-                <a
-                  href="/#work"
-                  onClick={(e) => handleLinkClick(e, '/#work')}
-                  className="inline-flex h-[52px] items-center justify-center rounded-[12px] border-3 border-ink bg-accent px-[28px] text-[16px] font-semibold text-ink"
-                >
-                  See all work
-                </a>
+                <ActionLink href="/#work">See all work</ActionLink>
               </div>
             </section>
           )}

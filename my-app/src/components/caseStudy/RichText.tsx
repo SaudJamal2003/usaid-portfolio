@@ -35,15 +35,15 @@ const INLINE_TAGS: Record<string, string> = {
 /* Matches the existing sections: body copy is display font at the same clamp
    the challenge and exploration sections use. */
 const CLASSES: Record<string, string> = {
-  p: 'font-display text-[clamp(18px,1.6vw,24px)] leading-[1.6] text-body',
+  p: 'font-display text-[clamp(18px,1.6vw,24px)] leading-[1.6] text-ink-2',
   h2: 'font-display text-[clamp(28px,3vw,44px)] font-medium leading-[1.107] tracking-[-0.0357em] text-ink',
   h3: 'font-display text-[clamp(22px,2.2vw,32px)] font-medium leading-[1.2] tracking-[-0.02em] text-ink',
   h4: 'font-display text-[clamp(20px,1.8vw,26px)] font-medium leading-[1.3] text-ink',
-  ul: 'flex list-disc flex-col gap-[10px] ps-[24px] font-display text-[clamp(18px,1.6vw,24px)] leading-[1.6] text-body',
-  ol: 'flex list-decimal flex-col gap-[10px] ps-[24px] font-display text-[clamp(18px,1.6vw,24px)] leading-[1.6] text-body',
+  ul: 'flex list-disc flex-col gap-3 ps-6 font-display text-[clamp(18px,1.6vw,24px)] leading-[1.6] text-ink-2',
+  ol: 'flex list-decimal flex-col gap-3 ps-6 font-display text-[clamp(18px,1.6vw,24px)] leading-[1.6] text-ink-2',
   li: '',
-  blockquote: 'border-l-3 border-accent-deep px-[20px] py-[10px] font-display text-[clamp(20px,1.94vw,28px)] text-ink',
-  a: 'text-accent-deep underline underline-offset-2',
+  blockquote: 'border-l-3 border-accent-deep px-5 py-3 font-display text-[clamp(20px,1.94vw,28px)] text-ink',
+  a: 'text-accent-text underline decoration-accent decoration-2 underline-offset-4 transition-colors duration-[var(--duration-hover)] hover:text-ink',
   strong: 'font-semibold text-ink',
   em: 'italic',
 }
@@ -107,7 +107,7 @@ export function RichText({ html }: { html: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-[24px]">
+    <div className="flex flex-col gap-6">
       {Array.from(body.childNodes).map((node, index) => toReact(node, index))}
     </div>
   )

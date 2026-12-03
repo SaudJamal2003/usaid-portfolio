@@ -7,7 +7,7 @@
      1. tsc -b                    type-check
      2. vite build                the site, into dist/
      3. vite build --ssr ...      the server renderer, into dist-ssr/
-     4. scripts/prerender.mjs     "/" and "/about" as static HTML */
+     4. scripts/prerender.mjs     "/", "/about" and "/work/shukar-hai" as static HTML */
 
 import { spawnSync } from 'node:child_process'
 import { dirname, join } from 'node:path'

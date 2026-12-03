@@ -26,11 +26,11 @@ function mount() {
   )
 }
 
-/* "/" and "/about" arrive pre-rendered (scripts/prerender.mjs). Rendering
-   the app is one long task, and everything it starts (images, chunks)
-   competes for a slow phone's bandwidth, so it waits until the snapshot has
-   painted: the first contentful paint has happened and the hero portrait
-   has decoded (and had a frame to show). Capped at 1.5 s, so a slow image
+/* "/", "/about" and "/work/shukar-hai" arrive pre-rendered
+   (scripts/prerender.mjs). Rendering the app is one long task, and
+   everything it starts (images, chunks) competes for a slow phone's
+   bandwidth, so it waits until the snapshot has painted: the first
+   contentful paint has happened and the hero image has decoded (and had a frame to show). Capped at 1.5 s, so a slow image
    never holds the page. */
 function firstPaint() {
   return new Promise<void>((resolve) => {

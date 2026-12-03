@@ -1,4 +1,5 @@
 import type { CmsBlock, CmsMedia } from '../../../content/types'
+import { LoopVideo } from '../LoopVideo'
 
 export function WebFullWidthBand({ band }: { band?: CmsBlock }) {
   const media = band?.data.media as CmsMedia | null | undefined
@@ -9,12 +10,9 @@ export function WebFullWidthBand({ band }: { band?: CmsBlock }) {
 
   return (
     <section className="mt-[200px]">
-      <video
+      <LoopVideo
         src={source}
-        autoPlay
-        loop
-        muted
-        playsInline
+        label={media?.alt || 'A looping video from the project'}
         className={`h-auto w-full ${grayscale ? 'grayscale' : ''}`}
       />
     </section>

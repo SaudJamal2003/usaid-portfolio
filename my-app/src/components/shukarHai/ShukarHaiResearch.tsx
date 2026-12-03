@@ -31,14 +31,14 @@ const FINDINGS = [
 export function ShukarHaiResearch() {
   return (
     <section className="mt-[200px] px-4 sm:px-6">
-      <div className="mx-auto flex w-full max-w-[1393px] flex-col gap-[74px] rounded-[30px] bg-panel p-6 sm:p-10 lg:p-[80px]">
-        <div className="flex max-w-[1211px] flex-col gap-[26px]">
-          <h2 className="font-display text-[clamp(32px,3.89vw,56px)] font-medium leading-[1.107] tracking-[-0.0357em] text-ink">
+      <div className="mx-auto flex w-full max-w-[1393px] flex-col gap-[72px] rounded-panel bg-panel p-6 sm:p-10 lg:p-20">
+        <div className="flex max-w-[1211px] flex-col gap-6">
+          <h2 className="font-display text-[clamp(32px,3.89vw,56px)] font-medium leading-[1.107] tracking-[-0.0357em] text-ink text-balance">
             Research showed that people did not need more information. They needed clearer
             reassurance.
           </h2>
-          <blockquote className="border-l-3 border-accent-deep px-[20px] py-[10px]">
-            <p className="max-w-[1168px] font-display text-[clamp(20px,1.94vw,28px)] text-ink">
+          <blockquote className="border-l-3 border-accent-deep px-5 py-3">
+            <p className="max-w-[1168px] font-display text-[clamp(20px,1.94vw,28px)] leading-[1.4] text-ink">
               The strongest opportunities were not about adding more content. They were about
               presenting the right information at the moment users needed it.
             </p>
@@ -49,18 +49,18 @@ export function ShukarHaiResearch() {
           {FINDINGS.map((finding, index) => (
             <li
               key={finding.number}
-              className={`flex flex-col gap-[69px] border-hairline px-[29px] py-[22px] ${
+              className={`flex flex-col gap-[68px] border-hairline px-7 py-6 ${
                 index > 0 ? 'border-t' : ''
               } ${index % 2 === 1 ? 'lg:border-l' : ''} ${
                 index < 2 ? 'lg:border-t-0' : 'lg:border-t'
               } lg:min-h-[331px]`}
             >
-              <p className="font-display text-[48px] font-bold text-peach">{finding.number}</p>
-              <div className="flex flex-col gap-[16px]">
-                <h3 className="font-display text-[clamp(20px,1.94vw,28px)] font-medium leading-[1.036] tracking-[-0.0357em] text-ink lg:max-w-[344px]">
+              <p className="font-display text-[48px] font-medium leading-none text-accent-text">{finding.number}</p>
+              <div className="flex flex-col gap-4">
+                <h3 className="font-display text-[clamp(20px,1.94vw,28px)] font-medium leading-[1.15] tracking-[-0.0357em] text-ink lg:max-w-[344px] text-balance">
                   {finding.title}
                 </h3>
-                <p className={`font-display text-[20px] text-body ${finding.bodyWidth}`}>
+                <p className={`text-[20px] leading-[1.45] text-ink-2 ${finding.bodyWidth}`}>
                   {finding.body}
                 </p>
               </div>

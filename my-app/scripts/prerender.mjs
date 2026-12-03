@@ -1,5 +1,5 @@
-/* Pre-renders "/" and "/about" to static HTML, as the last step of
-   `npm run build`.
+/* Pre-renders "/", "/about" and "/work/shukar-hai" to static HTML, as the
+   last step of `npm run build`.
 
    The site is a client-rendered SPA, so the HTML used to be an empty
    <div id="root">: nothing painted until the JavaScript ran, and the hero
@@ -9,6 +9,8 @@
 
      dist/index.html        "/"
      dist/about/index.html  "/about"
+     dist/work/shukar-hai/index.html
+                            "/work/shukar-hai"
      dist/spa.html          the empty shell, for every other route
                             (vercel.json sends the rest there)
 
@@ -31,6 +33,7 @@ const ssrDir = join(root, 'dist-ssr')
 const ROUTES = [
   { path: '/', file: 'index.html' },
   { path: '/about', file: 'about/index.html' },
+  { path: '/work/shukar-hai', file: 'work/shukar-hai/index.html' },
 ]
 const EMPTY_ROOT = '<div id="root"></div>'
 

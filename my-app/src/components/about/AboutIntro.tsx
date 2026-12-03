@@ -11,7 +11,7 @@ export function AboutIntro() {
       <div className="flex flex-col items-start gap-16 lg:flex-row lg:items-start lg:gap-0">
         <div className="flex w-full flex-col gap-[20px] font-display font-medium lg:w-[759px]">
           <h1 className="text-[clamp(38px,4.3vw,62px)] leading-[1.419] tracking-[-0.0323em] text-ink">
-            Hi, myself Usaid! Andd...
+            Hi, I’m Usaid
           </h1>
           <p className="whitespace-pre-wrap text-[clamp(20px,2.22vw,32px)] leading-[1.5625] text-body">
             {BIO}
