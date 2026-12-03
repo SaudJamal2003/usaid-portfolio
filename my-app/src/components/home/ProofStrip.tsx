@@ -72,7 +72,7 @@ export function ProofStrip() {
   if (figures.length === 0) return null
   return (
     <section aria-label="In numbers" className="relative isolate mx-auto mt-14 w-full max-w-[46rem] px-6 lg:mt-16">
-      {/* The colour the glass blurs: soft, static, from the palette. */}
+      {/* What the glass blurs: the sky's faint tint, static. */}
       <div aria-hidden="true" className="stats-tone pointer-events-none absolute inset-x-0 -inset-y-10 -z-10 sm:-inset-x-6" />
       <dl className="grid grid-cols-2 gap-3 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none">
         {figures.map((figure) => (

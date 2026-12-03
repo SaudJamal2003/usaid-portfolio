@@ -7,28 +7,21 @@ import { bodyPosition, formatHour, hourAtX, BODY_HIT_RADIUS, type BodyTrack } fr
 
 /* Egg 1: drag the sun (or the moon) across the sky to change the time of
    day. Also a keyboard slider: arrows move half an hour, Page Up and Down two
-   hours, Home and End to midnight. The dock shows the chosen time and a reset.
+   hours, Home and End to midnight. The theme still picks day or night.
 
    It lives on its own svg with the scene's frame, so it lines up with the
    layers at every size, and travels only the right half of the sky, never
    behind the headline. */
 
-const SIZE = 72 // scene units
+const SIZE = 84 // scene units
 
 /* Sparkle on the water under the light: [offset from the light's x at the
-   horizon, y, width, opacity], fanning wider toward the shore. */
-const GLINTS: [number, number, number, number][] = Array.from({ length: 46 }, (_, i) => {
+   horizon, y, width, opacity], a few soft strokes widening toward the shore. */
+const GLINTS: [number, number, number, number][] = Array.from({ length: 18 }, (_, i) => {
   const r = (n: number) => ((Math.sin(i * 12.9898 + n * 78.233) * 43758.5453) % 1 + 1) % 1
-  const y = 362 + r(1) ** 1.4 * 44
-  return [(r(2) - 0.5) * 60, y, 4 + r(3) * 18, 0.35 + r(4) * 0.6]
+  const y = 396 + r(1) ** 1.3 * 56
+  return [(r(2) - 0.5) * 40, y, 8 + r(3) * 22, 0.25 + r(4) * 0.4]
 })
-
-/* The sun's rays: angle (deg), length and width at the sun, in scene units. */
-const RAYS: [number, number, number][] = [
-  [-170, 340, 10], [-150, 260, 7], [-128, 300, 9], [-104, 220, 6], [-80, 280, 9], [-56, 240, 7],
-  [-34, 320, 10], [-12, 260, 7], [10, 300, 9], [34, 220, 6], [58, 260, 8], [82, 200, 6],
-  [106, 240, 7], [130, 280, 9], [154, 230, 7],
-]
 
 /* The SVG files are 100 x 100; strip their own <svg> wrapper and nest the
    inside at the body's position. */
@@ -100,36 +93,17 @@ export function SunMoon({ track }: { track: BodyTrack }) {
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
     >
-      {/* The light source: a wide, soft glow, and by day long rays fanning
-          out from the sun (static; their softness is baked into a filter).
-          Behind the clouds and the skyline. */}
+      {/* The light source: one wide, soft glow. Behind the clouds and the
+          rooftops. */}
       <defs>
         <radialGradient id="scene-body-glow">
-          <stop offset="0" style={{ stopColor: 'var(--k-glow)', stopOpacity: night ? 0.35 : 0.85 }} />
-          <stop offset="0.25" style={{ stopColor: 'var(--k-glow-wide)', stopOpacity: night ? 0.14 : 0.4 }} />
+          <stop offset="0" style={{ stopColor: 'var(--k-glow)', stopOpacity: night ? 0.35 : 1 }} />
+          <stop offset="0.22" style={{ stopColor: 'var(--k-glow-wide)', stopOpacity: night ? 0.14 : 0.55 }} />
+          <stop offset="0.55" style={{ stopColor: 'var(--k-glow-wide)', stopOpacity: night ? 0.05 : 0.18 }} />
           <stop offset="1" style={{ stopColor: 'var(--k-glow-wide)', stopOpacity: 0 }} />
         </radialGradient>
-        <linearGradient id="scene-ray" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" style={{ stopColor: 'var(--k-sparkle)', stopOpacity: 0.7 }} />
-          <stop offset="1" style={{ stopColor: 'var(--k-sparkle)', stopOpacity: 0 }} />
-        </linearGradient>
-        <filter id="scene-ray-soft" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="3" />
-        </filter>
       </defs>
-      <circle cx={x} cy={y} r={night ? 200 : 360} fill="url(#scene-body-glow)" aria-hidden="true" />
-      {!night && (
-        <g filter="url(#scene-ray-soft)" aria-hidden="true" opacity={0.55}>
-          {RAYS.map(([angle, length, width], i) => (
-            <path
-              key={i}
-              d={`M0 ${-width / 2}L${length} -1L${length} 1L0 ${width / 2}z`}
-              transform={`translate(${x} ${y}) rotate(${angle})`}
-              fill="url(#scene-ray)"
-            />
-          ))}
-        </g>
-      )}
+      <circle cx={x} cy={y} r={night ? 220 : 420} fill="url(#scene-body-glow)" aria-hidden="true" />
       <g
         ref={bodyRef}
         role="slider"
@@ -143,7 +117,7 @@ export function SunMoon({ track }: { track: BodyTrack }) {
         className="scene-body pointer-events-auto cursor-grab active:cursor-grabbing"
         onPointerDown={onPointerDown}
         onKeyDown={onKeyDown}
-        style={{ color: 'var(--scene-sun)' }}
+        style={{ color: 'var(--k-sun)' }}
       >
         {/* A generous invisible hit area around the disc. */}
         <circle cx={x} cy={y} r={BODY_HIT_RADIUS} fill="transparent" />
@@ -200,7 +174,7 @@ export function SeaGlint({ track }: { track: BodyTrack }) {
   return (
     <svg viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
       <defs>
-        <linearGradient id="scene-glint-column" x1="0" y1="360" x2="0" y2="430" gradientUnits="userSpaceOnUse">
+        <linearGradient id="scene-glint-column" x1="0" y1="392" x2="0" y2="470" gradientUnits="userSpaceOnUse">
           <stop offset="0" style={{ stopColor: 'var(--k-sparkle)', stopOpacity: 0.9 }} />
           <stop offset="1" style={{ stopColor: 'var(--k-sparkle)', stopOpacity: 0 }} />
         </linearGradient>
@@ -208,13 +182,13 @@ export function SeaGlint({ track }: { track: BodyTrack }) {
           <feGaussianBlur stdDeviation="5" />
         </filter>
         <filter id="scene-sparkle-soft" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="0.5" />
+          <feGaussianBlur stdDeviation="0.8" />
         </filter>
       </defs>
-      <path d={`M${x - 24} 360L${x + 24} 360L${x + 70} 430L${x - 70} 430z`} fill="url(#scene-glint-column)" opacity={0.5 * strength} filter="url(#scene-glint-blur)" />
+      <path d={`M${x - 20} 392L${x + 20} 392L${x + 56} 470L${x - 56} 470z`} fill="url(#scene-glint-column)" opacity={0.5 * strength} filter="url(#scene-glint-blur)" />
       <g opacity={strength} filter="url(#scene-sparkle-soft)">
         {glints.map(([dx, gy, gw, o], i) => (
-          <rect key={i} x={x + dx * (1 + (gy - 360) / 30) - gw / 2} y={gy} width={gw} height={1.4} rx={0.7} style={{ fill: 'var(--k-sparkle)' }} opacity={o} />
+          <rect key={i} x={x + dx * (1 + (gy - 392) / 30) - gw / 2} y={gy} width={gw} height={1.4} rx={0.7} style={{ fill: 'var(--k-sparkle)' }} opacity={o} />
         ))}
       </g>
     </svg>

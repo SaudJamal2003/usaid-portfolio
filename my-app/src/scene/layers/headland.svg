@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-headland">
+  <!-- Far: one headland on the right, across the water, pale with distance
+       and softened in the file. -->
+  <defs>
+    <linearGradient id="k-headland" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: var(--k-headland-lit)"/>
+      <stop offset="1" style="stop-color: var(--k-headland)"/>
+    </linearGradient>
+    <filter id="k-headland-soft" x="-5%" y="-5%" width="110%" height="110%">
+      <feGaussianBlur stdDeviation="1.2"/>
+    </filter>
+  </defs>
+  <path d="M1150 394C1230 378 1290 352 1370 338C1440 326 1500 334 1560 348C1600 356 1630 362 1640 364V394z" fill="url(#k-headland)" filter="url(#k-headland-soft)"/>
+</svg>

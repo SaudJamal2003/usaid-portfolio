@@ -8,7 +8,6 @@ import {
   MessageCircle,
   MoonStar,
   SunMoon,
-  RotateCcw,
   Ruler,
   Star,
   Sun,
@@ -23,17 +22,14 @@ import { handleLinkClick } from '../../router'
 import { useEggs } from '../../eggs/context'
 import { useKeyShortcut } from '../../eggs/useKeyShortcut'
 import { useTheme } from '../../theme/context'
-import { formatHour } from '../../theme/timeOfDay'
 import { DAY_WEATHER, NIGHT_WEATHER, WEATHER_LABEL, type Weather } from '../../theme/weather'
-import { karachiStatus, karachiTime } from './karachi'
 
 /* The floating dock, on every page. It replaces most of the top nav.
 
    Left: avatar (home), WhatsApp once the number exists.
    Middle: case studies with their real count, and About.
    Right: weather (egg 3, and egg 4 at night), the day/night switch (egg 2),
-   and the Karachi clock with a live status. After the sun is dragged or the
-   switch flipped, a reset returns to live time.
+   and the inspect toggle. The Karachi clock lives in the footer.
    Phones: avatar, a menu, and the theme switch. */
 
 const ICON = { size: 18, strokeWidth: 1.5, 'aria-hidden': true } as const
@@ -169,52 +165,6 @@ function InspectToggle() {
   )
 }
 
-function useKarachiClock() {
-  const [now, setNow] = useState(() => new Date())
-  useEffect(() => {
-    let timer = 0
-    const tick = () => {
-      setNow(new Date())
-      timer = window.setTimeout(tick, 60_000 - (Date.now() % 60_000))
-    }
-    timer = window.setTimeout(tick, 60_000 - (Date.now() % 60_000))
-    return () => window.clearTimeout(timer)
-  }, [])
-  return now
-}
-
-function Clock() {
-  const { manual, t, mode, resetToLive, setMode } = useTheme()
-  const now = useKarachiClock()
-  const overridden = manual || mode !== 'auto'
-  return (
-    <div className="flex items-center gap-1">
-      {/* Pre-rendered pages keep the clock's room but not the build's time. */}
-      <p
-        className={`whitespace-nowrap px-3 text-[15px] leading-5 text-ink-2 tabular-nums ${import.meta.env.SSR ? 'invisible' : ''}`}
-        aria-live="polite"
-      >
-        {manual ? `Showing ${formatHour(t)}` : `${karachiTime(now)} in Karachi, ${karachiStatus(now)}`}
-      </p>
-      {overridden && (
-        <button
-          type="button"
-          className={ITEM}
-          onClick={() =>
-            crossFadeScene(() => {
-              resetToLive()
-              setMode('auto')
-            })
-          }
-        >
-          <RotateCcw {...ICON} />
-          <span>Live time</span>
-        </button>
-      )}
-    </div>
-  )
-}
-
 function Avatar() {
   const content = useContent()
   const src = content?.hero?.portrait?.url ?? portraitFallback
@@ -297,7 +247,6 @@ export function Dock() {
         <WeatherMenu />
         <ThemeSwitch />
         <InspectToggle />
-        <Clock />
       </div>
 
       {/* Phones */}

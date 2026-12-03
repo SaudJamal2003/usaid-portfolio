@@ -1,71 +1,45 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-clouds">
-  <!-- Far: cumulus, each a cluster of rounds over a flat, shaded base. The
-       rounds are lit from above (a radial highlight up and to the left) and
-       shade toward the base; the softening is baked in here, static. -->
+  <!-- Far: four white cumulus, each one smooth silhouette lit from above and
+       shaded toward its base. Softened in the file (static). -->
   <defs>
-    <radialGradient id="k-cloud-puff" cx="0.42" cy="0.3" r="0.75">
+    <linearGradient id="k-cloud" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" style="stop-color: var(--k-cloud-lit)"/>
       <stop offset="0.6" style="stop-color: var(--k-cloud-core)"/>
       <stop offset="1" style="stop-color: var(--k-cloud-shade)"/>
-    </radialGradient>
-    <linearGradient id="k-cloud-base" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" style="stop-color: var(--k-cloud-core)"/>
-      <stop offset="1" style="stop-color: var(--k-cloud-shade)"/>
     </linearGradient>
     <filter id="k-cloud-soft" x="-10%" y="-10%" width="120%" height="120%">
-      <feGaussianBlur stdDeviation="2.2"/>
+      <feGaussianBlur stdDeviation="3"/>
     </filter>
     <filter id="k-cloud-far" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="5"/>
+      <feGaussianBlur stdDeviation="6"/>
     </filter>
   </defs>
-  <g filter="url(#k-cloud-soft)">
-    <ellipse cx="250" cy="318" rx="150.0" ry="20.24" fill="url(#k-cloud-base)"/>
-    <circle cx="117.2" cy="292.4" r="39.1" fill="url(#k-cloud-puff)"/>
-    <circle cx="162.2" cy="274.5" r="58.2" fill="url(#k-cloud-puff)"/>
-    <circle cx="209.2" cy="267.6" r="61.4" fill="url(#k-cloud-puff)"/>
-    <circle cx="242.2" cy="255.6" r="79.9" fill="url(#k-cloud-puff)"/>
-    <circle cx="289" cy="266" r="64.4" fill="url(#k-cloud-puff)"/>
-    <circle cx="343.6" cy="275.6" r="56.2" fill="url(#k-cloud-puff)"/>
-    <circle cx="384" cy="292.8" r="38.4" fill="url(#k-cloud-puff)"/>
-    <ellipse cx="600" cy="300" rx="85.0" ry="12.32" fill="url(#k-cloud-base)"/>
-    <circle cx="534.2" cy="283.6" r="23.6" fill="url(#k-cloud-puff)"/>
-    <circle cx="568.2" cy="267.1" r="43.3" fill="url(#k-cloud-puff)"/>
-    <circle cx="600.4" cy="262.7" r="47.5" fill="url(#k-cloud-puff)"/>
-    <circle cx="636.7" cy="271.6" r="35.1" fill="url(#k-cloud-puff)"/>
-    <circle cx="672.1" cy="282" r="26.5" fill="url(#k-cloud-puff)"/>
-    <ellipse cx="1420" cy="330" rx="130.0" ry="17.6" fill="url(#k-cloud-base)"/>
-    <circle cx="1308.5" cy="308.9" r="30.8" fill="url(#k-cloud-puff)"/>
-    <circle cx="1360.8" cy="290" r="52.2" fill="url(#k-cloud-puff)"/>
-    <circle cx="1401.8" cy="276.8" r="68.7" fill="url(#k-cloud-puff)"/>
-    <circle cx="1445.1" cy="276.4" r="69.4" fill="url(#k-cloud-puff)"/>
-    <circle cx="1483.3" cy="287.6" r="56.6" fill="url(#k-cloud-puff)"/>
-    <circle cx="1527.4" cy="304.4" r="39" fill="url(#k-cloud-puff)"/>
+  <g filter="url(#k-cloud-soft)" fill="url(#k-cloud)">
+    <g>
+      <ellipse cx="250" cy="300" rx="150" ry="16"/>
+      <circle cx="178" cy="278" r="41"/>
+      <circle cx="256" cy="264" r="59"/>
+      <circle cx="328" cy="278" r="44"/>
+    </g>
+    <g>
+      <ellipse cx="1430" cy="318" rx="120" ry="13"/>
+      <circle cx="1372" cy="300" r="33"/>
+      <circle cx="1435" cy="289" r="48"/>
+      <circle cx="1492" cy="300" r="36"/>
+    </g>
   </g>
-  <g filter="url(#k-cloud-far)" opacity="0.8">
-    <ellipse cx="930" cy="346" rx="110.0" ry="8.8" fill="url(#k-cloud-base)"/>
-    <circle cx="844.4" cy="335.3" r="15.7" fill="url(#k-cloud-puff)"/>
-    <circle cx="869.2" cy="326.9" r="24.4" fill="url(#k-cloud-puff)"/>
-    <circle cx="919.1" cy="321.3" r="30.8" fill="url(#k-cloud-puff)"/>
-    <circle cx="950.4" cy="321.9" r="29.7" fill="url(#k-cloud-puff)"/>
-    <circle cx="985.1" cy="326.3" r="25.5" fill="url(#k-cloud-puff)"/>
-    <circle cx="1019.3" cy="334.1" r="17.9" fill="url(#k-cloud-puff)"/>
-    <ellipse cx="70" cy="180" rx="80.0" ry="9.68" fill="url(#k-cloud-base)"/>
-    <circle cx="7.3" cy="164.9" r="22.5" fill="url(#k-cloud-puff)"/>
-    <circle cx="40.9" cy="153.9" r="34.5" fill="url(#k-cloud-puff)"/>
-    <circle cx="75.7" cy="149.4" r="39.6" fill="url(#k-cloud-puff)"/>
-    <circle cx="104.7" cy="157.3" r="28.4" fill="url(#k-cloud-puff)"/>
-    <circle cx="139.8" cy="164.8" r="22.8" fill="url(#k-cloud-puff)"/>
-    <ellipse cx="1180" cy="150" rx="100.0" ry="8.8" fill="url(#k-cloud-base)"/>
-    <circle cx="1106.5" cy="137.2" r="18.8" fill="url(#k-cloud-puff)"/>
-    <circle cx="1143.4" cy="129.1" r="26.2" fill="url(#k-cloud-puff)"/>
-    <circle cx="1185.3" cy="124.1" r="32.6" fill="url(#k-cloud-puff)"/>
-    <circle cx="1216.6" cy="129.7" r="25.1" fill="url(#k-cloud-puff)"/>
-    <circle cx="1265.7" cy="136.1" r="20.8" fill="url(#k-cloud-puff)"/>
-    <ellipse cx="520" cy="130" rx="75.0" ry="7.48" fill="url(#k-cloud-base)"/>
-    <circle cx="457.2" cy="117.4" r="18.3" fill="url(#k-cloud-puff)"/>
-    <circle cx="499.8" cy="110.7" r="23.6" fill="url(#k-cloud-puff)"/>
-    <circle cx="535.5" cy="108.5" r="27.7" fill="url(#k-cloud-puff)"/>
-    <circle cx="582.2" cy="119.2" r="15" fill="url(#k-cloud-puff)"/>
+  <g filter="url(#k-cloud-far)" fill="url(#k-cloud)" opacity="0.75">
+    <g>
+      <ellipse cx="700" cy="246" rx="75" ry="8"/>
+      <circle cx="664" cy="235" r="20"/>
+      <circle cx="703" cy="229" r="29"/>
+      <circle cx="739" cy="235" r="22"/>
+    </g>
+    <g>
+      <ellipse cx="1500" cy="214" rx="65" ry="7"/>
+      <circle cx="1469" cy="205" r="16"/>
+      <circle cx="1503" cy="200" r="24"/>
+      <circle cx="1534" cy="205" r="18"/>
+    </g>
   </g>
 </svg>

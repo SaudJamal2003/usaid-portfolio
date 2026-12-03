@@ -1,5 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-props-water-tank">
-  <!-- A cricket bat leaning on a parapet (the cricket egg). The water tanks
-       now live with the roofs they stand on (rooftops-far.svg, street.svg). -->
-  <path id="cricket-bat" d="M470 417l5-20 3 1-4 20zM475 397l2-6 1.5 0.5-2 6z" style="fill: var(--k-wood)"/>
+  <!-- One water tank on the front rooftop, and a cricket bat leaning by it
+       (the cricket egg). -->
+  <defs>
+    <linearGradient id="k-tank-body" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-tank) 75%, var(--k-shade))"/>
+      <stop offset="0.65" style="stop-color: color-mix(in oklab, var(--k-tank) 75%, var(--k-lit))"/>
+      <stop offset="1" style="stop-color: var(--k-tank)"/>
+    </linearGradient>
+  </defs>
+  <g id="water-tank">
+    <rect x="330" y="366" width="46" height="36" rx="5" fill="url(#k-tank-body)"/>
+    <ellipse cx="353" cy="366" rx="23" ry="6" style="fill: color-mix(in oklab, var(--k-tank) 65%, var(--k-lit))"/>
+  </g>
+  <path id="cricket-bat" d="M386 402l6-26 4 1-5 26zM392 376l2-7 2 .6-2 7z" style="fill: var(--k-wood)"/>
 </svg>

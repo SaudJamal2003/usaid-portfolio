@@ -1,51 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-props-chai">
-  <!-- The chai stall in the gap of the shop row: a striped awning, a lit
-       bulb, a wooden counter with the kettle and cups (the chai egg), a bench. -->
+  <!-- The chai stall on the front rooftop: an awning in the accent, a bulb
+       lit at night, a counter with the kettle and a cup (the chai egg). -->
   <defs>
     <linearGradient id="k-awning" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-sign1) 85%, var(--k-lit))"/>
-      <stop offset="1" style="stop-color: color-mix(in oklab, var(--k-sign1) 85%, var(--k-shade))"/>
+      <stop offset="0" style="stop-color: color-mix(in oklab, var(--accent) 80%, var(--k-lit))"/>
+      <stop offset="1" style="stop-color: color-mix(in oklab, var(--accent) 82%, var(--k-shade))"/>
     </linearGradient>
     <linearGradient id="k-counter" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-wood) 85%, var(--k-lit))"/>
-      <stop offset="1" style="stop-color: color-mix(in oklab, var(--k-wood) 80%, var(--k-shade))"/>
+      <stop offset="1" style="stop-color: color-mix(in oklab, var(--k-wood) 82%, var(--k-shade))"/>
     </linearGradient>
     <radialGradient id="k-bulb-glow">
-      <stop offset="0" style="stop-color: var(--k-window); stop-opacity: 0.9"/>
+      <stop offset="0" style="stop-color: var(--k-window); stop-opacity: 0.8"/>
       <stop offset="1" style="stop-color: var(--k-window); stop-opacity: 0"/>
     </radialGradient>
   </defs>
   <g id="chai-stall">
-    <rect x="566" y="404" width="130" height="52" style="fill: var(--k-shop-in)"/>
-    <circle cx="630" cy="436" r="44" fill="url(#k-bulb-glow)" style="opacity: var(--k-lights)"/>
-    <path d="M560 416h142l-6 16H566z" fill="url(#k-awning)"/>
-    <path d="M574 418h8l-2 12h-8z" style="fill: var(--k-awning-light)"/>
-    <path d="M590 418h8l-2 12h-8z" style="fill: var(--k-awning-light)"/>
-    <path d="M606 418h8l-2 12h-8z" style="fill: var(--k-awning-light)"/>
-    <path d="M622 418h8l-2 12h-8z" style="fill: var(--k-awning-light)"/>
-    <path d="M638 418h8l-2 12h-8z" style="fill: var(--k-awning-light)"/>
-    <path d="M654 418h8l-2 12h-8z" style="fill: var(--k-awning-light)"/>
-    <path d="M670 418h8l-2 12h-8z" style="fill: var(--k-awning-light)"/>
-    <path d="M686 418h8l-2 12h-8z" style="fill: var(--k-awning-light)"/>
-    <rect x="566" y="430" width="3" height="26" style="fill: var(--k-wood)"/>
-    <rect x="693" y="430" width="3" height="26" style="fill: var(--k-wood)"/>
-    <rect x="582" y="440" width="98" height="16" rx="2" fill="url(#k-counter)"/>
-    <rect x="626" y="432" width="2" height="6" style="fill: var(--k-wire)"/>
-    <circle id="chai-bulb" cx="627" cy="440" r="3.5" style="fill: var(--k-window)"/>
-    <rect x="560" y="458" width="40" height="5" rx="2" style="fill: var(--k-wood)"/>
-    <rect x="564" y="462" width="3" height="8" style="fill: var(--k-wood)"/>
-    <rect x="593" y="462" width="3" height="8" style="fill: var(--k-wood)"/>
+    <circle cx="460" cy="388" r="40" fill="url(#k-bulb-glow)" style="opacity: var(--k-lights)"/>
+    <path d="M402 356h116l-8 12H410z" fill="url(#k-awning)"/>
+    <rect x="410" y="368" width="4" height="34" style="fill: var(--k-wood)"/>
+    <rect x="506" y="368" width="4" height="34" style="fill: var(--k-wood)"/>
+    <rect x="422" y="384" width="78" height="18" rx="3" fill="url(#k-counter)"/>
+    <circle id="chai-bulb" cx="460" cy="374" r="3.5" style="fill: var(--k-window)"/>
   </g>
   <g id="chai-kettle" style="fill: var(--k-kettle)">
-    <path d="M600 440c0-9 4-13 10-13s10 4 10 13z"/>
-    <rect x="608" y="424" width="4" height="4" rx="1"/>
-    <path d="M620 433l8-5 1 2-7 6z"/>
-    <path d="M603 434c2-4 5-5 7-5" fill="none" style="stroke: var(--k-lit)" stroke-width="1.4" opacity="0.6"/>
+    <path d="M430 384c0-10 4-14 11-14s11 4 11 14z"/>
+    <rect x="438" y="366" width="6" height="4" rx="1.5"/>
+    <path d="M452 376l9-6 1.5 2.5-8 7z"/>
   </g>
-  <g id="chai-cup">
-    <path d="M646 433h12l-1.5 7h-9z" style="fill: var(--k-cup)"/>
-    <path d="M658 434.5c3 0 3 4 0 4" fill="none" style="stroke: var(--k-cup)" stroke-width="1.3"/>
-    <rect x="645" y="439.5" width="14" height="1.6" rx="0.8" style="fill: var(--k-cup)"/>
-    <path d="M664 435h9l-1 5h-7z" style="fill: var(--k-cup)" opacity="0.85"/>
+  <g id="chai-cup" style="fill: var(--k-cup)">
+    <path d="M470 375h13l-1.8 8h-9.4z"/>
+    <rect x="469" y="382.5" width="15" height="2" rx="1"/>
   </g>
 </svg>

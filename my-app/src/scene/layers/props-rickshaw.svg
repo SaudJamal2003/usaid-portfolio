@@ -1,29 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-props-rickshaw">
-  <!-- A rickshaw on the street, green and yellow, lit from the right (the
+  <!-- A rickshaw parked at the foot of the cluster, in front of its wall (the
        rickshaw egg drives it). -->
   <defs>
     <linearGradient id="k-rk-body" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-rickshaw) 75%, var(--k-lit))"/>
-      <stop offset="1" style="stop-color: color-mix(in oklab, var(--k-rickshaw) 80%, var(--k-shade))"/>
+      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-rickshaw) 78%, var(--k-lit))"/>
+      <stop offset="1" style="stop-color: color-mix(in oklab, var(--k-rickshaw) 82%, var(--k-shade))"/>
     </linearGradient>
     <linearGradient id="k-rk-top" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-rickshaw-top) 80%, var(--k-lit))"/>
-      <stop offset="1" style="stop-color: color-mix(in oklab, var(--k-rickshaw-top) 85%, var(--k-shade))"/>
+      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-rickshaw-top) 85%, var(--k-lit))"/>
+      <stop offset="1" style="stop-color: var(--k-rickshaw-top)"/>
     </linearGradient>
   </defs>
   <g id="rickshaw-lane">
     <g id="rickshaw">
-      <ellipse cx="1150" cy="481" rx="48" ry="3" style="fill: var(--k-shade)" opacity="0.35"/>
-      <path d="M1104 470v-18c0-12 8-22 20-24h44c10 0 16 6 18 14l8 28z" fill="url(#k-rk-body)"/>
-      <path d="M1112 430c2-8 8-12 16-12h40c8 0 12 4 14 10z" fill="url(#k-rk-top)"/>
-      <path d="M1120 436h26v16h-30z" style="fill: var(--k-glass)" opacity="0.9"/>
-      <path d="M1152 436h22l6 16h-28z" style="fill: var(--k-glass)" opacity="0.75"/>
-      <rect x="1106" y="458" width="86" height="3" rx="1" style="fill: var(--k-rickshaw-top)"/>
-      <rect x="1100" y="462" width="8" height="4" rx="1.5" style="fill: var(--k-window)"/>
-      <circle cx="1122" cy="474" r="7" style="fill: var(--k-tyre)"/>
-      <circle cx="1122" cy="474" r="2.5" style="fill: var(--k-insulator)"/>
-      <circle cx="1178" cy="474" r="7" style="fill: var(--k-tyre)"/>
-      <circle cx="1178" cy="474" r="2.5" style="fill: var(--k-insulator)"/>
+      <path d="M184 482v-16c0-12 8-20 20-20h40c10 0 15 6 17 13l7 23z" fill="url(#k-rk-body)"/>
+      <path d="M192 448c2-8 8-12 16-12h36c8 0 12 4 14 10z" fill="url(#k-rk-top)"/>
+      <path d="M200 452h22v14h-26z" style="fill: var(--k-glass)"/>
+      <circle cx="200" cy="484" r="7" style="fill: var(--k-tyre)"/>
+      <circle cx="252" cy="484" r="7" style="fill: var(--k-tyre)"/>
     </g>
   </g>
 </svg>

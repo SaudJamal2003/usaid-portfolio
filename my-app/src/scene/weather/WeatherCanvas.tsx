@@ -30,7 +30,7 @@ function rand(seed: number) {
 /* Stars live in scene units so they stay put as the window resizes. */
 const STARS: Star[] = (() => {
   const r = rand(11)
-  return Array.from({ length: 140 }, () => ({ x: r() * SCENE_W, y: r() * 320, r: 0.6 + r() * 1.2, phase: r() * Math.PI * 2 }))
+  return Array.from({ length: 22 }, () => ({ x: r() * SCENE_W, y: 120 + r() * 200, r: 0.8 + r() * 0.9, phase: r() * Math.PI * 2 }))
 })()
 
 /** Where the canvas is capped at 30 frames a second. */
@@ -52,7 +52,7 @@ export function WeatherCanvas() {
     const style = getComputedStyle(document.documentElement)
     // Canvas can't parse color-mix(), so it reads the plain rgb() twin.
     const rainColor = style.getPropertyValue('--weather-rain-canvas').trim() || 'rgb(169 184 204 / 0.35)'
-    const starColor = style.getPropertyValue('--tod-night-stars').trim() || '#dfe6ff'
+    const starColor = style.getPropertyValue('--k-stars').trim() || '#dfe6ff'
     const flashColor = style.getPropertyValue('--weather-flash').trim() || '#f4f6ff'
 
     let width = 0
@@ -111,7 +111,7 @@ export function WeatherCanvas() {
         for (const s of STARS) {
           const [x, y] = map(s.x, s.y)
           if (inZone(x, y)) continue
-          ctx.globalAlpha = reduced ? 0.8 : 0.55 + 0.45 * Math.sin(now / 900 + s.phase)
+          ctx.globalAlpha = reduced ? 0.7 : 0.55 + 0.2 * Math.sin(now / 1600 + s.phase)
           ctx.beginPath()
           ctx.arc(x, y, s.r, 0, Math.PI * 2)
           ctx.fill()

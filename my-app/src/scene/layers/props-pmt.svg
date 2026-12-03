@@ -1,43 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-props-pmt">
-  <!-- Near plane: a pole-mounted transformer (PMT) on its pole, crossarm and
-       insulators. At night its lamp and a warm glow are on (--k-lights); the
-       load-shedding egg turns them off. -->
+  <!-- Near plane, right: the pole-mounted transformer (PMT), one clear object.
+       At night its lamp is on and it glows softly (--k-lights); the
+       load-shedding egg switches it off. -->
   <defs>
     <linearGradient id="k-pole" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-pole) 70%, var(--k-shade))"/>
-      <stop offset="0.6" style="stop-color: color-mix(in oklab, var(--k-pole) 75%, var(--k-lit))"/>
+      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-pole) 75%, var(--k-shade))"/>
+      <stop offset="0.6" style="stop-color: color-mix(in oklab, var(--k-pole) 78%, var(--k-lit))"/>
       <stop offset="1" style="stop-color: var(--k-pole)"/>
     </linearGradient>
     <linearGradient id="k-pmt-body" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-pmt) 70%, var(--k-shade))"/>
-      <stop offset="0.55" style="stop-color: color-mix(in oklab, var(--k-pmt) 70%, var(--k-lit))"/>
+      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-pmt) 75%, var(--k-shade))"/>
+      <stop offset="0.6" style="stop-color: color-mix(in oklab, var(--k-pmt) 72%, var(--k-lit))"/>
       <stop offset="1" style="stop-color: var(--k-pmt)"/>
     </linearGradient>
     <radialGradient id="k-pmt-glow">
-      <stop offset="0" style="stop-color: var(--k-window); stop-opacity: 0.75"/>
-      <stop offset="0.35" style="stop-color: var(--k-window); stop-opacity: 0.25"/>
+      <stop offset="0" style="stop-color: var(--k-window); stop-opacity: 0.55"/>
       <stop offset="1" style="stop-color: var(--k-window); stop-opacity: 0"/>
     </radialGradient>
   </defs>
   <g id="pmt">
-    <circle id="pmt-glow" cx="904" cy="330" r="70" fill="url(#k-pmt-glow)" style="opacity: var(--k-lights)"/>
-    <rect x="900" y="286" width="8" height="196" fill="url(#k-pole)"/>
-    <rect x="864" y="297" width="80" height="5" rx="1" fill="url(#k-pole)"/>
-    <rect x="868" y="290" width="4" height="8" rx="1.5" style="fill: var(--k-insulator)"/>
-    <rect x="890" y="290" width="4" height="8" rx="1.5" style="fill: var(--k-insulator)"/>
-    <rect x="914" y="290" width="4" height="8" rx="1.5" style="fill: var(--k-insulator)"/>
-    <rect x="936" y="290" width="4" height="8" rx="1.5" style="fill: var(--k-insulator)"/>
-    <rect x="878" y="342" width="52" height="5" rx="1" fill="url(#k-pole)"/>
-    <rect x="882" y="314" width="44" height="30" rx="5" fill="url(#k-pmt-body)"/>
-    <rect x="884" y="318" width="2.5" height="22" rx="1" style="fill: var(--k-shade)" opacity="0.28"/>
-    <rect x="890" y="318" width="2.5" height="22" rx="1" style="fill: var(--k-shade)" opacity="0.28"/>
-    <rect x="896" y="318" width="2.5" height="22" rx="1" style="fill: var(--k-shade)" opacity="0.28"/>
-    <rect x="902" y="318" width="2.5" height="22" rx="1" style="fill: var(--k-shade)" opacity="0.28"/>
-    <rect x="908" y="318" width="2.5" height="22" rx="1" style="fill: var(--k-shade)" opacity="0.28"/>
-    <rect x="914" y="318" width="2.5" height="22" rx="1" style="fill: var(--k-shade)" opacity="0.28"/>
-    <rect x="920" y="318" width="2.5" height="22" rx="1" style="fill: var(--k-shade)" opacity="0.28"/>
-    <rect x="890" y="308" width="5" height="7" rx="1.5" style="fill: var(--k-insulator)"/>
-    <rect x="913" y="308" width="5" height="7" rx="1.5" style="fill: var(--k-insulator)"/>
-    <rect id="pmt-lamp" x="910" y="350" width="10" height="5" rx="2" style="fill: var(--k-window); opacity: var(--k-lights)"/>
+    <circle id="pmt-glow" cx="1330" cy="340" r="80" fill="url(#k-pmt-glow)" style="opacity: var(--k-lights)"/>
+    <rect x="1325" y="282" width="10" height="278" fill="url(#k-pole)"/>
+    <rect x="1286" y="289" width="88" height="6" rx="2" fill="url(#k-pole)"/>
+    <rect x="1300" y="316" width="60" height="44" rx="8" fill="url(#k-pmt-body)"/>
+    <rect id="pmt-lamp" x="1342" y="366" width="14" height="6" rx="3" style="fill: var(--k-window); opacity: var(--k-lights)"/>
   </g>
 </svg>

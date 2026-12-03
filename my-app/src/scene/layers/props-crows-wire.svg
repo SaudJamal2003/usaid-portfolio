@@ -1,17 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-props-crows-wire">
-  <!-- Electric wires sagging between the PMT pole and the edges of the frame,
-       service drops to the shops, and three crows on the left span. -->
+  <!-- Three wires from the PMT's crossarm, two out to the right and one
+       short span to the left, and two crows on the right-hand wire. -->
+  <g id="wires">
   <g fill="none" style="stroke: var(--k-wire)" stroke-width="1.6" stroke-linecap="round">
-    <path d="M-20 288Q430 352 868 300"/>
-    <path d="M-20 298Q430 366 888 300"/>
-    <path d="M940 300Q1280 346 1620 292"/>
-    <path d="M920 300Q1280 360 1620 302"/>
-    <path d="M904 345Q760 390 640 418" stroke-width="1.1"/>
-    <path d="M904 345Q1010 394 1120 412" stroke-width="1.1"/>
+    <path d="M1374 292Q1500 336 1640 316"/>
+    <path d="M1354 294Q1500 352 1640 330"/>
+    <path d="M1286 292Q1170 330 1040 300"/>
   </g>
   <g id="crows" style="fill: var(--k-crow)">
-    <path transform="translate(515.7 311)" d="M0 0c6-8 16-9 22-3l6-1-5 4c0 6-8 10-16 9l-9 6 2-7z"/>
-    <path transform="translate(568.8 310)" d="M0 0c6-8 16-9 22-3l6-1-5 4c0 6-8 10-16 9l-9 6 2-7z"/>
-    <path transform="translate(630.6 307.6) scale(-1 1)" d="M0 0c6-8 16-9 22-3l6-1-5 4c0 6-8 10-16 9l-9 6 2-7z"/>
+    <path transform="translate(1430.1 294.3)" d="M0 0c7-9 18-10 25-3l7-1-6 4c0 7-9 11-18 10l-10 7 2-8z"/>
+    <path transform="translate(1524.9 307.5) scale(-1 1)" d="M0 0c7-9 18-10 25-3l7-1-6 4c0 7-9 11-18 10l-10 7 2-8z"/>
+  </g>
   </g>
 </svg>

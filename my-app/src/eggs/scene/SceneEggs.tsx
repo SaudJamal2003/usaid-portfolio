@@ -282,7 +282,7 @@ function KiteEgg({ svgRef }: { svgRef: React.RefObject<SVGSVGElement | null> }) 
         <path
           d={`M${kx} ${ky + 36} C${kx - 20} ${ky + 140}, ${KITE.anchorX + 30} ${KITE.anchorY - 140}, ${KITE.anchorX} ${KITE.anchorY}`}
           fill="none"
-          stroke="var(--scene-props)"
+          stroke="var(--k-wire)"
           strokeWidth="2.5"
           strokeLinecap="round"
           opacity="0.8"
@@ -295,7 +295,7 @@ function KiteEgg({ svgRef }: { svgRef: React.RefObject<SVGSVGElement | null> }) 
             <path
               d={`M${rival.x} ${rival.y + 36} C${rival.x - 10} ${rival.y + 150}, ${RIVAL_ANCHOR.x + 40} ${RIVAL_ANCHOR.y - 120}, ${RIVAL_ANCHOR.x} ${RIVAL_ANCHOR.y}`}
               fill="none"
-              stroke="var(--scene-props)"
+              stroke="var(--k-wire)"
               strokeWidth="2"
               opacity="0.7"
             />
@@ -648,17 +648,17 @@ function StarsEgg() {
       onBlur={() => setShown(false)}
     >
       {shown && (
-        <g aria-hidden="true" className="egg-constellation" fill="none" stroke="var(--tod-night-stars)" strokeWidth="1.5" strokeLinecap="round" opacity="0.85">
+        <g aria-hidden="true" className="egg-constellation" fill="none" stroke="var(--k-stars)" strokeWidth="1.5" strokeLinecap="round" opacity="0.85">
           {LINKS.map(([a, b]) => (
             <path key={`${a}-${b}`} d={`M${CONSTELLATION[a].x} ${CONSTELLATION[a].y}L${CONSTELLATION[b].x} ${CONSTELLATION[b].y}`} pathLength={1} />
           ))}
         </g>
       )}
       {CONSTELLATION.map((star, i) => (
-        <circle key={i} cx={star.x} cy={star.y} r={i === 0 ? 3.2 : 2.4} style={{ fill: 'var(--tod-night-stars)' }} aria-hidden="true" />
+        <circle key={i} cx={star.x} cy={star.y} r={i === 0 ? 3.2 : 2.4} style={{ fill: 'var(--k-stars)' }} aria-hidden="true" />
       ))}
       {shown && (
-        <g aria-hidden="true" className="egg-pop font-hand" style={{ fill: 'var(--tod-night-stars)', fontWeight: 600 }}>
+        <g aria-hidden="true" className="egg-pop font-hand" style={{ fill: 'var(--k-stars)', fontWeight: 600 }}>
           <text x={-6} y={128} style={{ fontSize: 24 }}>
             Hick’s law
           </text>

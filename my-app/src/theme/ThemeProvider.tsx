@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { ThemeContext, type ThemeMode, type ThemeState } from './context'
-import { skyInk } from './skyInk'
-import { paletteAt, wrapHour } from './timeOfDay'
+import { wrapHour } from './timeOfDay'
 import { isWeather, periodOf, type Weather } from './weather'
 
 /* One place for the theme, the scene and the weather.
@@ -14,10 +13,7 @@ import { isWeather, periodOf, type Weather } from './weather'
    - Weather is chosen separately for day and night; the scene shows the one
      for the current scene.
    The override and the weather persist in localStorage (if it's there).
-
-   The colours for text over the sky are written straight onto <html> as CSS
-   variables, so the hero reads them without re-rendering while the sun is
-   dragged. */
+   Text over the sky uses --sky-ink, one fixed value per theme (index.css). */
 
 /** The hour each scene is drawn at: a morning sun, a late moon. */
 const SCENE_HOUR = { day: 10.5, night: 1 }
@@ -58,9 +54,6 @@ function devOverrides() {
   const weather = q.get('weather')
   const mode = q.get('mode')
   const forced = q.get('wx')
-  // Round 1 palette review: ?palette=marigold|sea|chili (index.css).
-  const palette = q.get('palette')
-  if (palette) document.documentElement.dataset.palette = palette
   return {
     forceWeather: isWeather(forced) ? forced : undefined,
     t: t !== undefined && Number.isFinite(t) ? wrapHour(t) : undefined,
@@ -97,20 +90,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   // Development only; the whole override is compiled out of production.
   const forced = import.meta.env.DEV ? dev.forceWeather : undefined
   const weather = forced ?? (night ? saved.weather.night : saved.weather.day)
-  // One fixed palette per scene, for the weather and the sky ink.
-  const palette = useMemo(() => paletteAt(night ? SCENE_HOUR.night : SCENE_HOUR.day), [night])
-  const ink = useMemo(() => skyInk(palette, weather), [palette, weather])
-
-  // Theme and sky-ink onto <html>: everything else reads tokens. A layout
+  // The theme onto <html>: everything else reads tokens. A layout
   // effect, so a switch inside a view transition lands in the same frame
   // as the scene it goes with (theme/transition.ts).
   useLayoutEffect(() => {
-    const root = document.documentElement
-    root.dataset.theme = resolved
-    root.style.setProperty('--sky-ink', ink.ink)
-    root.style.setProperty('--sky-accent', ink.accent)
-    root.dataset.skyUnderline = String(ink.accentUnderline)
-  }, [resolved, ink])
+    document.documentElement.dataset.theme = resolved
+  }, [resolved])
 
   const setMode = useCallback((mode: ThemeMode) => {
     setSaved((s) => {
@@ -129,21 +114,17 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const setHour = useCallback((h: number) => setManualT(wrapHour(h)), [])
-  const resetToLive = useCallback(() => setManualT(null), [])
 
   const value: ThemeState = {
     t,
     manual: manualT !== null,
     setHour,
-    resetToLive,
     mode: saved.mode,
     setMode,
     resolved,
     night,
     weather,
     setWeather,
-    palette,
-    ink,
   }
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>

@@ -55,8 +55,8 @@ export function Hero() {
        It fades into the page at the bottom, over a faint static grid that
        runs behind the band and the text (.hero-grid). Below it, centred: the
        portrait over the fade, the greeting, one sentence, the two actions,
-       then the stats, with a soft grainy glow in the palette's colours
-       behind the headline (.hero-glow). */
+       then the stats, with one very soft tint of the sky's colour behind
+       the headline (.hero-glow). */
     <section id="home" className="relative isolate w-full pb-4">
       <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0 -z-10" />
       <div className="relative h-[clamp(240px,23.4vw,360px)] w-full">

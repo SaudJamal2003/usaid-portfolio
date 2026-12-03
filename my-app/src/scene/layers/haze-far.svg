@@ -1,12 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-haze-far">
-  <!-- Atmosphere between the far plane and the rooftops: the haze colour,
-       thickest at the shoreline, so the far plane recedes. -->
+  <!-- Haze along the horizon, between the far plane and the cluster. -->
   <defs>
-    <linearGradient id="k-haze-far" x1="0" y1="290" x2="0" y2="392" gradientUnits="userSpaceOnUse">
+    <linearGradient id="k-haze" x1="0" y1="312" x2="0" y2="452" gradientUnits="userSpaceOnUse">
       <stop offset="0" style="stop-color: var(--k-haze); stop-opacity: 0"/>
-      <stop offset="0.7" style="stop-color: var(--k-haze); stop-opacity: 0.55"/>
-      <stop offset="1" style="stop-color: var(--k-haze); stop-opacity: 0.33"/>
+      <stop offset="0.6" style="stop-color: var(--k-haze); stop-opacity: 0.55"/>
+      <stop offset="1" style="stop-color: var(--k-haze); stop-opacity: 0"/>
     </linearGradient>
   </defs>
-  <rect x="-20" y="290" width="1640" height="102" fill="url(#k-haze-far)"/>
+  <rect x="-20" y="312" width="1640" height="140" fill="url(#k-haze)"/>
 </svg>

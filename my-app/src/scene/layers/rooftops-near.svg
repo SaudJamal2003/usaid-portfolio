@@ -1,24 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-rooftops-near">
-  <!-- Near plane: the parapets of the roofs we stand on, at the very bottom,
-       darkest and closest. The band fades them into the page. -->
+  <!-- The cluster, front: the rooftop we look across, with its lit parapet.
+       Its foot fades into the page with the band. -->
   <defs>
-    <linearGradient id="k-near" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" style="stop-color: var(--k-near-lit)"/>
-      <stop offset="1" style="stop-color: var(--k-near)"/>
+    <linearGradient id="k-b-face" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-w2) 80%, var(--k-lit))"/>
+      <stop offset="1" style="stop-color: color-mix(in oklab, var(--k-w2) 88%, var(--k-shade))"/>
+    </linearGradient>
+    <linearGradient id="k-b-side" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color: color-mix(in oklab, var(--k-w2) 78%, var(--k-shade))"/>
+      <stop offset="1" style="stop-color: color-mix(in oklab, var(--k-w2) 70%, var(--k-shade))"/>
     </linearGradient>
   </defs>
-  <rect x="-20" y="494" width="284" height="66" fill="url(#k-near)"/>
-  <rect x="-22" y="491" width="288" height="4" rx="1" style="fill: var(--k-near-lit)"/>
-  <rect x="268" y="488" width="209" height="72" fill="url(#k-near)"/>
-  <rect x="266" y="485" width="213" height="4" rx="1" style="fill: var(--k-near-lit)"/>
-  <rect x="479" y="490" width="237" height="70" fill="url(#k-near)"/>
-  <rect x="477" y="487" width="241" height="4" rx="1" style="fill: var(--k-near-lit)"/>
-  <rect x="712" y="487" width="237" height="73" fill="url(#k-near)"/>
-  <rect x="710" y="484" width="241" height="4" rx="1" style="fill: var(--k-near-lit)"/>
-  <rect x="954" y="487" width="182" height="73" fill="url(#k-near)"/>
-  <rect x="952" y="484" width="186" height="4" rx="1" style="fill: var(--k-near-lit)"/>
-  <rect x="1134" y="497" width="311" height="63" fill="url(#k-near)"/>
-  <rect x="1132" y="494" width="315" height="4" rx="1" style="fill: var(--k-near-lit)"/>
-  <rect x="1445" y="495" width="276" height="65" fill="url(#k-near)"/>
-  <rect x="1443" y="492" width="280" height="4" rx="1" style="fill: var(--k-near-lit)"/>
+    <rect x="60" y="404" width="460" height="156" fill="url(#k-b-face)"/>
+    <rect x="60" y="404" width="24" height="156" fill="url(#k-b-side)"/>
+    <rect x="57" y="400" width="466" height="6" rx="2" style="fill: color-mix(in oklab, var(--k-w2) 55%, var(--k-lit))"/>
+  <rect x="57" y="400" width="466" height="6" rx="2" style="fill: color-mix(in oklab, var(--k-w2) 50%, var(--k-lit))"/>
+  <g id="fairy-lights">
+    <circle class="warm" cx="80" cy="414" r="2.5"/>
+    <circle class="accent" cx="110" cy="418" r="2.5"/>
+    <circle class="warm" cx="140" cy="414" r="2.5"/>
+    <circle class="accent" cx="170" cy="418" r="2.5"/>
+    <circle class="warm" cx="200" cy="414" r="2.5"/>
+    <circle class="accent" cx="230" cy="418" r="2.5"/>
+    <circle class="warm" cx="260" cy="414" r="2.5"/>
+    <circle class="accent" cx="290" cy="418" r="2.5"/>
+    <circle class="warm" cx="320" cy="414" r="2.5"/>
+    <circle class="accent" cx="350" cy="418" r="2.5"/>
+    <circle class="warm" cx="380" cy="414" r="2.5"/>
+    <circle class="accent" cx="410" cy="418" r="2.5"/>
+    <circle class="warm" cx="440" cy="414" r="2.5"/>
+    <circle class="accent" cx="470" cy="418" r="2.5"/>
+    <circle class="warm" cx="500" cy="414" r="2.5"/>
+  </g>
 </svg>
