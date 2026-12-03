@@ -9,6 +9,9 @@ import { SiteFooter } from '../components/layout/SiteFooter'
 import { SiteHeader } from '../components/layout/SiteHeader'
 import { SkyStrip } from '../scene/SkyStrip'
 
+/* Hidden until Usaid confirms the quote is real and his client's words. */
+const SHOW_TESTIMONIAL = false
+
 /* Figma "Desktop - 5" (1:4279). The bar, the connect block and the footer are
    the same components the other two pages use; everything between them is the
    case study itself. */
@@ -26,7 +29,7 @@ export function ShukarHai() {
           <ShukarHaiExplorations />
           <ShukarHaiPrototype />
           <ShukarHaiGallery />
-          <ShukarHaiTestimonial />
+          {SHOW_TESTIMONIAL && <ShukarHaiTestimonial />}
         </main>
       </div>
       <SiteFooter />

@@ -10,7 +10,6 @@
     "favicon": null
   },
   "hero": {
-    "eyebrow": "Hi, myself Usaid! Andd...",
     "titlePrefix": "Design is my favorite thing to",
     "typingWords": [
       "Overthink",
@@ -34,7 +33,7 @@
   },
   "about": {
     "heading": "Hi, I’m Usaid",
-    "bio": "I'm a UX Designer who loves turning confusion into clarity and friction into flow. I combine research, empathy, and systems thinking to create products people don't have to fight with.  Because the best interface isn't the one with the most animations. It's the one users never have to think about.",
+    "bio": "I'm a product designer who loves turning confusion into clarity and friction into flow. I combine research, empathy, and systems thinking to create products people don't have to fight with.  Because the best interface isn't the one with the most animations. It's the one users never have to think about.",
     "portrait": {
       "id": "cmth8rf6k0002mx6kyimwb2hc",
       "url": "/content/media/1788180938230-3f692721cb54cecb.png",
@@ -209,7 +208,7 @@
   "experience": [
     {
       "company": "Bytecorp Technologies",
-      "role": "Associate UX Designer",
+      "role": "Product Designer",
       "description": null,
       "highlights": [
         "Collaborating with developers and product teams to turn designs into practical, usable products.",
@@ -240,8 +239,8 @@
         "Designed and refined user experiences based on research, project requirements, and real user feedback.",
         "Shipped multiple applications and websites to production, seeing designs through from Figma to the live product."
       ],
-      "startDate": "Jun '25",
-      "endDate": "Jan '26",
+      "startDate": "",
+      "endDate": null,
       "isCurrent": false,
       "location": "KHI",
       "logo": {
@@ -264,8 +263,8 @@
         "Learned how to approach visual design, layout, spacing, typography, and hierarchy more intentionally.",
         "Iterated on designs based on feedback and project requirements."
       ],
-      "startDate": "Jun '25",
-      "endDate": "Jan '26",
+      "startDate": "",
+      "endDate": null,
       "isCurrent": false,
       "location": "KHI",
       "logo": {
@@ -288,8 +287,8 @@
         "Built reusable components to keep layout, spacing, and typography consistent across screens.",
         "Created clickable prototypes and handoff specs, and worked with developers to ship designs as intended."
       ],
-      "startDate": "Jun '25",
-      "endDate": "Jan '26",
+      "startDate": "",
+      "endDate": null,
       "isCurrent": false,
       "location": "KHI",
       "logo": {
@@ -434,7 +433,7 @@
   "caseStudies": [
     {
       "slug": "cric-pr",
-      "title": "Cric PR",
+      "title": "CricPR",
       "shortDescription": "A digital scoring experience built to make live cricket scoring faster, clearer, and easier to manage.",
       "client": "Maaz"
     },
@@ -447,12 +446,12 @@
   ],
   "seo": {
     "defaults": {
-      "title": "Usaid Ahmed - UX Designer",
+      "title": "Usaid Ahmed - Product Designer",
       "description": "Usaid Ahmed — product designer. Design is my favorite thing to overthink.",
       "ogImage": null
     },
     "homepage": {
-      "title": "Usaid Ahmed - UX Designer",
+      "title": "Usaid Ahmed - Product Designer",
       "description": "Usaid Ahmed — product designer. Design is my favorite thing to overthink.",
       "canonicalUrl": null,
       "noIndex": false,
@@ -460,28 +459,28 @@
     },
     "byProjectSlug": {
       "shukar-hai-project": {
-        "title": "Usaid Ahmed - UX Designer",
+        "title": "Usaid Ahmed - Product Designer",
         "description": "Usaid Ahmed — product designer. Design is my favorite thing to overthink.",
         "canonicalUrl": null,
         "noIndex": false,
         "ogImage": null
       },
       "cricpr": {
-        "title": "Usaid Ahmed - UX Designer",
+        "title": "Usaid Ahmed - Product Designer",
         "description": "Usaid Ahmed — product designer. Design is my favorite thing to overthink.",
         "canonicalUrl": null,
         "noIndex": false,
         "ogImage": null
       },
       "sprinto": {
-        "title": "Usaid Ahmed - UX Designer",
+        "title": "Usaid Ahmed - Product Designer",
         "description": "Usaid Ahmed — product designer. Design is my favorite thing to overthink.",
         "canonicalUrl": null,
         "noIndex": false,
         "ogImage": null
       },
       "karo-car": {
-        "title": "Usaid Ahmed - UX Designer",
+        "title": "Usaid Ahmed - Product Designer",
         "description": "Usaid Ahmed — product designer. Design is my favorite thing to overthink.",
         "canonicalUrl": null,
         "noIndex": false,

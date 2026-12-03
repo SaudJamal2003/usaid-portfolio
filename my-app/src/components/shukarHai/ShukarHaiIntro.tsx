@@ -12,6 +12,12 @@ const META = [
 const OUTCOME_BLURB =
   'Fewer residents abandoned payments mid flow, particularly during card transactions where external redirects had previously introduced friction.'
 
+/* Hidden until Usaid confirms where each figure comes from. The cards stay
+   in the code so they can come back by flipping this to true; each one still
+   needs its own source and its own blurb (all three share OUTCOME_BLURB, which
+   is about payments). */
+const SHOW_OUTCOMES = false
+
 /* Figma lays the three cards out as a fanned, overlapping group. The `place`
    classes only kick in at lg, where there is room for the fan; below that the
    cards stack and un-rotate so the 14px body copy stays readable. */
@@ -66,6 +72,7 @@ export function ShukarHaiIntro() {
             ))}
           </dl>
 
+          {SHOW_OUTCOMES && (
           <div className="relative flex flex-col items-center gap-6 sm:flex-row sm:flex-wrap sm:justify-center lg:block lg:h-[309.07px] lg:w-[953.6px]">
             {OUTCOMES.map((outcome) => (
               <div key={outcome.title} className={`flex items-center justify-center ${outcome.place}`}>
@@ -90,6 +97,7 @@ export function ShukarHaiIntro() {
               </div>
             ))}
           </div>
+          )}
         </div>
 
         <img

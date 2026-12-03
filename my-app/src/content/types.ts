@@ -90,7 +90,6 @@ export type CmsContent = {
     clientsLabel: string | null
   } | null
   hero: {
-    eyebrow: string | null
     titlePrefix: string
     typingWords: string[]
     portrait: CmsMedia | null

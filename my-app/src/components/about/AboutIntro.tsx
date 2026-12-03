@@ -1,6 +1,6 @@
 import note from '../../assets/figma/about-note.webp'
 
-const BIO = `I'm a UX Designer who loves turning confusion into clarity and friction into flow. I combine research, empathy, and systems thinking to create products people don't have to fight with.  Because the best interface isn't the one with the most animations. It's the one users never have to think about.`
+const BIO = `I'm a product designer who loves turning confusion into clarity and friction into flow. I combine research, empathy, and systems thinking to create products people don't have to fight with.  Because the best interface isn't the one with the most animations. It's the one users never have to think about.`
 
 /* Figma 1:7953 — a 759px copy column butted straight against a 531×477 box that
    holds the 473×408 note card at 9°. The card's rotated bounding box is exactly

@@ -1,7 +1,7 @@
-import problemRecording from "../../assets/figma/problem-recording.mp4";
-import poster from "../../assets/figma/problem-recording-poster.webp";
-import { LoopVideo } from "../caseStudy/LoopVideo";
-
+/* The problem section has no picture for now: the reaction GIF that sat
+   beside "The problem" is gone, and Usaid will supply his own screenshot or
+   recording. When it arrives, put it back as a LoopVideo (or an <img>) before
+   the copy column, with lg:flex-row on the wrapper below. */
 export function ShukarHaiChallenge() {
   return (
     <section className="mt-[200px] px-4 sm:px-6">
@@ -11,15 +11,7 @@ export function ShukarHaiChallenge() {
         </h2>
 
         <div className="flex flex-col gap-12">
-          <div className="flex flex-col gap-8 lg:flex-row lg:gap-16">
-            <LoopVideo
-              src={problemRecording}
-              poster={poster}
-              label="A short reaction clip of someone looking puzzled"
-              width={480}
-              height={404}
-              className="h-[260px] w-full shrink-0 rounded-card border border-hairline object-cover object-top shadow-card lg:w-[400px]"
-            />
+          <div className="flex flex-col gap-8">
             <div className="flex flex-col gap-3">
               <h3 className="font-display text-[clamp(28px,2.78vw,40px)] font-medium leading-[1.2] tracking-[-0.025em] text-ink-3 text-balance">
                 The problem

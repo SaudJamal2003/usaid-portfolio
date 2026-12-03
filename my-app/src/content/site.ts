@@ -52,7 +52,7 @@ export type ExperienceEntry = {
 export const experience: ExperienceEntry[] = [
   {
     company: 'Bytecorp Technologies',
-    role: 'Associate UX Designer',
+    role: 'Product Designer',
     start: "Jan '26",
     end: 'present',
     // The original design carried these three, and the live site showed them
