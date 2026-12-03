@@ -1,14 +1,11 @@
 /**
  * The shape of the site's content.
  *
- * This is the contract between the components and whatever supplies their
- * content: the snapshot bundled in ./snapshot, or the CMS public API when the
- * integration in src/cms is switched on. The names carry a Cms prefix because
- * the shape is the CMS's public payload, hand-written here rather than
- * generated so the portfolio never depends on the CMS package.
+ * The contract between the components and the content files in ./snapshot.
+ * The Cms prefix on the names is historical: the shape began as a CMS's
+ * payload. (Renaming them is a separate change.)
  *
- * Everything is optional at the top level because a missing or partial payload
- * has to be survivable (§18).
+ * Everything is optional at the top level so a partial file is survivable.
  */
 
 export type CmsMedia = {

@@ -1,14 +1,13 @@
 import { createElement, type ReactNode } from 'react'
 
 /**
- * Renders CMS rich text without ever handing HTML to the DOM.
+ * Renders rich text from the content files without ever handing HTML to the DOM.
  *
- * The CMS sanitises on write, but that is its boundary, not this one. Here the
- * markup is parsed and rebuilt as React elements from an allow-list, so an
+ * The markup is parsed and rebuilt as React elements from an allow-list, so an
  * unexpected tag or attribute cannot be rendered even if it somehow reached the
  * payload — there is no innerHTML anywhere in this path.
  *
- * Typography is the portfolio's. The CMS supplies structure and words; every
+ * Typography is the portfolio's. The content supplies structure and words; every
  * class below comes from the existing case study sections.
  */
 

@@ -4,8 +4,7 @@
  *
  *   npm run images:optimize
  *
- * The snapshot script runs this at its end, so freshly downloaded media is
- * converted too. Pages ask for the copies through src/content/media.ts and
+ * Run it after adding an image there. Pages ask for the copies through src/content/media.ts and
  * keep the original as the fallback. A copy newer than its source is skipped.
  */
 import { readdir, stat } from 'node:fs/promises'

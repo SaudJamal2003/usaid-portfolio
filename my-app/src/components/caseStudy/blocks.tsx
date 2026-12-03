@@ -8,8 +8,8 @@ import { RichText } from './RichText'
  * clamp, the panel-radius / hairline border / card shadow image treatment,
  * and the panel-backed cards.
  *
- * The CMS decides what appears and in what order. It has no say in any of the
- * classes below.
+ * The content file decides what appears and in what order. It has no say in
+ * any of the classes below.
  */
 
 const SECTION = 'mt-[120px] px-4 first:mt-0 sm:px-6'

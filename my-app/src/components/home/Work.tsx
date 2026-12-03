@@ -16,7 +16,7 @@ type Project = {
   href?: string
 }
 
-/* Bundled fallback, used when the CMS is unreachable or returns nothing (§18). */
+/* Last-resort list, used only if content.json has no projects. */
 const FALLBACK_PROJECTS: Project[] = [
   {
     name: 'Shukar hai',
@@ -53,15 +53,15 @@ function metaFor(slug: string): ProjectMeta {
 export function Work() {
   const content = useContent()
 
-  /* Featured projects, in the order the CMS sets, otherwise the bundled list.
+  /* Featured projects, in content.json order, otherwise the last-resort list.
      Falls back to all published projects if nothing is marked featured, so the
      section can never empty itself just because the flag was cleared. */
-  const fromCms = content?.projects.filter((project) => project.featured) ?? []
-  const cmsProjects = fromCms.length > 0 ? fromCms : (content?.projects ?? [])
+  const featured = content?.projects.filter((project) => project.featured) ?? []
+  const listed = featured.length > 0 ? featured : (content?.projects ?? [])
 
   const projects: CarouselProject[] =
-    cmsProjects.length > 0
-      ? cmsProjects.map((project) => ({
+    listed.length > 0
+      ? listed.map((project) => ({
           slug: project.slug,
           name: project.title,
           description: project.shortDescription ?? '',

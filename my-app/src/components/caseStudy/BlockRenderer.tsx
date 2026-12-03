@@ -12,7 +12,7 @@ import {
 } from './blocks'
 
 /**
- * Maps a CMS block to a component through an explicit switch.
+ * Maps a content block to a component through an explicit switch.
  *
  * Deliberately not a lookup table keyed by the payload's own `type` string:
  * a switch is exhaustively checkable, and nothing here can be coerced into
@@ -112,7 +112,7 @@ function render(block: CmsBlock) {
       )
 
     default:
-      // An unknown type is a CMS that has moved ahead of this build. Skipping it
+      // An unknown type (a block this build has no component for). Skipping it
       // keeps the rest of the case study readable.
       return null
   }

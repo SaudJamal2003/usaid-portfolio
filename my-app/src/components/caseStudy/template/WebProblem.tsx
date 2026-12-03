@@ -4,7 +4,7 @@ import { RichText } from '../RichText'
 /**
  * "Challenge, purpose and definition" -- the outer heading is fixed template
  * chrome (every Web case study uses this exact wording, matching the
- * reference), the two sub-sections' own headings and copy are CMS-authored
+ * reference), the two sub-sections' own headings and copy come from content
  * via the IMAGE_TEXT (problem) and TEXT (friction) blocks.
  */
 export function WebProblem({ problem, friction }: { problem?: CmsBlock; friction?: CmsBlock }) {

@@ -1,9 +1,7 @@
 /* Site copy for the redesign, and every gap only Usaid can fill.
 
-   The CMS snapshot (src/content/snapshot) is regenerated from the CMS, so
-   anything written there is lost on the next `content:snapshot`. Copy that
-   belongs to the redesign lives here instead, and wins over the snapshot for
-   every field it defines.
+   Copy that belongs to the redesign lives here, and wins over the content
+   files in src/content/snapshot for every field it defines.
 
    Rule: nothing here is invented. Where the real fact is missing the value is
    `todo('…')`, which components treat as absent: it is never rendered. Search
@@ -39,7 +37,7 @@ export const person = {
 /* -------------------------------------------------------------- experience */
 
 export type ExperienceEntry = {
-  /** Matches the CMS entry (for its logo and location) by this name. */
+  /** Matches the content.json entry (for its logo and location) by this name. */
   company: string
   role: string
   /** Display form, like "Jan '26". */
@@ -60,7 +58,7 @@ export const experience: ExperienceEntry[] = [
     //   'Own end to end product design across Resident App, ERP, Payments, Helpdesk, and Smart Devices.'
     //   'Led the design and launch of QuickPass, now used across 500+ societies with 28,000+ downloads.'
     //   'Redesigned the Helpdesk ecosystem and contributed to large scale payments and access control experiences.'
-    bullets: todo('ByteCorp bullets: the QuickPass set above, the CMS set, or new ones'),
+    bullets: todo('ByteCorp bullets: the QuickPass set above, the content.json set, or new ones'),
   },
   {
     company: 'Codefied',

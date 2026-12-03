@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef } from "react";
-import { CmsContentProvider } from "./cms";
 import { Dock } from "./components/dock/Dock";
 import { ScenePreview } from "./components/dock/ScenePreview";
 import { ThemeProvider } from "./theme/ThemeProvider";
@@ -16,8 +15,7 @@ import { usePathname, useHash } from "./router";
    to a crawler — see docs/seo-limitation.md for why this file changed shape.
 
    Shukar Hai keeps its hand-built page. Every other slug is rendered from
-   content blocks, so the original case study presentation is preserved
-   untouched while new ones are authored as content. */
+   the content blocks in src/content/snapshot/caseStudies.json. */
 
 if (typeof history !== "undefined" && "scrollRestoration" in history) {
   history.scrollRestoration = "manual";
@@ -30,15 +28,9 @@ function App() {
   const isAbout = pathname === "/about";
   const isShukarHai = pathname === "/work/shukar-hai";
 
-  /* The preview token now lives in a real query string ("/work/<slug>?preview=
-     <token>"), read from location.search directly — no more hand-parsing a
-     "?" out of a hash fragment, since paths keep search and hash separate. */
-  const caseStudyRoute = (() => {
+  const caseStudySlug = (() => {
     if (isShukarHai || !pathname.startsWith("/work/")) return null;
-    const slug = pathname.slice("/work/".length).replace(/\/$/, "");
-    if (!slug) return null;
-    const previewToken = new URLSearchParams(window.location.search).get("preview") ?? undefined;
-    return { slug, previewToken };
+    return pathname.slice("/work/".length).replace(/\/$/, "") || null;
   })();
 
   // An anchor clicked from another page lands before its section is mounted,
@@ -60,29 +52,26 @@ function App() {
     });
   }, [pathname, hash]);
 
-  /* The CMS provider is inert while the integration is off (src/cms/config.ts).
-     The site renders from the bundled snapshot on the first frame; there is
-     no loader in front of it any more. */
+  /* Content is bundled (src/content/snapshot), so every page renders on the
+     first frame with nothing to wait for. */
   return (
-    <CmsContentProvider>
-      <ThemeProvider>
+    <ThemeProvider>
       <EggsProvider>
-      {isShukarHai ? (
-        <ShukarHai />
-      ) : caseStudyRoute ? (
-        <CaseStudy slug={caseStudyRoute.slug} previewToken={caseStudyRoute.previewToken} />
-      ) : isAbout ? (
-        <About />
-      ) : (
-        <Home />
-      )}
-      <Dock />
-      <ScenePreview />
-      {/* Room under the footer so the floating dock never covers it. */}
-      <div aria-hidden="true" className="h-24" />
+        {isShukarHai ? (
+          <ShukarHai />
+        ) : caseStudySlug ? (
+          <CaseStudy slug={caseStudySlug} />
+        ) : isAbout ? (
+          <About />
+        ) : (
+          <Home />
+        )}
+        <Dock />
+        <ScenePreview />
+        {/* Room under the footer so the floating dock never covers it. */}
+        <div aria-hidden="true" className="h-24" />
       </EggsProvider>
-      </ThemeProvider>
-    </CmsContentProvider>
+    </ThemeProvider>
   );
 }
 

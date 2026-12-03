@@ -2,7 +2,7 @@ import type { CmsBlock, CmsMedia } from '../../../content/types'
 import { LoopVideo } from '../LoopVideo'
 
 /** "UI that went live" is fixed template chrome -- every Web case study
- *  uses this heading; the video and its caption are CMS-authored. */
+ *  uses this heading; the video and its caption come from content. */
 export function WebPrototype({ prototype }: { prototype?: CmsBlock }) {
   const media = prototype?.data.media as CmsMedia | null | undefined
   const externalUrl = prototype?.data.externalUrl as string | undefined

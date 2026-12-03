@@ -9,7 +9,7 @@ import { WebTestimonial } from './WebTestimonial'
 
 /**
  * The Web case-study template: Shukar Hai's exact section order, populated
- * from a case study's own CMS content instead of hardcoded copy. Every Web
+ * from a case study's own content blocks instead of hardcoded copy. Every Web
  * case study renders through this one component, so the structure stays
  * identical project to project -- only the content differs (§ case study
  * category). ShukarHai.tsx itself is untouched and unrelated to this file;

@@ -6,7 +6,6 @@
     "dev": "npm --prefix my-app run dev",
     "build": "npm --prefix my-app run build",
     "lint": "npm --prefix my-app run lint",
-    "preview": "npm --prefix my-app run preview",
-    "content:snapshot": "npm --prefix my-app run content:snapshot"
+    "preview": "npm --prefix my-app run preview"
   }
 }

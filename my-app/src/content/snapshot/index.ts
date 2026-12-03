@@ -3,11 +3,9 @@ import content from './content.json'
 import { looksLikeContent, type CmsCaseStudy, type CmsContent } from '../types'
 
 /**
- * The published content, frozen into the bundle by `npm run content:snapshot`.
- *
- * Both JSON files and the images under public/content/media are generated --
- * change the content at its source and re-run the script rather than editing
- * them by hand.
+ * The site's content. Edit content.json and caseStudies.json directly; images
+ * they point to live in public/content/media (run `npm run images:optimize`
+ * after adding one, for its AVIF and WebP copies).
  */
 
 export const SNAPSHOT_CONTENT: CmsContent | null = looksLikeContent(content) ? content : null

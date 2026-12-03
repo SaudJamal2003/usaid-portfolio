@@ -3,7 +3,7 @@ import type { CmsBlock, CmsMedia } from '../../../content/types'
 /**
  * Same card frame/shadow/radius as the reference. The reference crops each
  * image via a hand-tuned percentage inset baked to its specific pre-cropped
- * export; a CMS-authored image has no such export, so this uses plain
+ * export; a content-file image has no such export, so this uses plain
  * object-cover instead -- a deliberate simplification, not an oversight.
  */
 export function WebExplorations({ gallery }: { gallery?: CmsBlock }) {

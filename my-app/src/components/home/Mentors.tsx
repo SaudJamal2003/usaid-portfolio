@@ -14,8 +14,8 @@ type Mentor = {
   tribute: string
 }
 
-/* Bundled fallback, used when the CMS is unreachable or has nothing publishable
-   (§18). Kept verbatim so the fallback render is identical to what ships. */
+/* Last-resort copy, used only if content.json has no complete mentor set.
+   Kept verbatim so the fallback render is identical to what ships. */
 const FALLBACK_MENTORS: Mentor[] = [
   {
     name: 'Tarib Ahmed',
@@ -116,12 +116,13 @@ function PrimaryCard({ mentor }: { mentor: Mentor }) {
 }
 
 /**
- * CMS mentors are used only when they are at least as good as what ships.
+ * Mentors from content.json are used only when they are at least as good as
+ * what ships.
  *
  * The carousel needs a preview card that is a different person from the active
  * one, so a single published mentor would leave it showing the same face twice.
- * Falling back until the CMS set is complete keeps a migration from quietly
- * degrading the section.
+ * Falling back until the set is complete keeps an edit from quietly degrading
+ * the section.
  */
 function isCmsMentorsComplete(entries: CmsMentor[]) {
   return (
@@ -143,9 +144,9 @@ export function Mentors() {
 
   /* Content only. Card geometry, the grow-from-preview animation and the
      stacked text box all stay in this component. */
-  const cmsMentors = content?.mentors ?? []
-  const MENTORS: Mentor[] = isCmsMentorsComplete(cmsMentors)
-    ? cmsMentors.map((entry, index) => ({
+  const fromContent = content?.mentors ?? []
+  const MENTORS: Mentor[] = isCmsMentorsComplete(fromContent)
+    ? fromContent.map((entry, index) => ({
         name: entry.name,
         role: entry.role,
         tribute: entry.tribute,
@@ -164,9 +165,8 @@ export function Mentors() {
   const textRef = useRef<HTMLDivElement>(null)
   const previewRef = useRef<HTMLButtonElement>(null)
 
-  /* `count` is in the deps deliberately: MENTORS was a module constant, but it
-     now changes when CMS content lands, and an empty dep list would leave this
-     wrapping against the bundled length forever. */
+  /* `count` is in the deps deliberately: MENTORS is derived from content, and
+     an empty dep list would wrap against a stale length if it ever changed. */
   const count = MENTORS.length
   const go = useCallback(
     (step: 1 | -1) => {

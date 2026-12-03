@@ -1,7 +1,6 @@
-/* Presentation details for the case study carousel that the CMS has no fields
-   for yet. Keyed by project slug (the CMS `slug`, which the bundled fallback
-   list uses too). When the CMS grows these fields, read them from there and
-   delete this file.
+/* Presentation details for the case study carousel that content.json has no
+   fields for. Keyed by project slug (the `slug` in content.json, which the
+   last-resort list in Work.tsx uses too).
 
    Every field is optional: a project with no entry here still renders, just
    with its plain description, no tags and the neutral card colour. */
@@ -12,7 +11,7 @@ export type ProjectMeta = {
   nda?: boolean
   /** Small grey pills under the project name. */
   tags?: string[]
-  /** Replaces the CMS short description in the caption, when set. An empty
+  /** Replaces the content.json short description in the caption, when set. An empty
       string hides the sentence (for placeholder copy that shouldn't show). */
   result?: string
   /** Phrase inside the caption sentence to highlight. Must match the text
@@ -59,7 +58,7 @@ export const PROJECT_META: Record<string, ProjectMeta> = {
   },
   'karo-car': {
     tags: ['Mobile app', 'Car rental'],
-    // TODO(owner): Karo Car needs its one-line result. The CMS description is
+    // TODO(owner): Karo Car needs its one-line result. The content.json description is
     // still placeholder copy ("Voice that finally works is here..."), so the
     // caption shows no sentence until this is filled in. Replace '' with the
     // real line and set `highlight` to the phrase in it to emphasise, e.g.

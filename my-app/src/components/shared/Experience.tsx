@@ -20,7 +20,7 @@ type ExperienceProps = {
 
 export function Experience({ title = 'Experience', className = 'mt-section' }: ExperienceProps) {
   const content = useContent()
-  const cms = content?.experience ?? []
+  const entries = content?.experience ?? []
 
   return (
     <section id="experience" className={`mx-auto w-full max-w-page px-6 lg:px-8 ${className}`}>
@@ -32,7 +32,7 @@ export function Experience({ title = 'Experience', className = 'mt-section' }: E
         {experience.map((entry) => {
           const dates = period(entry)
           const bullets = filled(entry.bullets) ?? []
-          const match = cms.find((item) => item.company.toLowerCase() === entry.company.toLowerCase())
+          const match = entries.find((item) => item.company.toLowerCase() === entry.company.toLowerCase())
           const logo = match?.logo?.thumbUrl
 
           return (
