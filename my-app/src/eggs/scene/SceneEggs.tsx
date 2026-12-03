@@ -569,18 +569,18 @@ function RickshawEgg({ svgRef }: { svgRef: React.RefObject<SVGSVGElement | null>
     <g className="egg-rickshaw egg-rickshaw-lane">
       {/* Truck-art lettering on the back, driving with the rickshaw. */}
       <g aria-hidden="true" className="egg-rickshaw-sign" opacity={parked ? 1 : 0}>
-        <text x={1292} y={532} textAnchor="middle" className="font-hand" style={{ fill: 'var(--weather-fairy-warm)', fontSize: 22, fontWeight: 700 }}>
+        <text x={1292} y={496} textAnchor="middle" className="font-hand" style={{ fill: 'var(--weather-fairy-warm)', fontSize: 22, fontWeight: 700 }}>
           Hire Usaid
         </text>
         {[1252, 1264, 1276, 1288, 1300, 1312, 1324].map((x) => (
-          <circle key={x} cx={x} cy={538} r={1.6} style={{ fill: 'var(--weather-fairy-accent)' }} />
+          <circle key={x} cx={x} cy={502} r={1.6} style={{ fill: 'var(--weather-fairy-accent)' }} />
         ))}
       </g>
       <Hotspot
         egg="rickshaw"
         label={parked ? (resume ? 'Hire Usaid: open the resume' : 'Hire Usaid: get in touch') : 'Call the rickshaw'}
         x={1232}
-        y={480}
+        y={444}
         w={120}
         h={80}
         onActivate={(el) => {

@@ -3,6 +3,7 @@
 /* Hallmark · waive 72 · side captions of the case study carousel at 375px · they ride off the screen edge with their cards by design, while the centred caption keeps its gutter */
 /* Hallmark · waive 26b · no disabled states styled · the site has no control that can be disabled, so there is nothing to style */
 /* Hallmark · waive 80 · div.scene, the rooftop scene · the brief asks for a layered silhouette scene of a Karachi rooftop as the hero's one moment; Usaid replaces the layers with his own Figma art */
+/* Hallmark · waive 82 · the lit windows on the scene's towers (src/scene/layers/skyline-clifton.svg) · they are painted texture in the illustration, not a count of anything. Inside the scene only, Usaid's hero brief allows gradients, glow, baked blur and grain (clouds, haze, light on the water, particles); the interface stays flat */
 /* Hallmark · waive 44c · the hero with the scene band above it · the band sits over the hero by design; the fold rule that matters (headline, intro and action inside 1280 by 800) is measured and met */
 @import "tailwindcss";
 
@@ -35,6 +36,16 @@
   --ink-3: #736a5e;
   --hairline: color-mix(in oklab, var(--ink) 8%, transparent);
   --hairline-strong: color-mix(in oklab, var(--ink) 14%, transparent);
+
+  /* The hero's background grid: a whisper by day (it must never cost the
+     text contrast), a little clearer at night. */
+  --grid-line: color-mix(in oklab, var(--ink) 2.5%, transparent);
+
+  /* Glass (the hero's stat cards only): a translucent surface, a hairline
+     edge and a soft top highlight. */
+  --glass: color-mix(in oklab, var(--surface) 55%, transparent);
+  --glass-edge: var(--hairline-strong);
+  --glass-highlight: color-mix(in oklab, var(--surface) 95%, transparent);
 
   /* Accent. Fills use --accent with --on-accent (= --accent-ink) text, 7.7:1.
      Accent-coloured text on paper uses --accent-text (4.8:1); the old
@@ -187,6 +198,10 @@
   --info-edge: #3f6f99;
 
   --peach: color-mix(in oklab, #ffd1b2 22%, transparent);
+
+  --grid-line: color-mix(in oklab, var(--ink) 4.5%, transparent);
+  --glass: color-mix(in oklab, var(--raised) 45%, transparent);
+  --glass-highlight: color-mix(in oklab, var(--ink) 14%, transparent);
 }
 
 @theme inline {
@@ -347,6 +362,67 @@
   opacity: 0.12;
 }
 
+/* Clouds hold back at night: only a faint, moonlit shape. */
+.scene[data-night="true"] [data-layer="clouds"] {
+  opacity: 0.45;
+}
+
+/* Particles (src/scene/Particles.tsx): a slow drift and a breath of
+   opacity, transform and opacity only. Paused off screen. */
+.scene-particle {
+  animation: scene-drift 14s var(--ease-scrub) infinite alternate;
+  opacity: 0.6;
+}
+
+.scene-particles[data-kind="fireflies"] .scene-particle {
+  animation-name: scene-firefly;
+}
+
+.scene-particles[data-paused="true"] .scene-particle {
+  animation-play-state: paused;
+}
+
+@keyframes scene-drift {
+  0% { transform: translate(0, 0); opacity: 0.2; }
+  50% { opacity: 0.65; }
+  100% { transform: translate(26px, -18px); opacity: 0.3; }
+}
+
+@keyframes scene-firefly {
+  0% { transform: translate(0, 0); opacity: 0.15; }
+  30% { opacity: 0.95; }
+  55% { opacity: 0.35; }
+  80% { opacity: 0.9; }
+  100% { transform: translate(-22px, -30px); opacity: 0.2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-particles[data-kind] .scene-particle {
+    animation: none;
+  }
+}
+
+/* No hard bottom edge: the band fades into the page's own ground, at any
+   hour, so the headline below sits in the same sky. A mask reads only
+   alpha; any opaque token will do. On the band itself, so the day and
+   night cross-fade (which captures the band) fades the masked band too. */
+.scene {
+  --scene-fade: 96px;
+  mask-image: linear-gradient(
+    to bottom,
+    var(--ink) calc(100% - var(--scene-fade)),
+    color-mix(in oklab, var(--ink) 70%, transparent) calc(100% - var(--scene-fade) * 0.55),
+    color-mix(in oklab, var(--ink) 25%, transparent) calc(100% - var(--scene-fade) * 0.2),
+    transparent
+  );
+}
+
+@media (max-width: 1023px) {
+  .scene {
+    --scene-fade: 64px;
+  }
+}
+
 /* Day, dusk and night cross-fade (src/theme/transition.ts): only the scene
    band fades, by opacity, over 1.2s. The rest of the page switches in the
    same frame as its text, so text and its ground change together and never
@@ -409,7 +485,8 @@
 }
 
 /* The draggable sun or moon draws its own focus ring, in the sky's ink. */
-.scene-body:focus-visible {
+.scene-body:focus-visible,
+.scene-body:focus:focus-visible {
   /* In the sky's ink (3:1 or better on any sky), round like the sun, not
      the browser's default blue, which is too faint on a noon sky. */
   outline: 2.5px solid var(--sky-ink);
@@ -425,7 +502,55 @@
   pointer-events: auto;
 }
 
-.egg-hotspot:focus-visible {
+/* A click or tap shows nothing: no browser ring (Chrome draws its own on a
+   focused SVG group even when it is not :focus-visible), no tap flash. The
+   ring below is for the keyboard only. */
+.egg-layer,
+.egg-hotspot,
+.scene-body {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.egg-hotspot:focus,
+.scene-body:focus {
+  outline: none;
+}
+
+/* Hover, with a fine pointer only: the prop under the cursor brightens and
+   lifts a touch. Touch gets no cue; the eggs are found by trying. */
+.scene :is(#kite, #chai-cup, #chai-kettle, #crows, #stair-door, #cricket-bat, #dish, #tv, #rickshaw) {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scene :is(#kite, #chai-cup, #chai-kettle, #crows, #stair-door, #cricket-bat, #dish, #tv, #rickshaw) {
+    transition:
+      scale var(--duration-hover) var(--ease-settle),
+      filter var(--duration-hover) var(--ease-settle);
+  }
+
+  .scene:has([data-egg="kite"]:hover) #kite,
+  .scene:has([data-egg="chai"]:hover) :is(#chai-cup, #chai-kettle),
+  .scene:has([data-egg="crows"]:hover) #crows,
+  .scene:has([data-egg="load-shedding"]:hover) #stair-door,
+  .scene:has([data-egg="cricket"]:hover) #cricket-bat,
+  .scene:has([data-egg="dish"]:hover) :is(#dish, #tv),
+  .scene:has([data-egg="rickshaw"]:hover) #rickshaw {
+    scale: 1.05;
+    filter: brightness(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene :is(#kite, #chai-cup, #chai-kettle, #crows, #stair-door, #cricket-bat, #dish, #tv, #rickshaw) {
+    transition: none;
+    scale: none;
+  }
+}
+
+.egg-hotspot:focus-visible,
+.egg-hotspot:focus:focus-visible {
   outline: 2.5px solid var(--sky-ink);
   outline-offset: 3px;
   border-radius: 10px;
@@ -437,7 +562,7 @@
 
 /* 7. Crows fly off, up and away from the headline, and come back. */
 .scene #crows {
-  transition: transform 1.2s var(--ease-scrub);
+  transition: transform 1.2s var(--ease-scrub), scale var(--duration-hover) var(--ease-settle), filter var(--duration-hover) var(--ease-settle);
 }
 
 .scene[data-crows="away"] #crows {
@@ -459,7 +584,7 @@
   transform-box: fill-box;
   transform-origin: center;
   transform: rotate(var(--dish-rot, 0deg));
-  transition: transform var(--duration-enter) var(--ease-settle);
+  transition: transform var(--duration-enter) var(--ease-settle), scale var(--duration-hover) var(--ease-settle), filter var(--duration-hover) var(--ease-settle);
 }
 
 /* 11. The rickshaw pulls up below the headline column and waits. */
@@ -472,7 +597,8 @@
 .scene [data-egg="rickshaw"] {
   transition:
     transform 3s var(--ease-settle),
-    opacity var(--duration-enter) var(--ease-settle);
+    opacity var(--duration-enter) var(--ease-settle),
+    scale var(--duration-hover) var(--ease-settle), filter var(--duration-hover) var(--ease-settle);
 }
 
 .scene[data-rickshaw="parked"] #rickshaw,
@@ -860,5 +986,54 @@
   .case-cursor__dot,
   .case-cursor__label {
     transition: opacity 150ms ease-out;
+  }
+}
+
+/* ---- The hero's ground (src/components/home/Hero.tsx) -----------------
+   A faint static grid behind the band and the text: 48px cells drawn by an
+   SVG tile used as a mask over the --grid-line colour, fading out toward
+   the sides and the bottom. Nothing animates it. */
+.hero-grid {
+  background: var(--grid-line);
+  mask-image:
+    url("./assets/hero/grid-48.svg"),
+    radial-gradient(ellipse 60% 70% at 50% 35%, var(--ink) 35%, transparent 100%);
+  mask-size: 48px 48px, 100% 100%;
+  mask-repeat: repeat, no-repeat;
+  mask-position: center top, center;
+  mask-composite: intersect;
+}
+
+/* Stat cards: glass on a soft colour tone. The tone is two static radial
+   gradients from the palette (already soft, nothing to blur at run time);
+   the cards blur what is behind them with a small backdrop-filter, on
+   these few small cards only. */
+.stats-tone {
+  background:
+    radial-gradient(closest-side at 30% 55%, color-mix(in oklab, var(--accent) 22%, transparent), transparent),
+    radial-gradient(closest-side at 72% 45%, color-mix(in oklab, var(--info) 16%, transparent), transparent);
+}
+
+.glass-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(12px) saturate(1.2);
+  transition: transform var(--duration-hover) var(--ease-settle);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glass-card:hover {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-card {
+    transition: none;
+  }
+
+  .glass-card:hover {
+    transform: none;
   }
 }

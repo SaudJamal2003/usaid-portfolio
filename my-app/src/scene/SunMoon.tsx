@@ -150,3 +150,61 @@ export function EidGreeting({ track }: { track: BodyTrack }) {
     </svg>
   )
 }
+
+/* The light's path across the water: a soft column under the sun or the
+   moon, on the sea between the towers, broken into a few glints. Between
+   the sea and the skyline, so the towers stand in front of it. Static
+   apart from following the light; the blur is baked into its filter. */
+export function SeaGlint({ track }: { track: BodyTrack }) {
+  const { t } = useTheme()
+  const { x, y, night } = bodyPosition(t, track)
+  // Brightest when the light is low over the water.
+  const low = Math.max(0, Math.min(1, (y - track.zenith) / (track.horizon - track.zenith)))
+  const strength = Math.min(1, (night ? 0.7 : 0.5) + low * 0.4)
+  const glints = [
+    [322, 0.6, 1],
+    [329, 0.9, 0.85],
+    [337, 1.2, 0.9],
+    [346, 1.5, 0.75],
+    [356, 1.8, 0.7],
+    [367, 2.1, 0.6],
+    [379, 2.5, 0.5],
+  ]
+  return (
+    <svg viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
+      <defs>
+        <linearGradient id="scene-glint-column" x1="0" y1="318" x2="0" y2="410" gradientUnits="userSpaceOnUse">
+          <stop offset="0" style={{ stopColor: 'var(--scene-sun)', stopOpacity: 0.9 }} />
+          <stop offset="1" style={{ stopColor: 'var(--scene-sun)', stopOpacity: 0 }} />
+        </linearGradient>
+        <filter id="scene-glint-blur" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="3.2" />
+        </filter>
+      </defs>
+      <g opacity={strength} filter="url(#scene-glint-blur)">
+        <path d={`M${x - 20} 319L${x + 20} 319L${x + 56} 410L${x - 56} 410z`} fill="url(#scene-glint-column)" opacity={0.6} />
+        {glints.map(([gy, spread, o]) => (
+          <rect key={gy} x={x - 22 * spread} y={gy} width={44 * spread} height={1.3} rx={0.65} style={{ fill: 'var(--scene-sun)' }} opacity={o} />
+        ))}
+      </g>
+    </svg>
+  )
+}
+
+/* The same light along the roofs: a low, wide wash in the light's colour
+   centred under it, so the roof line nearest the sun or moon catches it. */
+export function RoofLight({ track }: { track: BodyTrack }) {
+  const { t } = useTheme()
+  const { x, night } = bodyPosition(t, track)
+  return (
+    <svg viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true" className="pointer-events-none absolute inset-0 size-full">
+      <defs>
+        <radialGradient id="scene-roof-light">
+          <stop offset="0" style={{ stopColor: 'var(--scene-sun)', stopOpacity: night ? 0.16 : 0.24 }} />
+          <stop offset="1" style={{ stopColor: 'var(--scene-sun)', stopOpacity: 0 }} />
+        </radialGradient>
+      </defs>
+      <ellipse cx={x - 120} cy={430} rx={560} ry={70} fill="url(#scene-roof-light)" />
+    </svg>
+  )
+}

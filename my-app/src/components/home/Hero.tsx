@@ -5,6 +5,7 @@ import { ActionLink } from '../shared/ActionLink'
 import { HeroNote } from './hero/HeroNote'
 import { useWordRotation } from './useWordRotation'
 import { Scene } from '../../scene/Scene'
+import { ProofStrip } from './ProofStrip'
 
 const NOTES = hero.words.map((w) => w.note)
 
@@ -52,14 +53,17 @@ export function Hero() {
        1600 x 448 in shape on desktops (345px tall at 1280 wide, 390px from
        1440 up, where the column stops growing), 260px on phones. The text
        sits below it on the page's own ground, centred: the greeting with the
-       portrait chip, one sentence, the two actions. All of it is inside
-       1280 x 800 without scrolling. */
-    <section id="home" className="relative w-full">
+       portrait chip, one sentence, the two actions, then the stats. The
+       greeting and actions are inside 1280 x 800 without scrolling.
+
+       The band has no bottom edge: it fades into the page (index.css,
+       .scene), over a faint static grid that runs behind the band and the
+       text (.hero-grid), so the text sits in the same sky. */
+    <section id="home" className="relative isolate w-full pb-4">
+      <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0 -z-10" />
       <div className="mx-auto w-full max-w-[1440px] px-4 sm:px-6">
-        {/* The hairline keeps the band's edge where a night roof meets the
-            dark page. */}
-        <div className="relative h-[260px] rounded-panel outline-1 -outline-offset-1 outline-hairline lg:aspect-[1600/448] lg:h-auto lg:min-h-[260px]">
-          <Scene className="absolute inset-0 rounded-panel" />
+        <div className="relative h-[260px] lg:aspect-[1600/448] lg:h-auto lg:min-h-[260px]">
+          <Scene className="absolute inset-0 rounded-t-panel" />
         </div>
       </div>
 
@@ -91,6 +95,8 @@ export function Hero() {
           </ActionLink>
         </div>
       </div>
+
+      <ProofStrip />
     </section>
   )
 }

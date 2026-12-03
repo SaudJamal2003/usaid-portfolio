@@ -4,6 +4,7 @@
   <defs>
     <linearGradient id="scene-haze-far" x1="0" y1="230" x2="0" y2="470" gradientUnits="userSpaceOnUse">
       <stop offset="0" style="stop-color: var(--scene-sky-horizon); stop-opacity: 0"/>
+      <stop offset="0.5" style="stop-color: var(--scene-sky-horizon); stop-opacity: 0.32"/>
       <stop offset="0.75" style="stop-color: var(--scene-sky-horizon); stop-opacity: 0.5"/>
       <stop offset="1" style="stop-color: var(--scene-sky-horizon); stop-opacity: 0.55"/>
     </linearGradient>

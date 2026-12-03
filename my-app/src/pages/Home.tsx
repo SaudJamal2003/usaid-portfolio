@@ -1,6 +1,5 @@
 import { Hero } from "../components/home/Hero";
 import { Experience } from "../components/shared/Experience";
-import { ProofStrip } from "../components/home/ProofStrip";
 import { Testimonials } from "../components/home/Testimonials";
 import { SiteFooter } from "../components/layout/SiteFooter";
 import { SiteHeader } from "../components/layout/SiteHeader";
@@ -17,11 +16,9 @@ export function Home() {
       <div className="bg-bg font-sans text-ink antialiased">
         <main className="relative">
           <SiteHeader />
-          {/* The rooftop scene is a band under the header; the text sits below it. */}
+          {/* The rooftop scene is a band under the header; the text and the
+              stats sit below it. */}
           <Hero />
-          <div className={COLUMN}>
-            <ProofStrip />
-          </div>
           {/* Outside the column: the case study carousel runs full-bleed. */}
           <Work />
           <div className={COLUMN}>

@@ -1,10 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-skyline-clifton">
   <!-- Far plane: low city to the left, Clifton's towers on the sea to the
-       right, one landmark tower with a crown and spire. Few, broad shapes,
+       right, one landmark tower with a crown and spire. A gap is left
+       right of the landmark (x 1246 to 1350), where the sun sets and the
+       moon rides, so their path on the water shows. Few, broad shapes,
        pre-blurred here in the file (static: nothing animates the blur). -->
   <defs>
     <filter id="scene-far-blur" x="-4%" y="-20%" width="108%" height="140%">
       <feGaussianBlur stdDeviation="2.6"/>
+    </filter>
+    <filter id="scene-far-blur-soft" x="-4%" y="-10%" width="108%" height="120%">
+      <feGaussianBlur stdDeviation="0.7"/>
     </filter>
   </defs>
   <g fill="currentColor" filter="url(#scene-far-blur)">
@@ -13,13 +18,71 @@
     <rect x="990" y="266" width="44" height="150"/>
     <rect x="1050" y="244" width="62" height="172"/>
     <rect x="1128" y="286" width="48" height="130"/>
-    <rect x="1190" y="236" width="64" height="180"/>
-    <rect x="1272" y="196" width="56" height="220"/>
-    <rect x="1280" y="178" width="40" height="20"/>
-    <rect x="1296" y="140" width="8" height="40"/>
-    <rect x="1346" y="258" width="54" height="158"/>
+    <rect x="1190" y="196" width="56" height="220"/>
+    <rect x="1350" y="258" width="54" height="158"/>
     <rect x="1414" y="226" width="66" height="190"/>
     <rect x="1496" y="276" width="60" height="140"/>
     <rect x="1566" y="304" width="60" height="112"/>
+    <rect x="1198" y="178" width="40" height="20"/>
+    <rect x="1214" y="140" width="8" height="40"/>
+  </g>
+  <!-- Lit windows, a sparse few per tower: dark by day, warm at dusk and
+       night, softened like the rest of the far plane. -->
+  <g id="tower-windows" filter="url(#scene-far-blur-soft)" style="fill: var(--scene-window); opacity: calc(var(--scene-window-alpha) * 0.75)">
+    <rect x="942" y="314" width="4" height="5"/>
+    <rect x="962" y="314" width="4" height="5"/>
+    <rect x="952" y="328" width="4" height="5"/>
+    <rect x="932" y="342" width="4" height="5"/>
+    <rect x="952" y="342" width="4" height="5"/>
+    <rect x="962" y="342" width="4" height="5"/>
+    <rect x="952" y="356" width="4" height="5"/>
+    <rect x="1008" y="280" width="4" height="5"/>
+    <rect x="1008" y="294" width="4" height="5"/>
+    <rect x="1018" y="294" width="4" height="5"/>
+    <rect x="1008" y="336" width="4" height="5"/>
+    <rect x="1018" y="336" width="4" height="5"/>
+    <rect x="1058" y="286" width="4" height="5"/>
+    <rect x="1088" y="286" width="4" height="5"/>
+    <rect x="1058" y="300" width="4" height="5"/>
+    <rect x="1098" y="328" width="4" height="5"/>
+    <rect x="1078" y="356" width="4" height="5"/>
+    <rect x="1058" y="370" width="4" height="5"/>
+    <rect x="1068" y="370" width="4" height="5"/>
+    <rect x="1088" y="370" width="4" height="5"/>
+    <rect x="1156" y="300" width="4" height="5"/>
+    <rect x="1146" y="342" width="4" height="5"/>
+    <rect x="1136" y="370" width="4" height="5"/>
+    <rect x="1198" y="224" width="4" height="5"/>
+    <rect x="1218" y="238" width="4" height="5"/>
+    <rect x="1238" y="238" width="4" height="5"/>
+    <rect x="1198" y="252" width="4" height="5"/>
+    <rect x="1238" y="252" width="4" height="5"/>
+    <rect x="1198" y="266" width="4" height="5"/>
+    <rect x="1208" y="266" width="4" height="5"/>
+    <rect x="1218" y="266" width="4" height="5"/>
+    <rect x="1238" y="266" width="4" height="5"/>
+    <rect x="1218" y="280" width="4" height="5"/>
+    <rect x="1208" y="294" width="4" height="5"/>
+    <rect x="1208" y="308" width="4" height="5"/>
+    <rect x="1218" y="308" width="4" height="5"/>
+    <rect x="1218" y="322" width="4" height="5"/>
+    <rect x="1198" y="336" width="4" height="5"/>
+    <rect x="1218" y="336" width="4" height="5"/>
+    <rect x="1368" y="300" width="4" height="5"/>
+    <rect x="1378" y="300" width="4" height="5"/>
+    <rect x="1378" y="370" width="4" height="5"/>
+    <rect x="1442" y="268" width="4" height="5"/>
+    <rect x="1452" y="268" width="4" height="5"/>
+    <rect x="1422" y="282" width="4" height="5"/>
+    <rect x="1422" y="296" width="4" height="5"/>
+    <rect x="1432" y="296" width="4" height="5"/>
+    <rect x="1462" y="324" width="4" height="5"/>
+    <rect x="1452" y="352" width="4" height="5"/>
+    <rect x="1422" y="366" width="4" height="5"/>
+    <rect x="1544" y="290" width="4" height="5"/>
+    <rect x="1544" y="360" width="4" height="5"/>
+    <rect x="1504" y="374" width="4" height="5"/>
+    <rect x="1524" y="374" width="4" height="5"/>
+    <rect x="1544" y="374" width="4" height="5"/>
   </g>
 </svg>

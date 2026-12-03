@@ -85,14 +85,19 @@ export const experience: ExperienceEntry[] = [
 
 /* ----------------------------------------------------------- proof (ph. 2) */
 
-export type ProofFigure = { value: string; label: string }
+export type ProofFigure = { value: number; suffix?: string; label: string }
 
-export const proof: (ProofFigure | Todo)[] = [
-  { value: '28,000+', label: 'QuickPass downloads' },
-  { value: '500+', label: 'societies using QuickPass' },
-  todo('products shipped, as a figure'),
-  todo('years designing, as a figure'),
-]
+/* The hero's stats. Typed figures only where Usaid has given them; the rest
+   are counted from the site itself in ProofStrip (companies in Experience,
+   case studies on the site), so they can never drift from what is shown. */
+export const proof = {
+  // Usaid is confirming these two.
+  quickPassDownloads: { value: 28000, suffix: '+', label: 'QuickPass downloads' } as ProofFigure,
+  quickPassSocieties: { value: 500, suffix: '+', label: 'societies using QuickPass' } as ProofFigure,
+  /** The year Usaid started designing, like 2019. Hidden until given;
+      the figure is then counted from it. */
+  designingSince: todo('the year you started designing, like 2019') as number | Todo,
+}
 
 /* ------------------------------------------------------------ hero (ph. 2) */
 

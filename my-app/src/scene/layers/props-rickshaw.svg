@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 560" preserveAspectRatio="xMidYMax slice" id="layer-props-rickshaw">
+  <!-- On the street, raised clear of the band's bottom fade. -->
   <g id="rickshaw-lane">
     <g id="rickshaw" fill="currentColor">
-      <path d="M1240 546v-26c0-10 8-18 18-18h52c14 0 24 10 28 22l6 22z"/>
-      <circle cx="1256" cy="548" r="8"/>
-      <circle cx="1330" cy="548" r="8"/>
+      <path d="M1240 510v-26c0-10 8-18 18-18h52c14 0 24 10 28 22l6 22z"/>
+      <circle cx="1256" cy="512" r="8"/>
+      <circle cx="1330" cy="512" r="8"/>
     </g>
   </g>
 </svg>

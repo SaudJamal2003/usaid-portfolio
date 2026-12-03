@@ -1,5 +1,6 @@
 import { useMemo, useRef } from 'react'
 import skySvg from './layers/sky.svg?raw'
+import cloudsSvg from './layers/clouds.svg?raw'
 import seaSvg from './layers/sea.svg?raw'
 import skylineSvg from './layers/skyline-clifton.svg?raw'
 import hazeFarSvg from './layers/haze-far.svg?raw'
@@ -17,7 +18,8 @@ import rickshawSvg from './layers/props-rickshaw.svg?raw'
 import { useTheme } from '../theme/context'
 import { BODY_TRACK, BODY_TRACK_COMPACT, fitTrack, paletteVars } from '../theme/timeOfDay'
 import { useCompact, useSceneFit } from './layout'
-import { EidGreeting, SunMoon } from './SunMoon'
+import { EidGreeting, RoofLight, SeaGlint, SunMoon } from './SunMoon'
+import { Particles } from './Particles'
 import { WeatherCanvas } from './weather/WeatherCanvas'
 import { WeatherVeils } from './weather/WeatherVeils'
 import { SceneEggs } from '../eggs/scene/SceneEggs'
@@ -30,13 +32,16 @@ import { SceneEggs } from '../eggs/scene/SceneEggs'
    engine sets that colour per layer from the time-of-day palette.
 
    Three depth planes, paler and softer toward the back:
-   - far: sky, sun or moon (the one light source, with its glow), sea and
-     the Clifton skyline, pre-blurred in their own files;
+   - far: sky, sun or moon (the one light source, with its glow), soft
+     clouds, the sea with the light's path across it, and the Clifton
+     skyline, pre-blurred in their own files;
    - middle: the neighbourhood's rooftops;
    - near: the three roofs, the chai roof in the middle as the focal point,
-     and the props, darkest and sharpest.
+     and the props, darkest and sharpest, with the light washing along
+     the roof line.
    Haze in the horizon colour sits between the planes, and a static grain
-   lies over the whole band. Weather particles fall between far and middle,
+   lies over the whole band. A few particles (dust by day, fireflies at
+   night) drift over the roofs. Weather particles fall between far and middle,
    the weather veils over everything. */
 
 function Layer({ svg, color, id }: { svg: string; color: string; id: string }) {
@@ -98,16 +103,20 @@ function LiveScene({ className }: { className: string }) {
       <div ref={frameRef} className="scene-frame">
         <Layer id="sky" svg={skySvg} color="var(--scene-sky-top)" />
         <SunMoon track={track} />
+        <Layer id="clouds" svg={cloudsSvg} color="var(--scene-sky-horizon)" />
         <Layer id="sea" svg={seaSvg} color="var(--scene-sea)" />
+        <SeaGlint track={track} />
         <Layer id="skyline-clifton" svg={skylineSvg} color="var(--scene-skyline)" />
         <Layer id="haze-far" svg={hazeFarSvg} color="var(--scene-sky-horizon)" />
         <WeatherCanvas />
         <Layer id="rooftops-far" svg={roofFarSvg} color="var(--scene-roof-far)" />
         <Layer id="haze-near" svg={hazeNearSvg} color="var(--scene-sky-horizon)" />
         <Layer id="rooftops-near" svg={roofNearSvg} color="var(--scene-roof-near)" />
+        <RoofLight track={track} />
         {PROPS.map((svg, i) => (
           <Layer key={i} id={`props-${i}`} svg={svg} color="var(--scene-props)" />
         ))}
+        <Particles />
         <WeatherVeils />
         <div aria-hidden="true" className="scene-grain pointer-events-none absolute inset-0" />
         <EidGreeting track={track} />

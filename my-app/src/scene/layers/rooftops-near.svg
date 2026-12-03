@@ -11,7 +11,7 @@
   </g>
   <g fill="currentColor">
     <path d="M548 560V440h12v-8h460v8h12v120z"/>
-    <rect x="-20" y="528" width="1640" height="32"/>
+    <rect x="-20" y="514" width="1640" height="46"/>
   </g>
   <!-- The lit edge: the focal roof's parapet catching the light. -->
   <rect x="560" y="432" width="460" height="2.5" style="fill: var(--scene-sun); opacity: 0.55"/>
