@@ -70,7 +70,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     if (dev.weather) loaded.weather = { ...loaded.weather, [periodOf(dev.weather)]: dev.weather }
     return loaded
   })
-  const [live, setLive] = useState(liveHour)
+  // Pre-rendering at build time pins noon, so the static HTML never depends
+  // on when the site was built; the visitor's clock takes over on load.
+  const [live, setLive] = useState(() => (import.meta.env.SSR ? 12 : liveHour()))
   const [manualT, setManualT] = useState<number | null>(dev.t ?? null)
 
   // The live clock, a tick a minute, paused while the tab is hidden.

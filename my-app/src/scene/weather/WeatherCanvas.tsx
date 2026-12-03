@@ -9,7 +9,7 @@ import type { Weather } from '../../theme/weather'
    - Text on the sky ([data-sky-text], [data-sky-zone]) is kept clear: no
      particle is drawn inside it, and lightning is a glow out over the sea
      that has faded away before it reaches the headline.
-   - Capped counts, devicePixelRatio capped at 2.
+   - Capped counts, devicePixelRatio capped at 2, 30 fps on phones.
    - Runs only while visible on screen and the tab is visible.
    - prefers-reduced-motion: one still frame, no flashes. */
 
@@ -32,6 +32,9 @@ const STARS: Star[] = (() => {
   const r = rand(11)
   return Array.from({ length: 140 }, () => ({ x: r() * SCENE_W, y: r() * 320, r: 0.6 + r() * 1.2, phase: r() * Math.PI * 2 }))
 })()
+
+/** Where the canvas is capped at 30 frames a second. */
+const PHONE_QUERY = '(pointer: coarse), (max-width: 1023px)'
 
 const HAS_PARTICLES: Weather[] = ['monsoon', 'storm', 'starry', 'chaand-raat']
 
@@ -164,11 +167,18 @@ export function WeatherCanvas() {
 
     // A task on the site's shared animation loop: it draws while the canvas
     // is on screen and the tab is visible, and goes dormant otherwise.
+    // On phones and tablets the canvas paints at most 30 times a second:
+    // rain still reads as rain, and the GPU does half the work.
+    const minGap = window.matchMedia(PHONE_QUERY).matches ? 1000 / 30 - 2 : 0
+    let drawn = 0
     let onScreen = true
     const running = () => onScreen && document.visibilityState === 'visible' && !reduced
     const task = addFrameTask((now) => {
       if (!running()) return false
-      draw(now)
+      if (now - drawn >= minGap) {
+        drawn = now
+        draw(now)
+      }
       return true
     })
     const start = () => {

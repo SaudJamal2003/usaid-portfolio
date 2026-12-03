@@ -188,7 +188,11 @@ function Clock() {
   const overridden = manual || mode !== 'auto'
   return (
     <div className="flex items-center gap-1">
-      <p className="whitespace-nowrap px-3 text-[15px] leading-5 text-ink-2 tabular-nums" aria-live="polite">
+      {/* Pre-rendered pages keep the clock's room but not the build's time. */}
+      <p
+        className={`whitespace-nowrap px-3 text-[15px] leading-5 text-ink-2 tabular-nums ${import.meta.env.SSR ? 'invisible' : ''}`}
+        aria-live="polite"
+      >
         {manual ? `Showing ${formatHour(t)}` : `${karachiTime(now)} in Karachi, ${karachiStatus(now)}`}
       </p>
       {overridden && (
@@ -215,6 +219,8 @@ function Avatar() {
   return (
     <a href="/" onClick={(e) => handleLinkClick(e, '/')} aria-label="Home" className={`${ITEM} px-1.5`}>
       <picture>
+        {/* The hero portrait's own files: already loaded, not a second copy. */}
+        {sources && <source srcSet={sources.avif} type="image/avif" />}
         {sources && <source srcSet={sources.webp} type="image/webp" />}
         <img src={src} alt="" width={32} height={32} className="size-8 rounded-full bg-surface object-cover object-top" />
       </picture>
@@ -238,8 +244,20 @@ function useDayNightShortcut() {
   })
 }
 
+/* W opens (or closes) the weather menu on whichever dock is on screen, with
+   focus on its first option, so eggs 3 and 4 are a few keys away. */
+function useWeatherShortcut() {
+  useKeyShortcut('w', () => {
+    const shown = [...document.querySelectorAll<HTMLElement>('[data-egg="weather"]')].find(
+      (el) => el.getClientRects().length > 0,
+    )
+    shown?.click()
+  })
+}
+
 export function Dock() {
   useDayNightShortcut()
+  useWeatherShortcut()
   const content = useContent()
   const caseStudies = content?.projects.filter((p) => p.caseStudySlug).length ?? 1
   const whatsapp = filled(contact.whatsapp)

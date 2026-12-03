@@ -1,5 +1,5 @@
 import { useContent } from '../../content/context'
-import teaser from '../../assets/figma/work-teaser.png'
+import teaser from '../../assets/figma/work-teaser.webp'
 import cricpr from '../../assets/figma/work-cricpr.png'
 import karoCar from '../../assets/figma/work-karo-car.png'
 import shukarHai from '../../assets/figma/work-shukar-hai.png'
@@ -87,7 +87,7 @@ export function Work() {
       <CaseStudyCarousel projects={projects} />
 
       <div className="mt-10 flex flex-col items-center justify-center gap-[20px] px-4 sm:px-6 lg:mt-[60px]">
-        <img src={teaser} alt="" className="h-[162px] w-[165px] object-contain mix-blend-multiply" />
+        <img src={teaser} alt="" loading="lazy" decoding="async" className="ink-drawing h-[162px] w-[165px] object-contain mix-blend-multiply" />
         <p className="text-center font-display text-[clamp(32px,3.9vw,56px)] leading-[1.119] tracking-[-0.05em] text-ink">
           New cases are on the way,
           <br />

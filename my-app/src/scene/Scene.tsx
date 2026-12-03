@@ -47,11 +47,25 @@ function Layer({ svg, color, id }: { svg: string; color: string; id: string }) {
 const PROPS = [waterTankSvg, stairDoorSvg, dishTvSvg, chaiSvg, washingLineSvg, crowsWireSvg, kiteSvg, rickshawSvg]
 
 export function Scene({ className = '' }: { className?: string }) {
+  // Pre-rendered pages (scripts/prerender.mjs) get the empty band: the art
+  // and its colours depend on the visitor's clock and arrive with the app.
+  if (import.meta.env.SSR) return <SceneBand className={className} />
+  return <LiveScene className={className} />
+}
+
+const sceneClass = (className: string) =>
+  `scene overflow-hidden ${/\b(absolute|fixed|sticky)\b/.test(className) ? '' : 'relative'} ${className}`
+
+function SceneBand({ className }: { className: string }) {
+  return <div className={sceneClass(className)} role="presentation" />
+}
+
+function LiveScene({ className }: { className: string }) {
   const { palette, weather, night } = useTheme()
   const vars = useMemo(() => paletteVars(palette), [palette])
-  const rootRef = useRef<HTMLDivElement>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
   const compact = useCompact()
-  const { scale, top } = useSceneFit(rootRef)
+  const { scale, top } = useSceneFit(frameRef)
   // The sun's track for this layout, its peak kept below the header.
   const track = useMemo(
     () => fitTrack(compact ? BODY_TRACK_COMPACT : BODY_TRACK, scale, top, HEADER_PX),
@@ -60,10 +74,9 @@ export function Scene({ className = '' }: { className?: string }) {
 
   return (
     <div
-      ref={rootRef}
       // Positioned by the caller (the hero pins it behind its content);
       // relative only when no position is given.
-      className={`scene overflow-hidden ${/\b(absolute|fixed|sticky)\b/.test(className) ? '' : 'relative'} ${className}`}
+      className={sceneClass(className)}
       style={vars}
       data-weather={weather}
       data-night={night}
@@ -71,19 +84,24 @@ export function Scene({ className = '' }: { className?: string }) {
       // eggs); those carry their own labels.
       role="presentation"
     >
-      <Layer id="sky" svg={skySvg} color="var(--scene-sky-top)" />
-      <SunMoon track={track} />
-      <Layer id="sea" svg={seaSvg} color="var(--scene-sea)" />
-      <Layer id="skyline-clifton" svg={skylineSvg} color="var(--scene-skyline)" />
-      <WeatherCanvas />
-      <Layer id="rooftops-far" svg={roofFarSvg} color="var(--scene-roof-far)" />
-      <Layer id="rooftops-near" svg={roofNearSvg} color="var(--scene-roof-near)" />
-      {PROPS.map((svg, i) => (
-        <Layer key={i} id={`props-${i}`} svg={svg} color="var(--scene-props)" />
-      ))}
-      <WeatherVeils />
-      <EidGreeting track={track} />
-      <SceneEggs />
+      {/* The frame: full width, except on ultrawide screens, where it stops
+          at 1600 x 512 (so at most 48 units of sky are cropped) and its sides
+          fade into the sky colour behind it (index.css, .scene-frame). */}
+      <div ref={frameRef} className="scene-frame">
+        <Layer id="sky" svg={skySvg} color="var(--scene-sky-top)" />
+        <SunMoon track={track} />
+        <Layer id="sea" svg={seaSvg} color="var(--scene-sea)" />
+        <Layer id="skyline-clifton" svg={skylineSvg} color="var(--scene-skyline)" />
+        <WeatherCanvas />
+        <Layer id="rooftops-far" svg={roofFarSvg} color="var(--scene-roof-far)" />
+        <Layer id="rooftops-near" svg={roofNearSvg} color="var(--scene-roof-near)" />
+        {PROPS.map((svg, i) => (
+          <Layer key={i} id={`props-${i}`} svg={svg} color="var(--scene-props)" />
+        ))}
+        <WeatherVeils />
+        <EidGreeting track={track} />
+        <SceneEggs />
+      </div>
     </div>
   )
 }

@@ -34,9 +34,10 @@ const ACCENTS = ['#6a2a0c', '#ffc4a6', '#b4501f']
 const COMFORT = 4.7
 
 function backgrounds(p: Palette, weather: Weather): RGB[] {
-  const style = getComputedStyle(document.documentElement)
+  // No stylesheet while pre-rendering at build time; the result is unused.
+  const style = import.meta.env.SSR ? null : getComputedStyle(document.documentElement)
   const overlays = (WEATHER_OVERLAYS[weather] ?? []).map((o) => ({
-    rgb: parseHex(style.getPropertyValue(o.color)) ?? ([128, 128, 128] as RGB),
+    rgb: parseHex(style?.getPropertyValue(o.color) ?? '') ?? ([128, 128, 128] as RGB),
     alpha: o.alpha,
   }))
   return TEXT_ZONE.map((s) => overlays.reduce((bg, o) => over(o.rgb, o.alpha(s), bg), skyAt(p, s)))

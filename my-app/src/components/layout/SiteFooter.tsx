@@ -209,7 +209,7 @@ export function SiteFooter() {
                   <span className="text-[16px] font-medium leading-6 text-ink underline-offset-4 group-hover:underline">
                     {object.label}
                   </span>
-                  {object.note && <span className="text-[14px] leading-5 text-ink-3">{object.note}</span>}
+                  {object.note && <span className="text-[14px] leading-5 text-ink-2">{object.note}</span>}
                 </span>
               </>
             )
@@ -241,7 +241,9 @@ export function SiteFooter() {
         </ul>
 
         <p className="mt-6 text-[14px] leading-5 text-ink-3 tabular-nums">
-          Last updated {BUILT_LABEL}. {time} in Karachi.
+          Last updated {BUILT_LABEL}.{' '}
+          {/* Pre-rendered pages keep the room but not the build's time. */}
+          <span className={import.meta.env.SSR ? 'invisible' : undefined}>{time} in Karachi.</span>
         </p>
       </div>
     </footer>

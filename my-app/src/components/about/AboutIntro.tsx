@@ -1,4 +1,4 @@
-import note from '../../assets/figma/about-note.png'
+import note from '../../assets/figma/about-note.webp'
 
 const BIO = `I'm a UX Designer who loves turning confusion into clarity and friction into flow. I combine research, empathy, and systems thinking to create products people don't have to fight with.  Because the best interface isn't the one with the most animations. It's the one users never have to think about.`
 
@@ -7,7 +7,7 @@ const BIO = `I'm a UX Designer who loves turning confusion into clarity and fric
    531×477, which is why the two columns need no gap between them. */
 export function AboutIntro() {
   return (
-    <section id="home" className="mt-[185px] px-6 lg:ps-[100px] lg:pe-0">
+    <section id="home" className="mt-[184px] px-6 lg:ps-[100px] lg:pe-0">
       <div className="flex flex-col items-start gap-16 lg:flex-row lg:items-start lg:gap-0">
         <div className="flex w-full flex-col gap-[20px] font-display font-medium lg:w-[759px]">
           <h1 className="text-[clamp(38px,4.3vw,62px)] leading-[1.419] tracking-[-0.0323em] text-ink">

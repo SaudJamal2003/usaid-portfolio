@@ -1,9 +1,10 @@
 import { useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useContent } from '../../content/context'
 import type { CmsMentor } from '../../content/types'
-import mentorMain from '../../assets/figma/mentor-main.png'
-import mentorSecond from '../../assets/figma/mentor-polaroid-2.png'
-import mentorThird from '../../assets/figma/mentor-polaroid-1.png'
+import { optimisedSources } from '../../content/media'
+import mentorMain from '../../assets/figma/mentor-main.webp'
+import mentorSecond from '../../assets/figma/mentor-polaroid-2.webp'
+import mentorThird from '../../assets/figma/mentor-polaroid-1.webp'
 import underline from '../../assets/figma/mentor-underline.svg'
 
 type Mentor = {
@@ -93,10 +94,23 @@ function Chevron({ back }: { back?: boolean }) {
   )
 }
 
+/* A mentor photo: the snapshot's AVIF or WebP copy where there is one
+   (a tenth of the PNG's weight), the original otherwise. */
+function Photo({ src, alt }: { src: string; alt: string }) {
+  const sources = optimisedSources(src)
+  return (
+    <picture>
+      {sources && <source srcSet={sources.avif} type="image/avif" />}
+      {sources && <source srcSet={sources.webp} type="image/webp" />}
+      <img src={src} alt={alt} loading="lazy" decoding="async" className="size-full object-cover" />
+    </picture>
+  )
+}
+
 function PrimaryCard({ mentor }: { mentor: Mentor }) {
   return (
-    <div className="size-full overflow-hidden rounded-[30px] border-4 border-[rgba(250,250,250,0.93)] shadow-[0_4px_24px_0_rgba(0,0,0,0.4)]">
-      <img src={mentor.photo} alt={mentor.name} className="size-full object-cover" />
+    <div className="size-full overflow-hidden rounded-[30px] border-4 border-photo-border shadow-photo">
+      <Photo src={mentor.photo} alt={mentor.name} />
     </div>
   )
 }
@@ -235,16 +249,16 @@ export function Mentors() {
   return (
     <section className="mt-[100px] px-6">
       <div className="mx-auto flex w-full max-w-[1288px] flex-col gap-16 lg:grid lg:grid-cols-[524px_724px] lg:gap-[40px]">
-        <div className="lg:pt-[15.9px]">
+        <div className="lg:pt-4">
           <h2 className="max-w-[467px] font-display text-[clamp(36px,3.9vw,56px)] leading-[1.119] tracking-[-0.0536em] text-ink">
              The Mentors <br /> Behind My Growth
           </h2>
-          <img src={underline} alt="" className="-mt-[9px] h-[29px] w-[363px] max-w-full" />
+          <img src={underline} alt="" loading="lazy" decoding="async" className="-mt-[9px] h-[29px] w-[363px] max-w-full" />
 
           {/* Every mentor's copy stacked into one grid cell, the way TypingWord
               pre-sizes its box: the column takes the height of the longest
               tribute once and never reflows as the carousel moves. */}
-          <div ref={textRef} className="mt-[83px] grid">
+          <div ref={textRef} className="mt-[84px] grid">
             {MENTORS.map((mentor, position) => {
               const current = position === index
               return (
@@ -272,7 +286,7 @@ export function Mentors() {
           <div className="origin-top scale-[0.42] sm:scale-[0.6] lg:scale-100">
             <div className="relative shrink-0" style={{ width: STAGE.width, height: STAGE.height }}>
               <div
-                className="absolute z-30 flex gap-[15px]"
+                className="absolute z-30 flex gap-4"
                 style={{ right: STAGE.width - (PREVIEW.left + PREVIEW.width), top: 8 }}
               >
                 <button
@@ -311,10 +325,10 @@ export function Mentors() {
                 type="button"
                 onClick={() => go(1)}
                 aria-label={`Show ${preview.name}`}
-                className="absolute z-40 overflow-hidden rounded-[30px] border-4 border-[rgba(250,250,250,0.93)] shadow-[0_4px_24px_0_rgba(0,0,0,0.25)]"
+                className="absolute z-40 overflow-hidden rounded-[30px] border-4 border-photo-border shadow-photo-lifted"
                 style={PREVIEW}
               >
-                <img src={preview.photo} alt="" className="size-full object-cover" />
+                <Photo src={preview.photo} alt="" />
               </button>
             </div>
           </div>

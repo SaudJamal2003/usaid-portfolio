@@ -102,7 +102,6 @@ export function SunMoon({ track }: { track: BodyTrack }) {
       >
         {/* A generous invisible hit area around the disc. */}
         <circle cx={x} cy={y} r={BODY_HIT_RADIUS} fill="transparent" />
-        <circle className="scene-body-ring" cx={x} cy={y} r={SIZE * 0.42} fill="none" strokeWidth="3" />
         <svg
           x={x - SIZE / 2}
           y={y - SIZE / 2}

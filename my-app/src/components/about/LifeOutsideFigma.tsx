@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react'
-import camera from '../../assets/figma/life-camera.png'
-import photoCricket from '../../assets/figma/life-cricket.png'
-import photoKashmir from '../../assets/figma/life-kashmir.png'
-import photoMusic from '../../assets/figma/life-music.png'
-import photoPadel from '../../assets/figma/life-padel.png'
-import photoTrophy from '../../assets/figma/life-trophy.png'
+import camera from '../../assets/figma/life-camera.webp'
+import photoCricket from '../../assets/figma/life-cricket.webp'
+import photoKashmir from '../../assets/figma/life-kashmir.webp'
+import photoMusic from '../../assets/figma/life-music.webp'
+import photoPadel from '../../assets/figma/life-padel.webp'
+import photoTrophy from '../../assets/figma/life-trophy.webp'
 import playIcon from '../../assets/figma/play-bold.svg'
 import frame from '../../assets/figma/polaroid-frame.svg'
 import frameSmall from '../../assets/figma/polaroid-frame-small.svg'
@@ -173,12 +173,16 @@ function PolaroidCard({
       <img
         src={card.frame}
         alt=""
+        loading="lazy"
+        decoding="async"
         draggable={false}
         className="absolute inset-0 size-full drop-shadow-[0_4px_12px_rgba(0,0,0,0.12)]"
       />
       <img
         src={card.photo}
         alt={card.alt}
+        loading="lazy"
+        decoding="async"
         draggable={false}
         className="absolute object-cover"
         style={{
@@ -249,7 +253,7 @@ export function LifeOutsideFigma() {
   }
 
   return (
-    <section className="mt-[218px] px-6">
+    <section className="mt-[216px] px-6">
       <div className="mx-auto max-w-[1392px] overflow-hidden rounded-[30px] bg-panel dot-grid">
         <div
           ref={stageRef}
@@ -265,6 +269,8 @@ export function LifeOutsideFigma() {
           <img
             src={camera}
             alt=""
+            loading="lazy"
+            decoding="async"
             draggable={false}
             className="absolute left-[37.5719%] top-[19.5271%] h-[36.9947%] w-[27.5409%] object-contain"
           />

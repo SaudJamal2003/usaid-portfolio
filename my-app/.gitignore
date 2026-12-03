@@ -10,6 +10,8 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+# A local copy of an older build, kept for before/after measurements.
+dist-baseline
 *.local
 
 # Editor directories and files

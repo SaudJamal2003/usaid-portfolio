@@ -9,6 +9,13 @@ import { useSyncExternalStore, type MouseEvent } from 'react'
  * did. That is the entire reason this file exists; see docs/seo-limitation.md.
  */
 
+/* The path used while pre-rendering at build time (scripts/prerender.mjs),
+   where there is no window. */
+let serverPath = '/'
+export function setServerPath(path: string) {
+  serverPath = path
+}
+
 function subscribe(onChange: () => void) {
   window.addEventListener('popstate', onChange)
   return () => window.removeEventListener('popstate', onChange)
@@ -18,7 +25,7 @@ export function usePathname() {
   return useSyncExternalStore(
     subscribe,
     () => window.location.pathname,
-    () => '/',
+    () => serverPath,
   )
 }
 

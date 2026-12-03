@@ -12,6 +12,7 @@ import { useEggs } from './context'
 /* Shown on screens with a keyboard. */
 const SHORTCUTS = [
   { key: 'N', what: 'Day and night' },
+  { key: 'W', what: 'Weather' },
   { key: 'I', what: 'Inspect mode' },
   { key: 'C', what: 'Critique mode' },
 ]

@@ -270,9 +270,9 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
                     if (el) captionRefs.current[i] = el
                   }}
                   data-caption
-                  className="mt-[18px] flex flex-col gap-[12px] md:flex-row md:items-start md:justify-between md:gap-[40px]"
+                  className="mt-4 flex flex-col gap-[12px] md:flex-row md:items-start md:justify-between md:gap-[40px]"
                 >
-                  <div className="flex shrink-0 flex-col gap-[10px]">
+                  <div className="flex shrink-0 flex-col gap-2">
                     <div className="flex items-center gap-[8px]">
                       {project.meta.logo && (
                         <img
@@ -288,7 +288,7 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
                       </h3>
                     </div>
                     {project.meta.tags && project.meta.tags.length > 0 && (
-                      <ul className="flex flex-wrap gap-[6px]" aria-label="Tags">
+                      <ul className="flex flex-wrap gap-2" aria-label="Tags">
                         {project.meta.tags.map((tag) => (
                           <li
                             key={tag}
@@ -323,11 +323,11 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
           <button
             type="button"
             onClick={() => engineRef.current?.prev()}
-            className="sr-only rounded-full bg-ink px-[12px] py-[6px] text-[14px] font-medium text-bg focus-visible:not-sr-only"
+            className="sr-only rounded-full bg-ink px-[12px] py-2 text-[14px] font-medium text-bg focus-visible:not-sr-only focus-visible:inline-flex focus-visible:min-h-11 focus-visible:items-center"
           >
             Previous case study
           </button>
-          <div className="flex items-center gap-[6px]" aria-hidden="true">
+          <div className="flex items-center gap-2" aria-hidden="true">
             {projects.map((project, i) => (
               <span
                 key={project.slug}
@@ -341,7 +341,7 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
           <button
             type="button"
             onClick={() => engineRef.current?.next()}
-            className="sr-only rounded-full bg-ink px-[12px] py-[6px] text-[14px] font-medium text-bg focus-visible:not-sr-only"
+            className="sr-only rounded-full bg-ink px-[12px] py-2 text-[14px] font-medium text-bg focus-visible:not-sr-only focus-visible:inline-flex focus-visible:min-h-11 focus-visible:items-center"
           >
             Next case study
           </button>

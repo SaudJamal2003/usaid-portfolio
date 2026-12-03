@@ -61,16 +61,18 @@ let cache: Record<PaletteName, Palette> | null = null
 /** Read the palette tokens once from the stylesheet. */
 export function readPalettes(): Record<PaletteName, Palette> {
   if (cache) return cache
-  const style = getComputedStyle(document.documentElement)
+  // At build time (pre-rendering) there is no stylesheet: every role reads
+  // as the grey fallback, and the scene is not rendered anyway.
+  const style = import.meta.env.SSR ? null : getComputedStyle(document.documentElement)
   const fallback: RGB = [128, 128, 128]
   const out = {} as Record<PaletteName, Palette>
   for (const name of PALETTE_NAMES) {
     const palette = {} as Palette
     for (const role of ROLES) {
-      palette[role] = parseHex(style.getPropertyValue(`--tod-${name}-${role}`)) ?? fallback
+      palette[role] = parseHex(style?.getPropertyValue(`--tod-${name}-${role}`) ?? '') ?? fallback
     }
     // "transparent" in the token means no lit windows at that time.
-    palette.windowAlpha = parseHex(style.getPropertyValue(`--tod-${name}-window`)) ? 1 : 0
+    palette.windowAlpha = parseHex(style?.getPropertyValue(`--tod-${name}-window`) ?? '') ? 1 : 0
     out[name] = palette
   }
   cache = out

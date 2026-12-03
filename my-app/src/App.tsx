@@ -1,4 +1,4 @@
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { CmsContentProvider } from "./cms";
 import { Dock } from "./components/dock/Dock";
 import { ScenePreview } from "./components/dock/ScenePreview";
@@ -24,7 +24,8 @@ if (typeof history !== "undefined" && "scrollRestoration" in history) {
 }
 
 function App() {
-  const pathname = usePathname();
+  // "/about/" and "/about" are the same page (hosts serve both).
+  const pathname = usePathname().replace(/(.)\/$/, "$1");
   const hash = useHash();
   const isAbout = pathname === "/about";
   const isShukarHai = pathname === "/work/shukar-hai";
@@ -45,9 +46,15 @@ function App() {
   // paint, where the swapped-in page is already in the DOM — same instant jump
   // a plain anchor gives you on a single page. No fragment on arrival means a
   // fresh page, so that case scrolls to the top instead.
+  const firstMount = useRef(true);
   useLayoutEffect(() => {
     const id = hash ? hash.slice(1) : "";
     const target = id ? document.getElementById(id) : null;
+    // A fresh load already starts at the top; on a pre-rendered page the
+    // visitor may have scrolled before the app took over, so leave them be.
+    const first = firstMount.current;
+    firstMount.current = false;
+    if (first && !target) return;
     window.scrollTo({
       top: target ? target.getBoundingClientRect().top + window.scrollY : 0,
     });

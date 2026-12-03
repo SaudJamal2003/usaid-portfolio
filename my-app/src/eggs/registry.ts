@@ -31,7 +31,7 @@ export type Egg = {
 export const EGGS: Egg[] = [
   { id: 'drag-sun', name: 'Drag the sun', hint: 'The sun moves if you hold on to it.' },
   { id: 'day-night', name: 'Day and night', hint: 'The dock has a switch for the lights. Or press N.' },
-  { id: 'weather', name: 'Change the weather', hint: 'Karachi weather lives in the dock.' },
+  { id: 'weather', name: 'Change the weather', hint: 'Karachi weather lives in the dock. Or press W.' },
   { id: 'chaand-raat', name: 'Chaand raat', hint: 'Check the night sky’s weather.' },
   { id: 'kite', name: 'Fly a kite', hint: 'A kite string is there to be pulled.' },
   { id: 'chai', name: 'Pour chai', hint: 'Someone left a cup on the ledge.' },
