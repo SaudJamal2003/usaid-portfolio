@@ -173,5 +173,5 @@ export const eggs: Record<'chaiCups' | 'hicksLawLine' | 'tvStills' | 'playUrl', 
 export const meta = {
   title: 'Usaid Ahmed - Product Designer',
   description: 'Usaid Ahmed, product designer at ByteCorp in Karachi.',
-  ogImageNote: todo('the OG image still says "Design is my favorite thing to Overthink"; export a new one'),
+  // public/og-image.png is drawn by scripts/og-image.mjs from the scene.
 }
