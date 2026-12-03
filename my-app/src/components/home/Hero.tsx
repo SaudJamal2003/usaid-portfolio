@@ -4,7 +4,7 @@ import { hero } from '../../content/site'
 import { ActionLink } from '../shared/ActionLink'
 import { HeroNote } from './hero/HeroNote'
 import { useWordRotation } from './useWordRotation'
-import { Scene } from '../../scene/Scene'
+import { EngravingScene } from '../../scene/engraving/EngravingScene'
 import { ProofStrip } from './ProofStrip'
 
 const NOTES = hero.words.map((w) => w.note)
@@ -51,20 +51,19 @@ export function Hero() {
 
   return (
     /* The scene is a full-width band at the top of the page, the header
-       over its sky: about 300px tall at 1280 wide (23.4vw, 240px to 360px).
-       It fades into the page at the bottom, over a faint static grid that
-       runs behind the band and the text (.hero-grid). Below it, centred: the
-       portrait over the fade, the greeting, one sentence, the two actions,
-       then the stats, with one very soft tint of the sky's colour behind
-       the headline (.hero-glow). */
+       over its sky: the engraving is 3:1, so the band is a third of the
+       width (260px to 520px; 427px at 1280 wide). It fades into the page at
+       the bottom, over a faint graph-paper grid that runs behind the band
+       and the text (.hero-grid). Below it, centred: the portrait over the
+       fade, the greeting in a serif, one sentence, the two actions, then
+       the stats on tracing paper. */
     <section id="home" className="relative isolate w-full pb-4">
       <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0 -z-10" />
-      <div className="relative h-[clamp(240px,23.4vw,360px)] w-full">
-        <Scene className="absolute inset-0" />
+      <div className="relative h-[clamp(260px,33.333vw,520px)] w-full">
+        <EngravingScene className="absolute inset-0" />
       </div>
 
       <div className="relative mx-auto flex w-full max-w-[46rem] flex-col items-center px-6 text-center">
-        <div aria-hidden="true" className="hero-glow pointer-events-none absolute inset-x-0 top-0 -z-10 h-[120%] lg:inset-x-[-20%]" />
         <Portrait />
         {/* Egg 12: the handwritten note, beside the greeting. */}
         <div className="relative mt-3 flex flex-col items-center lg:block">
@@ -73,7 +72,7 @@ export function Hero() {
             index={index}
             className="mb-1 flex flex-col items-center lg:absolute lg:bottom-[60%] lg:right-[calc(100%+12px)] lg:mb-0 lg:block"
           />
-          <h1 className="font-display text-[clamp(40px,4.6vw,64px)] font-medium leading-[1.05] tracking-[-0.04em] text-ink">
+          <h1 className="font-serif text-[clamp(48px,5.6vw,80px)] font-normal leading-[1] tracking-[-0.01em] text-ink">
             {hero.greeting}
           </h1>
         </div>

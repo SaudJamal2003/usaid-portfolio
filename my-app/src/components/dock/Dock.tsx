@@ -5,6 +5,7 @@ import {
   CloudLightning,
   CloudRain,
   Menu,
+  Palette,
   MessageCircle,
   MoonStar,
   SunMoon,
@@ -146,6 +147,43 @@ function ThemeSwitch() {
   )
 }
 
+/* The hero's style: the engraving's lines alone (Ink, the default) or with
+   watercolour washes under them (Colour). The accent follows it. Desktop
+   shows both words; phones get one switch. */
+function StyleToggle({ compact = false }: { compact?: boolean }) {
+  const { style, setStyle } = useTheme()
+  const pick = (next: typeof style) => crossFadeScene(() => setStyle(next))
+  if (compact) {
+    return (
+      <button
+        type="button"
+        role="switch"
+        aria-checked={style === 'colour'}
+        aria-label="Colour"
+        className={ITEM}
+        onClick={() => pick(style === 'colour' ? 'ink' : 'colour')}
+      >
+        <Palette {...ICON} />
+      </button>
+    )
+  }
+  return (
+    <div role="group" aria-label="Scene style" className="flex items-center rounded-[12px] bg-raised p-0.5">
+      {(['ink', 'colour'] as const).map((option) => (
+        <button
+          key={option}
+          type="button"
+          aria-pressed={style === option}
+          onClick={() => pick(option)}
+          className="h-9 rounded-[10px] px-3 text-[15px] font-medium text-ink-2 transition-colors duration-[var(--duration-hover)] hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink aria-pressed:shadow-card"
+        >
+          {option === 'ink' ? 'Ink' : 'Colour'}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 /* Egg 13's dock entry: the ruler opens inspect mode (desktop dock only;
    the egg needs a fine pointer). */
 function InspectToggle() {
@@ -246,6 +284,7 @@ export function Dock() {
         <Divider />
         <WeatherMenu />
         <ThemeSwitch />
+        <StyleToggle />
         <InspectToggle />
       </div>
 
@@ -261,6 +300,7 @@ export function Dock() {
         </div>
         <WeatherMenu compact />
         <ThemeSwitch />
+        <StyleToggle compact />
       </div>
     </nav>
   )

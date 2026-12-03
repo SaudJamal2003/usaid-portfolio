@@ -2,9 +2,8 @@
 /* Hallmark · pre-emit critique: P4 H3 E4 S3 R4 V4 · weakest: S, the page still reads like any designer's until the rooftop scene and the new copy land in phases 2 and 3; phase 1 only removes what was not true */
 /* Hallmark · waive 72 · side captions of the case study carousel at 375px · they ride off the screen edge with their cards by design, while the centred caption keeps its gutter */
 /* Hallmark · waive 26b · no disabled states styled · the site has no control that can be disabled, so there is nothing to style */
-/* Hallmark · waive 80 · div.scene, the rooftop scene · the brief asks for a layered silhouette scene of a Karachi rooftop as the hero's one moment; Usaid replaces the layers with his own Figma art */
-/* Hallmark · waive 81 · div.hero-glow · the single soft tint behind the headline is decoration Usaid's hero brief asks for (static, the sky's own colour, low opacity), not a missing picture */
-/* Hallmark · waive 82 · the lit windows on the scene's rooftop cluster (src/scene/layers/rooftops-far.svg) · they are painted texture in the illustration, not a count of anything. Inside the scene only, Usaid's hero brief allows gradients, glow, baked blur and grain (clouds, haze, light on the water); the interface stays flat */
+/* Hallmark · waive 80 · div.engraving, the hero scene · the brief's one moment is Usaid's engraving of Karachi rooftops around a clock tower, inked from tokens, with the eggs drawn into it */
+/* Hallmark · waive 82 · the windows, ticks and hatching in the hero engraving (src/scene/engraving) · they are the print's own texture, not a count of anything. Inside the scene only, Usaid's hero brief allows watercolour washes, baked blur and grain; the interface stays flat */
 /* Hallmark · waive 44c · the hero with the scene band above it · the band sits over the hero by design; the fold rule that matters (headline, intro and action inside 1280 by 800) is measured and met */
 @import "tailwindcss";
 
@@ -25,40 +24,71 @@
 :root {
   color-scheme: light;
 
-  /* Surfaces: warm off-white paper. */
-  --bg: #faf8f4;
-  --surface: #fffdfa;
+  /* Surfaces: the engraving's cream paper. The hero's scene sits on --bg
+     directly, so the band has no edge. */
+  --bg: #fcf4e2;
+  --surface: #fffaef;
   --raised: #f2eee7;
   --raised-strong: #e8e2d8;
 
   /* Text, three roles. Muted is for meta and captions only (5.0:1 on --bg). */
-  --ink: #1a1a1a;
-  --ink-2: #5e554a;
-  --ink-3: #736a5e;
+  --ink: #1c2236;
+  --ink-2: #4c5166;
+  --ink-3: #61667a;
   --hairline: color-mix(in oklab, var(--ink) 8%, transparent);
   --hairline-strong: color-mix(in oklab, var(--ink) 14%, transparent);
 
-  /* The hero's background grid: a whisper by day (it must never cost the
-     text contrast), a little clearer at night. */
-  --grid-line: color-mix(in oklab, var(--ink) 2.5%, transparent);
+  /* The engraving (src/scene/engraving). Its lines are painted in
+     --ink-line through an ink-only mask; anything drawn over it fills with
+     --ink-paper to hide the lines behind. */
+  --ink-line: #2d4b93;
+  --ink-paper: var(--bg);
+  --paper-grain: 0.07;
 
-  /* Glass (the hero's stat cards only): a translucent surface, a hairline
-     edge and a soft top highlight. */
-  --glass: color-mix(in oklab, var(--surface) 55%, transparent);
-  --glass-edge: var(--hairline-strong);
-  /* The one soft tint behind the headline and the stats: the sky's own
-     colour, faint. */
-  --hero-tint: color-mix(in oklab, var(--k-sky-mid) 16%, transparent);
+  /* The hero's graph paper: the engraving's ink, very faint. */
+  --grid-line: color-mix(in oklab, var(--ink-line) 7%, transparent);
+
+  /* Tracing paper (the hero's stat cards only): translucent paper over the
+     grid, an ink hairline edge and a soft top highlight. */
+  --glass: color-mix(in oklab, var(--surface) 62%, transparent);
+  --glass-edge: color-mix(in oklab, var(--ink-line) 20%, transparent);
   --glass-highlight: color-mix(in oklab, var(--surface) 95%, transparent);
 
-  /* Accent: Marigold, the one colour in the interface. Only on the primary
-     button, hover states and the eggs' "found!" notes; everything else is
-     ink and white. Fills use --accent with --on-accent text; marigold text
-     on paper uses --accent-text. */
-  --accent: #f4b32f;
-  --on-accent: #1a1a1a;
+  /* Accent, by the hero's style. Ink (the default): the engraving's blue.
+     Colour: Marigold. Only on the primary button, hover states and the
+     eggs' "found!" notes; everything else is ink on paper. */
+  --accent-ink-style: #2d4b93;
+  --on-accent-ink-style: #fdf8ec;
+  --accent-text-ink-style: #2d4b93;
+  --accent-colour-style: #f4b32f;
+  --on-accent-colour-style: #1a1a1a;
+  --accent-text-colour-style: #8a5300;
+
+  /* Colour mode's watercolour washes, by day: at most four hues (sky blue,
+     warm ochre and terracotta, leaf green, marigold) on the paper. */
+  --wash-sky: #a9c8e6;
+  --wash-roof: #ecd3a8;
+  --wash-roof-2: #e6bd98;
+  --wash-tree: #a9c593;
+  --wash-stone: #eedcb9;
+  --wash-sun: #f7d77a;
+  --wash-window: #f3c25e;
+  /* The eggs' own washes, used in Colour mode (see [data-style]). */
+  --wc-kite: #f2b84b;
+  --wc-kite-2: #e3a081;
+  --wc-chai: #d9a066;
+  --wc-metal: #cdd6df;
+  --wc-shirt: #e3916f;
+  --wc-wood: #dcb57e;
+  --wc-rickshaw: #a9c593;
+  --wc-note: #fffaf0;
+
+  /* The accent itself: fills use --accent with --on-accent text, accent
+     text on paper uses --accent-text. Which style feeds them: above. */
+  --accent: var(--accent-ink-style);
+  --on-accent: var(--on-accent-ink-style);
   --accent-ink: var(--on-accent);
-  --accent-text: #8a5300;
+  --accent-text: var(--accent-text-ink-style);
   --accent-tint: color-mix(in oklab, var(--accent) 16%, transparent);
   /* Mixing toward ink darkens it by day and lightens it by night. */
   --accent-hover: color-mix(in oklab, var(--accent) 88%, var(--ink));
@@ -121,18 +151,41 @@
 
   --sky-ink: #f6f2ea;
 
-  --bg: #0b0d14;
-  --surface: #11141c;
-  --raised: #1a1e28;
-  --raised-strong: #232836;
+  --bg: #0e1424;
+  --surface: #141b2e;
+  --raised: #1b2236;
+  --raised-strong: #242c42;
 
   --ink: #eef0f5;
-  --ink-2: #a3a9b8;
-  --ink-3: #7a8296;
+  --ink-2: #a9b0c2;
+  --ink-3: #8a92a8;
 
-  --accent: #f6bd45;
-  --on-accent: #1a1a1a;
-  --accent-text: #f6c25a;
+  /* At night the engraving's lines are pale blue chalk on deep ink. */
+  --ink-line: #b3c4ec;
+  --paper-grain: 0.09;
+
+  --accent-ink-style: #a9bdf0;
+  --on-accent-ink-style: #0e1424;
+  --accent-text-ink-style: #a9bdf0;
+  --accent-colour-style: #f6bd45;
+  --on-accent-colour-style: #1a1a1a;
+  --accent-text-colour-style: #f6c25a;
+
+  --wash-sky: #2a3d73;
+  --wash-roof: #3b3a55;
+  --wash-roof-2: #4a3d52;
+  --wash-tree: #234642;
+  --wash-stone: #4b4863;
+  --wash-sun: #dfe6ff;
+  --wash-window: #f6c45e;
+  --wc-kite: #e9b04a;
+  --wc-kite-2: #a8695a;
+  --wc-chai: #a87542;
+  --wc-metal: #3a4560;
+  --wc-shirt: #a8604e;
+  --wc-wood: #8f6d45;
+  --wc-rickshaw: #3e6b4c;
+  --wc-note: #d9d3c4;
   --accent-tint: color-mix(in oklab, var(--accent) 18%, transparent);
 
   --positive: #4cc38a;
@@ -144,9 +197,8 @@
 
   --peach: color-mix(in oklab, #ffd1b2 22%, transparent);
 
-  --grid-line: color-mix(in oklab, var(--ink) 3.5%, transparent);
-  --hero-tint: color-mix(in oklab, var(--k-sky-horizon) 30%, transparent);
-  --glass: color-mix(in oklab, var(--raised) 45%, transparent);
+  --grid-line: color-mix(in oklab, var(--ink-line) 8%, transparent);
+  --glass: color-mix(in oklab, var(--raised) 50%, transparent);
   --glass-highlight: color-mix(in oklab, var(--ink) 14%, transparent);
 }
 
@@ -155,6 +207,8 @@
      for the web here, so it is not named or loaded. Caveat stands in for
      Usaid's marker hand until his own lettering arrives. */
   --font-display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  /* The hero's headline: a narrow serif, like the engraving's captions. */
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
   --font-hand: "Caveat", ui-serif, cursive;
   /* Old name, same face: the brush script was dropped to keep three families. */
@@ -994,36 +1048,19 @@
   mask-composite: intersect;
 }
 
-/* One very soft tint behind the headline, in the sky's own colour: a
-   static radial gradient, no grain, nothing moving. */
-.hero-glow {
-  /* Eased stops spread the few colour steps of so faint a tint, so it never
-     shows rings. */
-  background: radial-gradient(
-    closest-side at 50% 45%,
-    var(--hero-tint),
-    color-mix(in oklab, var(--hero-tint) 70%, transparent) 35%,
-    color-mix(in oklab, var(--hero-tint) 30%, transparent) 70%,
-    transparent
-  );
-}
-
 /* The portrait's shoulders end in a soft fade, not a cut. */
 .hero-portrait img {
   mask-image: linear-gradient(to bottom, var(--ink) 78%, transparent);
 }
 
-/* Stat cards: glass on the same faint tint, neutral; the cards blur what
-   is behind them with a small backdrop-filter, on these few cards only. */
-.stats-tone {
-  background: radial-gradient(closest-side at 50% 50%, var(--hero-tint), transparent);
-}
-
+/* Stat cards: tracing paper. Translucent paper over the graph-paper grid,
+   which shows through softened by a small backdrop blur (these few cards
+   only), with an ink hairline. */
 .glass-card {
   background: var(--glass);
   border: 1px solid var(--glass-edge);
   box-shadow: inset 0 1px 0 var(--glass-highlight);
-  backdrop-filter: blur(12px) saturate(1.2);
+  backdrop-filter: blur(5px);
   transition: transform var(--duration-hover) var(--ease-settle);
 }
 
@@ -1041,4 +1078,101 @@
   .glass-card:hover {
     transform: none;
   }
+}
+
+/* ---- The engraved hero (src/scene/engraving) ---------------------------
+   One 2172 x 724 frame (exactly 3:1), anchored to the band's bottom: very
+   wide screens lose a little sky, phones lose the sides. The band fades
+   into the page at the bottom; the paper is the page's own --bg. */
+.engraving {
+  /* Positioned by the caller (the hero pins it to its band). */
+  overflow: hidden;
+  container-type: size;
+  mask-image: linear-gradient(to bottom, var(--ink) var(--engraving-fade-from), transparent);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.engraving {
+  --engraving-fade-from: 86%;
+}
+
+.engraving-frame {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: max(100cqw, 100cqh * 3);
+  aspect-ratio: 3;
+  translate: -50% 0;
+}
+
+/* The engraving's lines: a block of ink through the ink-only mask. */
+.engraving-ink {
+  background-color: var(--ink-line);
+  mask-image: url("./scene/engraving/ink.webp");
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+
+.engraving-grain {
+  background-image: url("./scene/layers/grain.svg");
+  background-size: 160px 160px;
+  opacity: var(--paper-grain);
+}
+
+/* Ink is the default; Colour adds the washes under the lines. */
+.engraving-washes,
+.engraving-body-wash {
+  display: none;
+}
+
+.engraving[data-style="colour"] .engraving-washes,
+.engraving[data-style="colour"] .engraving-body-wash {
+  display: block;
+}
+
+.engraving-washes {
+  opacity: 0.8;
+}
+
+:root[data-style="colour"] {
+  --accent: var(--accent-colour-style);
+  --on-accent: var(--on-accent-colour-style);
+  --accent-text: var(--accent-text-colour-style);
+}
+
+/* In Ink, the drawn eggs are paper under their lines; in Colour, each
+   takes its own wash. */
+:root {
+  --wash-kite: var(--ink-paper);
+  --wash-kite-2: var(--ink-paper);
+  --wash-chai: var(--ink-paper);
+  --wash-metal: var(--ink-paper);
+  --wash-shirt: var(--ink-paper);
+  --wash-wood: var(--ink-paper);
+  --wash-rickshaw: var(--ink-paper);
+  --wash-note: var(--surface);
+}
+
+:root[data-style="colour"] {
+  --wash-kite: var(--wc-kite);
+  --wash-kite-2: var(--wc-kite-2);
+  --wash-chai: var(--wc-chai);
+  --wash-metal: var(--wc-metal);
+  --wash-shirt: var(--wc-shirt);
+  --wash-wood: var(--wc-wood);
+  --wash-rickshaw: var(--wc-rickshaw);
+  --wash-note: var(--wc-note);
+}
+
+/* The eggs: no ring or flash on a click or tap; the keyboard gets a ring
+   in the header's ink, which holds up on the paper day and night. */
+.ink-egg {
+  cursor: pointer;
+  outline: none;
+}
+
+.ink-egg:focus-visible {
+  outline: 2px solid var(--sky-ink);
+  outline-offset: 3px;
+  border-radius: 6px;
 }

@@ -41,7 +41,7 @@ export function ScenePreview() {
   const [enabled] = useState(previewEnabled)
   const [open, setOpen] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
-  const { weather, setWeather, night, mode, setMode } = useTheme()
+  const { weather, setWeather, night, mode, setMode, style, setStyle } = useTheme()
 
   useEffect(() => {
     if (!open) return
@@ -90,6 +90,14 @@ export function ScenePreview() {
             {NIGHT_WEATHER.map((w) => (
               <button key={w} type="button" aria-pressed={weather === w} className={OPTION} onClick={() => pickWeather(w)}>
                 {WEATHER_LABEL[w]}
+              </button>
+            ))}
+          </Group>
+
+          <Group title="Style">
+            {(['ink', 'colour'] as const).map((option) => (
+              <button key={option} type="button" aria-pressed={style === option} className={OPTION} onClick={() => crossFadeScene(() => setStyle(option))}>
+                {option === 'ink' ? 'Ink' : 'Colour'}
               </button>
             ))}
           </Group>

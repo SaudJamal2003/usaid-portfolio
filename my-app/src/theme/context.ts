@@ -3,6 +3,9 @@ import type { Weather } from './weather'
 
 export type ThemeMode = 'auto' | 'light' | 'dark'
 
+/** The hero art: the engraving's lines alone, or with watercolour washes. */
+export type SceneStyle = 'ink' | 'colour'
+
 export type ThemeState = {
   t: number
   manual: boolean
@@ -13,6 +16,8 @@ export type ThemeState = {
   night: boolean
   weather: Weather
   setWeather: (weather: Weather) => void
+  style: SceneStyle
+  setStyle: (style: SceneStyle) => void
 }
 
 export const ThemeContext = createContext<ThemeState | null>(null)

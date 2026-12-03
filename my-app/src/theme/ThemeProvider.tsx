@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
-import { ThemeContext, type ThemeMode, type ThemeState } from './context'
+import { ThemeContext, type SceneStyle, type ThemeMode, type ThemeState } from './context'
 import { wrapHour } from './timeOfDay'
 import { isWeather, periodOf, type Weather } from './weather'
 
@@ -18,10 +18,10 @@ import { isWeather, periodOf, type Weather } from './weather'
 /** The hour each scene is drawn at: a morning sun, a late moon. */
 const SCENE_HOUR = { day: 10.5, night: 1 }
 
-type Saved = { mode: ThemeMode; weather: { day: Weather; night: Weather } }
+type Saved = { mode: ThemeMode; style: SceneStyle; weather: { day: Weather; night: Weather } }
 
 const STORAGE_KEY = 'usaid:theme'
-const DEFAULTS: Saved = { mode: 'auto', weather: { day: 'clear', night: 'starry' } }
+const DEFAULTS: Saved = { mode: 'auto', style: 'ink', weather: { day: 'clear', night: 'starry' } }
 
 function load(): Saved {
   try {
@@ -29,7 +29,8 @@ function load(): Saved {
     const mode: ThemeMode = ['auto', 'light', 'dark'].includes(raw?.mode) ? raw.mode : DEFAULTS.mode
     const day = isWeather(raw?.weather?.day) && periodOf(raw.weather.day) === 'day' ? raw.weather.day : DEFAULTS.weather.day
     const night = isWeather(raw?.weather?.night) && periodOf(raw.weather.night) === 'night' ? raw.weather.night : DEFAULTS.weather.night
-    return { mode, weather: { day, night } }
+    const style: SceneStyle = raw?.style === 'colour' ? 'colour' : DEFAULTS.style
+    return { mode, style, weather: { day, night } }
   } catch {
     return DEFAULTS
   }
@@ -54,11 +55,13 @@ function devOverrides() {
   const weather = q.get('weather')
   const mode = q.get('mode')
   const forced = q.get('wx')
+  const style = q.get('style')
   return {
     forceWeather: isWeather(forced) ? forced : undefined,
     t: t !== undefined && Number.isFinite(t) ? wrapHour(t) : undefined,
     weather: isWeather(weather) ? weather : undefined,
     mode: mode === 'light' || mode === 'dark' || mode === 'auto' ? (mode as ThemeMode) : undefined,
+    style: style === 'ink' || style === 'colour' ? (style as SceneStyle) : undefined,
   }
 }
 
@@ -67,6 +70,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [saved, setSaved] = useState<Saved>(() => {
     const loaded = load()
     if (dev.mode) loaded.mode = dev.mode
+    if (dev.style) loaded.style = dev.style
     if (dev.weather) loaded.weather = { ...loaded.weather, [periodOf(dev.weather)]: dev.weather }
     return loaded
   })
@@ -95,11 +99,20 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   // as the scene it goes with (theme/transition.ts).
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = resolved
-  }, [resolved])
+    document.documentElement.dataset.style = saved.style
+  }, [resolved, saved.style])
 
   const setMode = useCallback((mode: ThemeMode) => {
     setSaved((s) => {
       const next = { ...s, mode }
+      save(next)
+      return next
+    })
+  }, [])
+
+  const setStyle = useCallback((style: SceneStyle) => {
+    setSaved((s) => {
+      const next = { ...s, style }
       save(next)
       return next
     })
@@ -125,6 +138,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     night,
     weather,
     setWeather,
+    style: saved.style,
+    setStyle,
   }
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>

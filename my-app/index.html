@@ -40,7 +40,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Figtree:wght@400;500;600&family=Inter+Tight:wght@400;500&family=Inter:wght@500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Instrument+Serif:ital@0;1&family=Figtree:wght@400;500;600&family=Inter+Tight:wght@400;500&family=Inter:wght@500&display=swap"
       rel="stylesheet"
     />
     <title>Usaid Ahmed - Product Designer</title>
@@ -60,16 +60,21 @@
     <!-- Theme before first paint: "/" and "/about" are pre-rendered
          (scripts/prerender.mjs), so they paint before the app runs. Same rule
          as the app (src/theme/ThemeProvider.tsx): a saved light/dark choice
-         wins, otherwise the system preference. -->
+         wins, otherwise the system preference. The hero's Ink or Colour
+         style is set here too, so the accent never flips after paint. -->
     <script>
       (function () {
         var mode = 'auto'
+        var style = 'ink'
         try {
-          mode = (JSON.parse(localStorage.getItem('usaid:theme')) || {}).mode || 'auto'
+          var saved = JSON.parse(localStorage.getItem('usaid:theme')) || {}
+          mode = saved.mode || 'auto'
+          style = saved.style === 'colour' ? 'colour' : 'ink'
         } catch (e) {}
         var system = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
         var dark = mode === 'dark' || (mode !== 'light' && system)
         document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+        document.documentElement.dataset.style = style
         // Same flag main.tsx sets, early enough for the pre-rendered paint.
         document.documentElement.classList.add('js')
       })()
