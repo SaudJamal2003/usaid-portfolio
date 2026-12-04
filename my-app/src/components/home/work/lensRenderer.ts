@@ -83,6 +83,9 @@ uniform float uShift;    // parallax, in texture units
 uniform vec3 uBg;
 uniform float uLoaded;
 uniform float uRadius;
+uniform float uMat;      // the paper mat around the cover, CSS px
+uniform vec3 uPaper;     // the mat (--surface)
+uniform vec3 uInk;       // the frame lines (--ink-line)
 uniform float uBlur;     // blur at the screen edge, CSS px
 uniform float uMinBlur;  // blur everywhere on this card (NDA covers), CSS px
 
@@ -95,8 +98,12 @@ vec3 tap(vec2 uv, float bias) {
 }
 
 void main() {
+  // The cover sits inside a paper mat, as in the HTML card (.paper-mat).
+  vec2 inner = uSize - 2.0 * uMat;
+  vec2 p = vLocal + uSize * 0.5;            // 0..uSize, y up
+  vec2 cuv = (p - uMat) / inner;            // the cover's own 0..1
   // object-fit: cover, then zoomed in about the focus point.
-  float cardAspect = uSize.x / uSize.y;
+  float cardAspect = inner.x / inner.y;
   float imageAspect = uImage.x / uImage.y;
   vec2 scale = imageAspect > cardAspect
     ? vec2(cardAspect / imageAspect, 1.0)
@@ -104,7 +111,7 @@ void main() {
   scale /= uZoom;
   // The texture is uploaded flipped, so v runs bottom-to-top.
   vec2 focus = vec2(uFocus.x, 1.0 - uFocus.y);
-  vec2 uv = vUv * scale + (1.0 - scale) * focus + vec2(uShift, 0.0);
+  vec2 uv = cuv * scale + (1.0 - scale) * focus + vec2(uShift, 0.0);
 
   // Frosted edge. Blur grows with e^2, so the inner part of a side card
   // stays nearly sharp and the blur gathers toward the screen edge.
@@ -113,7 +120,7 @@ void main() {
   if (blurPx < 0.35) {
     color = tap(uv, 0.0);
   } else {
-    vec2 r = blurPx * scale / uSize;           // blur radius, texture units
+    vec2 r = blurPx * scale / inner;           // blur radius, texture units
     float bias = log2(max(1.0, blurPx * 0.5)); // pre-blur from a smaller mip
     vec3 sum = tap(uv, bias) * 2.0;
     for (int i = 0; i < 8; i++) {
@@ -126,6 +133,17 @@ void main() {
     color = sum / 22.0;
   }
   color = mix(uBg, color, uLoaded);
+
+  // Outside the cover: the mat. A hairline of ink at the card's edge (the
+  // frame) and a fainter one where the mat meets the cover.
+  vec2 dOut = min(p, uSize - p);
+  float toEdge = min(dOut.x, dOut.y);
+  vec2 dIn = max(vec2(uMat) - p, p - (uSize - vec2(uMat)));
+  float outside = max(dIn.x, dIn.y);
+  if (outside > 0.0) color = uPaper;
+  float frame = 1.0 - smoothstep(0.6, 1.4, toEdge);
+  float keyline = 1.0 - smoothstep(0.4, 1.2, abs(outside));
+  color = mix(color, uInk, max(frame * 0.6, keyline * 0.35));
 
   // Rounded corners, measured on the unbent card so they bend with it.
   vec2 q = abs(vLocal) - uSize * 0.5 + uRadius;
@@ -142,7 +160,6 @@ export type LensCard = {
   /** The page's <img> of this cover: its pixels become the texture, so the
       cover is downloaded once, in whichever format the <picture> chose. */
   image?: () => HTMLImageElement | undefined
-  background: string
   focus: { x: number; y: number }
   /** Crop zoom inside the card; COVER_ZOOM unless the cover needs more. */
   zoom: number
@@ -212,9 +229,18 @@ async function loadCover(card: LensCard) {
   }
 }
 
-function hexToRgb(hex: string): [number, number, number] {
-  const n = parseInt(hex.replace('#', ''), 16)
-  return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]
+/** The paper mat's width around each cover, CSS px (.paper-mat matches). */
+export const CARD_MAT = 14
+
+/** A CSS colour token as 0..1 RGB, whatever its syntax (the 2D canvas
+    normalises it). */
+function tokenRgb(name: string): [number, number, number] {
+  const ctx = document.createElement('canvas').getContext('2d')
+  if (!ctx) return [1, 1, 1]
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#000'
+  ctx.fillRect(0, 0, 1, 1)
+  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
+  return [r / 255, g / 255, b / 255]
 }
 
 export class LensRenderer {
@@ -227,6 +253,7 @@ export class LensRenderer {
      the first frame of the carousel never stalls on four at once. */
   private pending: (() => void)[] = []
   private requestFrame: () => void
+  private themeWatch: MutationObserver
 
   /** onCardReady fires once a card's cover is uploaded, so the HTML image
       underneath can be hidden. */
@@ -245,6 +272,21 @@ export class LensRenderer {
     // Height is linear in y, so one row of segments bends exactly; the 64
     // columns are what make the curve smooth.
     const geometry = new Plane(gl, { width: 1, height: 1, widthSegments: 64, heightSegments: 1 })
+
+    // Mat and frame follow the theme.
+    const recolour = () => {
+      const paper = tokenRgb('--surface')
+      const ink = tokenRgb('--ink-line')
+      for (const mesh of this.meshes) {
+        mesh.program.uniforms.uPaper.value = paper
+        mesh.program.uniforms.uBg.value = paper
+        mesh.program.uniforms.uInk.value = ink
+      }
+      this.requestFrame()
+    }
+    this.themeWatch = new MutationObserver(recolour)
+    this.themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-style'] })
+    queueMicrotask(recolour)
 
     cards.forEach((card, index) => {
       // Trilinear mipmaps: the blur reads pre-shrunk levels, so it stays a
@@ -280,9 +322,12 @@ export class LensRenderer {
           uFocus: { value: [card.focus.x, card.focus.y] },
           uZoom: { value: card.zoom },
           uShift: { value: 0 },
-          uBg: { value: hexToRgb(card.background) },
+          uBg: { value: [1, 1, 1] },
           uLoaded: { value: 0 },
-          uRadius: { value: 12 },
+          uRadius: { value: 4 },
+          uMat: { value: CARD_MAT },
+          uPaper: { value: [1, 1, 1] },
+          uInk: { value: [0, 0, 0] },
         },
       })
       const mesh = new Mesh(gl, { geometry, program })
@@ -343,6 +388,7 @@ export class LensRenderer {
 
   dispose() {
     this.disposed = true
+    this.themeWatch.disconnect()
     this.renderer.gl.getExtension('WEBGL_lose_context')?.loseContext()
     this.canvas.remove()
   }

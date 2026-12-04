@@ -19,8 +19,6 @@ export type CarouselProject = {
 }
 
 const DEFAULT_FOCUS = { x: 0.5, y: 0.5 }
-/* --color-shell: the card colour for a project with no entry in PROJECT_META. */
-const DEFAULT_BACKGROUND = '#f2f2f2'
 /* AVIF and WebP first where the snapshot has them; the original stays the
    <img> fallback, which is also the element the engine fades out. Until
    `load` the sources are left off, so nothing downloads (see `near`). */
@@ -135,7 +133,6 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
         cards: projects.map((p, i) => ({
           src: bestSingleSource(p.cover),
           image: () => imageRefs.current[i],
-          background: p.meta.background ?? DEFAULT_BACKGROUND,
           focus: p.meta.focus ?? DEFAULT_FOCUS,
           zoom: p.meta.zoom ?? COVER_ZOOM,
           nda: p.meta.nda === true,
@@ -257,9 +254,9 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
                   })}
                   aria-label={label}
                   tabIndex={isActive && href ? 0 : -1}
-                  className="block h-[var(--ch)] w-full overflow-hidden rounded-[12px] outline-offset-4"
-                  style={{ backgroundColor: project.meta.background ?? DEFAULT_BACKGROUND }}
+                  className="paper-mat block h-[var(--ch)] w-full overflow-hidden outline-offset-4"
                 >
+                  <span className="paper-mat-cover block size-full overflow-hidden">
                   <CoverPicture src={project.cover} load={near}>
                   <img
                     ref={(el) => {
@@ -287,6 +284,7 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
                   <noscript>
                     <img src={project.cover} alt="" loading="lazy" className="size-full object-cover" />
                   </noscript>
+                  </span>
                 </Card>
 
                 <div
@@ -307,7 +305,7 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
                           className="h-[24px] w-auto"
                         />
                       )}
-                      <h3 className="font-display text-[22px] font-medium leading-[1] tracking-[-0.0173em] text-ink md:text-[24px]">
+                      <h3 className="font-serif text-[28px] leading-[1] text-ink md:text-[32px]">
                         {project.name}
                       </h3>
                     </div>
@@ -316,7 +314,7 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
                         {project.meta.tags.map((tag) => (
                           <li
                             key={tag}
-                            className="rounded-[6px] bg-raised px-[8px] py-[2px] text-[14px] font-medium leading-[20px] text-ink-2"
+                            className="ink-tag rounded-[6px] px-[8px] py-[2px] text-[14px] leading-[20px]"
                           >
                             {tag}
                           </li>
@@ -357,7 +355,7 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
                 key={project.slug}
                 onClick={() => engineRef.current?.goTo(i)}
                 className={`h-[6px] cursor-pointer rounded-full transition-colors duration-200 ease-out ${
-                  i === active ? 'w-[30px] bg-ink' : 'w-[6px] bg-chip hover:bg-muted'
+                  i === active ? 'w-[30px] bg-ink-line' : 'w-[6px] bg-ink-line/25 hover:bg-ink-line/50'
                 }`}
               />
             ))}
@@ -385,7 +383,7 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
           className="case-cursor pointer-events-none fixed left-0 top-0 z-50 hidden [@media(pointer:fine)]:block"
         >
           <span className="case-cursor__dot" />
-          <span className="case-cursor__label whitespace-nowrap rounded-full bg-ink px-4 py-2 text-[15px] font-medium text-bg shadow-card">
+          <span className="case-cursor__label whitespace-nowrap rounded-full border border-ink-line bg-surface px-4 pb-1.5 pt-1 font-hand text-[22px] font-semibold leading-none text-ink-line">
             {current.meta.nda ? 'Email me for details' : current.href ? 'Click me' : 'Coming soon'}
           </span>
         </div>
