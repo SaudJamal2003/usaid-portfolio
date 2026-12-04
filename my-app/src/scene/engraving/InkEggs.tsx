@@ -419,7 +419,7 @@ function Rickshaw() {
     </g>
   )
   return (
-    <EggButton id={EGG_IDS.rickshaw} label="Rickshaw" hit={[x - 82, y - 100, 172, 104]} ms={7000}>
+    <EggButton id={EGG_IDS.rickshaw} label="Rickshaw: Hire Usaid" hit={[x - 82, y - 100, 172, 104]} ms={7000}>
       <g className="ie-drive">
         <g transform={`translate(${x} ${y}) scale(${k}) translate(${-x} ${-y})`}>
           <g className="ie-bob egg-wiggle" style={pivot(x, y)}>

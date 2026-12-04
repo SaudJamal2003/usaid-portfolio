@@ -39,7 +39,7 @@ export function Experience({ title = 'Experience', className = 'mt-section' }: E
             <li key={entry.company} className="border-b border-hairline py-6">
               <div className="grid grid-cols-[40px_minmax(0,1fr)] items-start gap-x-4 sm:grid-cols-[40px_minmax(0,1fr)_auto]">
                 {logo ? (
-                  <img src={logo} alt="" width={40} height={40} className="size-10 rounded-[8px] border border-hairline object-cover" />
+                  <img src={logo} alt="" width={40} height={40} loading="lazy" decoding="async" className="size-10 rounded-[8px] border border-hairline object-cover" />
                 ) : (
                   <span aria-hidden="true" className="size-10 rounded-[8px] bg-raised" />
                 )}

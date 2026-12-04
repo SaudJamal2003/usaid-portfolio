@@ -1,8 +1,9 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
 import { person } from './content/site'
+import { setHydrating } from './lib/hydration'
 
 /* Lets CSS keep script-only states (hidden-until-hovered UI and the like)
    behind `.js`, so the page reads fully with scripting off. (The inline
@@ -17,16 +18,33 @@ console.log(
 )
 
 const container = document.getElementById('root')!
+const prerendered = container.firstElementChild !== null
 
+const app = (
+  <StrictMode>
+    <App />
+  </StrictMode>
+)
+
+/* Pre-rendered pages are hydrated: React adopts the server's DOM instead of
+   replacing it, so nothing on screen is painted twice (the largest paint
+   stays the server's) and the first client render is cheaper. Everything
+   that depends on the browser renders the server's value first
+   (lib/hydration.ts); App ends the hydrating phase once it has committed. */
 function mount() {
-  createRoot(container).render(
-    <StrictMode>
-      <App />
-    </StrictMode>,
-  )
+  if (!prerendered) {
+    createRoot(container).render(app)
+    return
+  }
+  setHydrating(true)
+  hydrateRoot(container, app, {
+    onRecoverableError: (error) => {
+      if (import.meta.env.DEV) console.warn('Hydration mismatch, recovered by rendering on the client:', error)
+    },
+  })
 }
 
-/* "/", "/about" and "/work/shukar-hai" arrive pre-rendered
+/* "/", "/about", "/work" and "/work/shukar-hai" arrive pre-rendered
    (scripts/prerender.mjs). Rendering the app is one long task, and
    everything it starts (images, chunks) competes for a slow phone's
    bandwidth, so it waits until the snapshot has painted: the first
@@ -48,7 +66,6 @@ function firstPaint() {
   })
 }
 
-const prerendered = container.firstElementChild !== null
 if (prerendered) {
   const hero = container.querySelector<HTMLImageElement>('img[fetchpriority="high"]')
   const decoded = hero ? hero.decode().catch(() => undefined) : undefined

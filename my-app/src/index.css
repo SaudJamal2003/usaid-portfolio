@@ -214,6 +214,35 @@
   --glass-highlight: color-mix(in oklab, var(--ink) 14%, transparent);
 }
 
+/* The web fonts, self-hosted: Latin only, variable weights cut to the range
+   the site uses (Figtree 400 to 600, Inter Tight 400 to 500, Caveat 400 to
+   600). Subset with fontTools from the Google Fonts files; all four are
+   under the SIL Open Font License. */
+@font-face {
+  font-family: "Figtree";
+  src: url("./assets/fonts/figtree.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("./assets/fonts/instrument-serif.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Caveat";
+  src: url("./assets/fonts/caveat.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter Tight";
+  src: url("./assets/fonts/inter-tight.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+}
+
 /* Fallbacks sized to the web fonts (measured in Chrome against the hero's
    own strings), so the swap from display=swap moves nothing: the greeting,
    the sentence and the handwritten notes keep their boxes and the page keeps CLS 0. */
@@ -1222,6 +1251,11 @@
   .engraving-ink {
     mask-image: url("./scene/engraving/ink.webp");
   }
+}
+/* Until the mask has loaded (the pre-rendered home page's head script,
+   scripts/prerender.mjs), so the ink's first paint is the real one. */
+[data-ink-wait] .engraving-ink {
+  visibility: hidden;
 }
 
 .engraving-grain {
@@ -2366,4 +2400,14 @@
   100% {
     opacity: 0;
   }
+}
+
+/* A carousel cover not fetched yet (CaseStudyCarousel's `near`): no
+   broken-image box or alt text in the meantime. */
+img[data-pending] {
+  visibility: hidden;
+}
+/* Without scripting it never loads: the <noscript> copy takes its place. */
+html:not(.js) img[data-pending] {
+  display: none;
 }

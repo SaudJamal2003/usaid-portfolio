@@ -3,6 +3,7 @@ import { contact, eggs as eggContent, filled, person } from '../../content/site'
 import { handleLinkClick } from '../../router'
 import { useEggs } from '../../eggs/context'
 import { karachiTime } from '../dock/karachi'
+import { useClientState } from '../../lib/hydration'
 
 /* The footer, "the chai table": a "Let's talk" heading over a table of
    objects, each one a way to reach Usaid. It is the #contact target on
@@ -19,11 +20,12 @@ const BUILT = new Date(__BUILD_DATE__)
 const BUILT_LABEL = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(BUILT)
 
 function useKarachiTime() {
-  const [time, setTime] = useState(() => karachiTime())
+  // Pre-rendered pages keep the room but not the build's time.
+  const [time, setTime] = useClientState('', () => karachiTime())
   useEffect(() => {
     const id = window.setInterval(() => setTime(karachiTime()), 30_000)
     return () => window.clearInterval(id)
-  }, [])
+  }, [setTime])
   return time
 }
 
@@ -228,11 +230,12 @@ export function SiteFooter() {
                 ) : (
                   <button
                     type="button"
-                    aria-label={`Pour a cup of chai${pours > 0 ? `, ${pours} poured` : ''}`}
                     onClick={(e) => object.onPress(e.currentTarget)}
                     className={OBJECT_CLASS}
                   >
+                    {/* Named by its visible text ("Chai, Pour a cup"), plus the count. */}
                     {inner}
+                    {pours > 0 && <span className="sr-only">{`, ${pours} poured`}</span>}
                   </button>
                 )}
               </li>
@@ -242,8 +245,7 @@ export function SiteFooter() {
 
         <p className="mt-6 text-[14px] leading-5 text-ink-3 tabular-nums">
           Last updated {BUILT_LABEL}.{' '}
-          {/* Pre-rendered pages keep the room but not the build's time. */}
-          <span className={import.meta.env.SSR ? 'invisible' : undefined}>{time} in Karachi.</span>
+          <span className={time ? undefined : 'invisible'}>{time || '00:00 am'} in Karachi.</span>
         </p>
       </div>
     </footer>

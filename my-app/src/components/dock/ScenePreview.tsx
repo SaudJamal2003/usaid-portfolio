@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useClientState } from '../../lib/hydration'
 import { crossFadeScene } from '../../theme/transition'
 import { SlidersHorizontal, X } from 'lucide-react'
 import { COLOUR_STYLE_ENABLED, useTheme } from '../../theme/context'
@@ -38,7 +39,7 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 }
 
 export function ScenePreview() {
-  const [enabled] = useState(previewEnabled)
+  const [enabled] = useClientState(false, previewEnabled)
   const [open, setOpen] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
   const { weather, setWeather, mode, setMode, style, setStyle } = useTheme()

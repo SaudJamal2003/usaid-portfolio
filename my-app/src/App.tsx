@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { setHydrating } from "./lib/hydration";
 import { Dock } from "./components/dock/Dock";
 import { ScenePreview } from "./components/dock/ScenePreview";
 import { ThemeProvider } from "./theme/ThemeProvider";
@@ -38,6 +39,9 @@ function App() {
   // paint, where the swapped-in page is already in the DOM — same instant jump
   // a plain anchor gives you on a single page. No fragment on arrival means a
   // fresh page, so that case scrolls to the top instead.
+  // Hydration has committed: components mounted from now on read the
+  // browser's state directly (lib/hydration.ts).
+  useEffect(() => setHydrating(false), []);
   const firstMount = useRef(true);
   useLayoutEffect(() => {
     const id = hash ? hash.slice(1) : "";

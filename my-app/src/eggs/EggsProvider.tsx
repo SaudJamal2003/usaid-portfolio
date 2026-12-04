@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { EggsContext, type EggMode, type EggsState } from './context'
+import { useClientState } from '../lib/hydration'
 import { useKeyShortcut } from './useKeyShortcut'
 import { EGGS, type Egg, type EggId } from './registry'
 
@@ -110,13 +111,13 @@ const isTouch = () => typeof window !== 'undefined' && window.matchMedia('(point
 type Reveal = { key: number; x: number; y: number }
 
 export function EggsProvider({ children }: { children: ReactNode }) {
-  const [found, setFound] = useState<Set<EggId>>(loadFound)
+  const [found, setFound] = useClientState<Set<EggId>>(new Set(), loadFound)
   const [reveal, setReveal] = useState<Reveal | null>(null)
   const [message, setMessage] = useState('')
   const [announcement, setAnnouncement] = useState('')
-  const [touch] = useState(isTouch)
-  const [hints, setHintsState] = useState(loadHints)
-  const [shortcuts, setShortcutsState] = useState(loadShortcuts)
+  const [touch] = useClientState(false, isTouch)
+  const [hints, setHintsState] = useClientState(true, loadHints)
+  const [shortcuts, setShortcutsState] = useClientState(true, loadShortcuts)
   const [mode, setModeState] = useState<EggMode>(null)
   const setShortcuts = useCallback((on: boolean) => {
     setShortcutsState(on)
@@ -125,7 +126,7 @@ export function EggsProvider({ children }: { children: ReactNode }) {
     } catch {
       /* Lasts for this page only. */
     }
-  }, [])
+  }, [setShortcutsState])
   const timers = useRef<number[]>([])
   const foundRef = useRef(found)
   useLayoutEffect(() => {
@@ -141,7 +142,7 @@ export function EggsProvider({ children }: { children: ReactNode }) {
     } catch {
       /* Lasts for this page only. */
     }
-  }, [])
+  }, [setHintsState])
 
   const eggs = useMemo(() => EGGS.filter((egg) => !(touch && egg.desktopOnly)), [touch])
   useHintWiggle(hints, found, eggs)
@@ -171,7 +172,7 @@ export function EggsProvider({ children }: { children: ReactNode }) {
       setReveal({ key, x, y })
       later(() => setReveal((r) => (r?.key === key ? null : r)), REVEAL_MS)
     },
-    [eggs],
+    [eggs, setFound],
   )
 
   const resetFound = useCallback(() => {
@@ -180,7 +181,7 @@ export function EggsProvider({ children }: { children: ReactNode }) {
     setFound(none)
     setReveal(null)
     setAnnouncement(`Progress reset. 0 of ${eggs.length}.`)
-  }, [eggs.length])
+  }, [eggs.length, setFound])
 
   const toast = useCallback((text: string) => {
     setMessage(text)

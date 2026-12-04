@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { COLOUR_STYLE_ENABLED, ThemeContext, type SceneStyle, type ThemeMode, type ThemeState } from './context'
+import { useClientState } from '../lib/hydration'
 import { wrapHour } from './timeOfDay'
 import { isWeather, type Weather } from './weather'
 
@@ -66,7 +67,7 @@ function devOverrides() {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [dev] = useState(devOverrides)
-  const [saved, setSaved] = useState<Saved>(() => {
+  const [saved, setSaved] = useClientState<Saved>(DEFAULTS, () => {
     const loaded = load()
     if (dev.mode) loaded.mode = dev.mode
     if (dev.style) loaded.style = dev.style
@@ -76,15 +77,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const [manualT, setManualT] = useState<number | null>(dev.t ?? null)
 
   // The system preference, followed live. Pre-rendering assumes light.
-  const [systemDark, setSystemDark] = useState(
-    () => !import.meta.env.SSR && window.matchMedia('(prefers-color-scheme: dark)').matches,
-  )
+  const [systemDark, setSystemDark] = useClientState(false, () => window.matchMedia('(prefers-color-scheme: dark)').matches)
   useEffect(() => {
     const query = window.matchMedia('(prefers-color-scheme: dark)')
     const onChange = () => setSystemDark(query.matches)
     query.addEventListener('change', onChange)
     return () => query.removeEventListener('change', onChange)
-  }, [])
+  }, [setSystemDark])
 
   const resolved = saved.mode === 'auto' ? (systemDark ? 'dark' : 'light') : saved.mode
   const night = resolved === 'dark'
@@ -107,7 +106,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       save(next)
       return next
     })
-  }, [])
+  }, [setSaved])
 
   const setStyle = useCallback((style: SceneStyle) => {
     setSaved((s) => {
@@ -115,7 +114,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       save(next)
       return next
     })
-  }, [])
+  }, [setSaved])
 
   const setWeather = useCallback((w: Weather) => {
     setSaved((s) => {
@@ -123,7 +122,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       save(next)
       return next
     })
-  }, [])
+  }, [setSaved])
 
   const setHour = useCallback((h: number) => setManualT(wrapHour(h)), [])
 

@@ -137,7 +137,11 @@ void main() {
 `
 
 export type LensCard = {
+  /** Fallback file, fetched only if the page's own <img> can't be used. */
   src: string
+  /** The page's <img> of this cover: its pixels become the texture, so the
+      cover is downloaded once, in whichever format the <picture> chose. */
+  image?: () => HTMLImageElement | undefined
   background: string
   focus: { x: number; y: number }
   /** Crop zoom inside the card; COVER_ZOOM unless the cover needs more. */
@@ -170,10 +174,30 @@ export type LensFrame = {
    leaves; covers zoomed further keep the extra margin as a safe crop. */
 const MAX_SHIFT = (1 - 1 / COVER_ZOOM) / 2
 
-/* Decode a cover off the main thread where the browser can
-   (createImageBitmap), flipped for WebGL, so the upload has no decode work
-   left to do. Older browsers fall back to a plain image. */
-async function loadCover(src: string) {
+/* The cover's pixels, flipped for WebGL. First choice is the page's own
+   <img> once it has loaded (no second download); otherwise the file is
+   fetched and decoded off the main thread where the browser can
+   (createImageBitmap). Older browsers fall back to a plain image. */
+function loaded(img: HTMLImageElement) {
+  return new Promise<void>((resolve, reject) => {
+    if (img.complete && img.naturalWidth > 0) return resolve()
+    img.addEventListener('load', () => resolve(), { once: true })
+    img.addEventListener('error', () => reject(new Error('cover failed')), { once: true })
+  })
+}
+
+async function loadCover(card: LensCard) {
+  const img = card.image?.()
+  if (img) {
+    try {
+      await loaded(img)
+      const bitmap = await createImageBitmap(img, { imageOrientation: 'flipY' })
+      return { source: bitmap as unknown as HTMLImageElement, width: bitmap.width, height: bitmap.height, flipped: true }
+    } catch {
+      /* Fall through to fetching it. */
+    }
+  }
+  const src = card.src
   try {
     const response = await fetch(src)
     const blob = await response.blob()
@@ -265,7 +289,7 @@ export class LensRenderer {
       mesh.setParent(this.scene)
       this.meshes.push(mesh)
 
-      loadCover(card.src)
+      loadCover(card)
         .then(({ source, width, height, flipped }) => {
           if (this.disposed) return
           this.pending.push(() => {

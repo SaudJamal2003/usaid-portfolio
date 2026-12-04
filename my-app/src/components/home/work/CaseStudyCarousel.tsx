@@ -5,6 +5,7 @@ import { handleLinkClick } from '../../../router'
 import { person } from '../../../content/site'
 import { bestSingleSource, optimisedSources } from '../../../content/media'
 import { CarouselEngine, COVER_ZOOM } from './carouselEngine'
+import { useClientState } from '../../../lib/hydration'
 import type { ProjectMeta } from './projectMeta'
 
 export type CarouselProject = {
@@ -21,14 +22,15 @@ const DEFAULT_FOCUS = { x: 0.5, y: 0.5 }
 /* --color-shell: the card colour for a project with no entry in PROJECT_META. */
 const DEFAULT_BACKGROUND = '#f2f2f2'
 /* AVIF and WebP first where the snapshot has them; the original stays the
-   <img> fallback, which is also the element the engine fades out. */
-function CoverPicture({ src, children }: { src: string; children: ReactNode }) {
+   <img> fallback, which is also the element the engine fades out. Until
+   `load` the sources are left off, so nothing downloads (see `near`). */
+function CoverPicture({ src, load, children }: { src: string; load: boolean; children: ReactNode }) {
   const sources = optimisedSources(src)
   if (!sources) return <>{children}</>
   return (
     <picture className="contents">
-      <source srcSet={sources.avif} type="image/avif" />
-      <source srcSet={sources.webp} type="image/webp" />
+      {load && <source srcSet={sources.avif} type="image/avif" />}
+      {load && <source srcSet={sources.webp} type="image/webp" />}
       {children}
     </picture>
   )
@@ -68,7 +70,7 @@ function Result({ text, highlight }: { text: string; highlight?: string }) {
 export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] }) {
   const n = projects.length
   const [active, setActive] = useState(0)
-  const [pinned] = useState(() => !prefersReducedMotion())
+  const [pinned] = useClientState(true, () => !prefersReducedMotion())
 
   const wrapperRef = useRef<HTMLDivElement>(null)
   const pinRef = useRef<HTMLDivElement>(null)
@@ -80,6 +82,19 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
   const imageRefs = useRef<HTMLImageElement[]>([])
   const captionRefs = useRef<HTMLDivElement[]>([])
   const engineRef = useRef<CarouselEngine | null>(null)
+
+  /* The covers are fetched once the section is within a screen of view,
+     not from the first byte: on a phone the carousel sits inside Chrome's
+     lazy-load distance, and its ~250 kB of covers would share the hero's
+     bandwidth. Without scripting the <noscript> copies show instead. */
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const el = wrapperRef.current
+    if (!el || near) return
+    const io = new IntersectionObserver(([entry]) => entry.isIntersecting && setNear(true), { rootMargin: '100% 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [near])
 
   /* The engine is rebuilt only when the set of projects changes. */
   const projectKey = projects.map((p) => `${p.slug}|${p.cover}`).join(',')
@@ -117,8 +132,9 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
       {
         pinned,
         lenis,
-        cards: projects.map((p) => ({
+        cards: projects.map((p, i) => ({
           src: bestSingleSource(p.cover),
+          image: () => imageRefs.current[i],
           background: p.meta.background ?? DEFAULT_BACKGROUND,
           focus: p.meta.focus ?? DEFAULT_FOCUS,
           zoom: p.meta.zoom ?? COVER_ZOOM,
@@ -135,6 +151,8 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
           approach.disconnect()
+          // The covers start loading no later than the lens that draws them.
+          setNear(true)
           void engine.enableLens()
         }
       },
@@ -242,14 +260,17 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
                   className="block h-[var(--ch)] w-full overflow-hidden rounded-[12px] outline-offset-4"
                   style={{ backgroundColor: project.meta.background ?? DEFAULT_BACKGROUND }}
                 >
-                  <CoverPicture src={project.cover}>
+                  <CoverPicture src={project.cover} load={near}>
                   <img
                     ref={(el) => {
                       if (el) imageRefs.current[i] = el
                     }}
-                    src={project.cover}
+                    src={near ? project.cover : undefined}
+                    data-pending={near ? undefined : ''}
                     alt={`${project.name} case study cover`}
-                    loading="lazy"
+                    // Once near, all of them: the cards off to the side are
+                    // the lens's textures too.
+                    loading={near ? 'eager' : 'lazy'}
                     decoding="async"
                     draggable={false}
                     className="size-full object-cover"
@@ -263,6 +284,9 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
                     }}
                   />
                   </CoverPicture>
+                  <noscript>
+                    <img src={project.cover} alt="" loading="lazy" className="size-full object-cover" />
+                  </noscript>
                 </Card>
 
                 <div

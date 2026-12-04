@@ -1,5 +1,7 @@
 import { useEffect, useId, useState } from "react";
-import logo from "../../assets/figma/logo.svg";
+/* The finished logo as a mask: logo.svg rendered at 4x into a 1.7 kB alpha
+   WebP. The SVG itself is 200 kB of outline points, too heavy for a 54px mark. */
+import logo from "../../assets/figma/logo-mask.webp";
 
 /* The header's signature logo, which writes itself once per browser session.
 

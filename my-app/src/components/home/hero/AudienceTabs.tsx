@@ -1,4 +1,5 @@
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
+import { useClientState } from '../../../lib/hydration'
 
 export type Audience = {
   id: 'everyone' | 'recruiters' | 'clients'
@@ -49,7 +50,7 @@ type AudienceTabsProps = {
 }
 
 export function AudienceTabs({ audiences, children, skyClassName = '' }: AudienceTabsProps) {
-  const [active, setActive] = useState<Audience['id']>(() => readInitial(audiences))
+  const [active, setActive] = useClientState<Audience['id']>(audiences[0].id, () => readInitial(audiences))
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   const base = useId().replace(/[^a-zA-Z0-9_-]/g, '')
 
