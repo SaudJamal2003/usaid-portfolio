@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { addFrameTask } from '../../lib/frameLoop'
 import { useTheme } from '../../theme/context'
+import type { LegacyWeather } from '../legacyWeather'
 
 /* The weather's tints over the whole scene. Their opacities are the same
    numbers src/theme/weather.ts gives the contrast maths, measured from the
@@ -78,7 +79,7 @@ function HeatShimmer() {
 }
 
 export function WeatherVeils() {
-  const { weather } = useTheme()
+  const weather = useTheme().weather as LegacyWeather
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0">

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { addFrameTask } from '../../lib/frameLoop'
 import { useTheme } from '../../theme/context'
-import type { Weather } from '../../theme/weather'
+import type { LegacyWeather } from '../legacyWeather'
 
 /* The one particle canvas: rain (monsoon, storm), stars (starry, chaand
    raat) and storm lightning. Painted behind the rooftops.
@@ -36,10 +36,10 @@ const STARS: Star[] = (() => {
 /** Where the canvas is capped at 30 frames a second. */
 const PHONE_QUERY = '(pointer: coarse), (max-width: 1023px)'
 
-const HAS_PARTICLES: Weather[] = ['monsoon', 'storm', 'starry', 'chaand-raat']
+const HAS_PARTICLES: LegacyWeather[] = ['monsoon', 'storm', 'starry', 'chaand-raat']
 
 export function WeatherCanvas() {
-  const { weather } = useTheme()
+  const weather = useTheme().weather as LegacyWeather
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {

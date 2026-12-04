@@ -49,7 +49,7 @@ export function Hero() {
         <div className="relative mx-auto flex w-full max-w-[46rem] flex-col items-center px-6 text-center">
           {/* Centred over the fade, overlapping the band by half its height. */}
           <ParticlePortrait className="relative z-10 -mt-[72px] size-36 lg:-mt-24 lg:size-48" />
-          {/* Egg 12: the handwritten note, beside the greeting. */}
+          {/* The handwritten note, beside the greeting. */}
           <div className="relative mt-3 flex flex-col items-center lg:block">
             <HeroNote
               notes={NOTES}

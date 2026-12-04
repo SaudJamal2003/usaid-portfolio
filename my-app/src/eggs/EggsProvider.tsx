@@ -1,26 +1,32 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { EggsContext, type EggMode, type EggsState } from './context'
 import { useKeyShortcut } from './useKeyShortcut'
-import { EGGS, type EggId } from './registry'
-import { useCompact } from '../scene/layout'
+import { EGGS, type Egg, type EggId } from './registry'
 
 /* Found eggs, saved progress, the "found!" reveal and the toast.
 
-   - Progress persists in localStorage under usaid:eggs (try/catch: without
-     storage it lasts for the page only). The tracker can reset it.
-   - On touch screens eggs 13 and 14 (keyboard modes) don't count, and in
-     the compact phone scene neither does cricket: 12 on a phone.
+   - Progress persists in localStorage under usaid:eggs:v2 (try/catch:
+     without storage it lasts for the page only). The v1 set belonged to the
+     old scene; its progress is dropped. The tracker can reset it.
+   - On touch screens eggs 13 and 14 (keyboard modes) don't count: 13.
+   - Hints: every few seconds one unfound egg in view wiggles (a transform
+     only), one at a time. Off with reduced motion, and a switch in the
+     tracker (saved).
    - Each find shows a handwritten "found!" beside the egg for a moment and
      is announced to screen readers. Reduced motion shows it without the
      lift and fade. */
 
-const STORAGE_KEY = 'usaid:eggs'
+const STORAGE_KEY = 'usaid:eggs:v2'
+const OLD_KEY = 'usaid:eggs'
+const HINTS_KEY = 'usaid:hints'
+const WIGGLE_EVERY_MS = 4000
 const SHORTCUTS_KEY = 'usaid:shortcuts'
 const REVEAL_MS = 1800
 const TOAST_MS = 3200
 
 function loadFound(): Set<EggId> {
   try {
+    localStorage.removeItem(OLD_KEY)
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]')
     return new Set(Array.isArray(raw) ? raw.filter((id) => EGGS.some((e) => e.id === id)) : [])
   } catch {
@@ -34,6 +40,49 @@ function saveFound(found: Set<EggId>) {
   } catch {
     /* Storage blocked: progress lasts for this page only. */
   }
+}
+
+function loadHints() {
+  try {
+    return localStorage.getItem(HINTS_KEY) !== 'off'
+  } catch {
+    return true
+  }
+}
+
+/* The hint wiggle: one unfound egg on screen at a time, round robin. Only
+   the drawn scene objects (they carry .ink-egg, or .scene-body for the sun);
+   one that is mid-animation (data-playing) is skipped. Timers, not frames:
+   nothing runs on the frame loop. */
+function useHintWiggle(on: boolean, found: ReadonlySet<EggId>, counted: readonly Egg[]) {
+  const foundRef = useRef(found)
+  const countedRef = useRef(counted)
+  useLayoutEffect(() => {
+    foundRef.current = found
+    countedRef.current = counted
+  }, [found, counted])
+  useEffect(() => {
+    if (!on || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let turn = 0
+    const tick = () => {
+      if (document.hidden) return
+      const ids = new Set(countedRef.current.map((e) => e.id))
+      const candidates = [...document.querySelectorAll<SVGElement>('.ink-egg[data-egg], .scene-body[data-egg]')].filter((el) => {
+        const id = el.dataset.egg as EggId
+        if (!ids.has(id) || foundRef.current.has(id) || el.dataset.playing) return false
+        const r = el.getBoundingClientRect()
+        return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth
+      })
+      if (!candidates.length) return
+      const el = candidates[turn++ % candidates.length]
+      el.classList.remove('egg-hint')
+      void el.getBoundingClientRect()
+      el.classList.add('egg-hint')
+      window.setTimeout(() => el.classList.remove('egg-hint'), 900)
+    }
+    const timer = window.setInterval(tick, WIGGLE_EVERY_MS)
+    return () => window.clearInterval(timer)
+  }, [on])
 }
 
 function loadShortcuts() {
@@ -66,7 +115,7 @@ export function EggsProvider({ children }: { children: ReactNode }) {
   const [message, setMessage] = useState('')
   const [announcement, setAnnouncement] = useState('')
   const [touch] = useState(isTouch)
-  const compact = useCompact()
+  const [hints, setHintsState] = useState(loadHints)
   const [shortcuts, setShortcutsState] = useState(loadShortcuts)
   const [mode, setModeState] = useState<EggMode>(null)
   const setShortcuts = useCallback((on: boolean) => {
@@ -85,10 +134,17 @@ export function EggsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => () => timers.current.forEach((t) => window.clearTimeout(t)), [])
 
-  const eggs = useMemo(
-    () => EGGS.filter((egg) => !(touch && egg.desktopOnly) && !(compact && egg.wideOnly)),
-    [touch, compact],
-  )
+  const setHints = useCallback((on: boolean) => {
+    setHintsState(on)
+    try {
+      localStorage.setItem(HINTS_KEY, on ? 'on' : 'off')
+    } catch {
+      /* Lasts for this page only. */
+    }
+  }, [])
+
+  const eggs = useMemo(() => EGGS.filter((egg) => !(touch && egg.desktopOnly)), [touch])
+  useHintWiggle(hints, found, eggs)
 
   const later = (fn: () => void, ms: number) => {
     timers.current.push(window.setTimeout(fn, ms))
@@ -140,7 +196,7 @@ export function EggsProvider({ children }: { children: ReactNode }) {
     [markFound],
   )
 
-  const value: EggsState = { eggs, found, markFound, resetFound, toast, shortcuts, setShortcuts, mode, setMode }
+  const value: EggsState = { eggs, found, markFound, resetFound, toast, shortcuts, setShortcuts, hints, setHints, mode, setMode }
 
   return (
     <EggsContext.Provider value={value}>

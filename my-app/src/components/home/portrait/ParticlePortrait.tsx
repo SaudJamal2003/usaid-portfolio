@@ -8,14 +8,15 @@ import type { PortraitGL, PortraitUniforms } from './portraitGL'
 
 /* The hero portrait: Usaid's cutout photo that dissolves into ink particles.
 
-   - Rest: the photo, with a very slight CSS sway.
+   - Rest: the photo, perfectly still.
    - Hover (fine pointer), or touch and drag: the photo dissolves into
      particles in the engraving's ink (a few in the paler ink) that swirl
      around the pointer. Leaving, they flow back and the photo returns.
    - Click (or Enter, Space): the particles burst out and re-form, and a
      handwritten note appears.
-   - The cursor anywhere over the hero tilts the photo a little, with depth
-     (pseudo-depth from the cutout; up to about 15 degrees).
+   - While the cursor is over the portrait it also tilts a little, with
+     depth (pseudo-depth from the cutout; up to about 15 degrees). Nothing
+     moves while the cursor is elsewhere.
    It is a real button. Keyboard focus starts the dissolve.
 
    Cost: OGL and the renderer load on first use (a dynamic import): on hover
@@ -195,27 +196,27 @@ export function ParticlePortrait({ className = '' }: { className?: string }) {
     }
   }, [reduced, init])
 
-  // The depth tilt follows the cursor across the hero (fine pointers).
+  // The depth tilt follows the cursor, but only over the portrait itself
+  // (fine pointers); leaving, it settles back to straight.
   useEffect(() => {
     if (!ready) return
     const button = buttonRef.current
-    const hero = button?.closest('section')
-    if (!button || !hero || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
+    if (!button || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return
     const onMove = (e: PointerEvent) => {
       const box = button.getBoundingClientRect()
       const clamp = (v: number) => Math.max(-1, Math.min(1, v))
-      motion.current.tiltTarget = [clamp((e.clientX - (box.left + box.width / 2)) / 420), clamp(-(e.clientY - (box.top + box.height / 2)) / 320)]
+      motion.current.tiltTarget = [clamp((e.clientX - (box.left + box.width / 2)) / (box.width / 2)), clamp(-(e.clientY - (box.top + box.height / 2)) / (box.height / 2))]
       taskRef.current?.wake()
     }
     const onLeave = () => {
       motion.current.tiltTarget = [0, 0]
       taskRef.current?.wake()
     }
-    hero.addEventListener('pointermove', onMove, { passive: true })
-    hero.addEventListener('pointerleave', onLeave)
+    button.addEventListener('pointermove', onMove, { passive: true })
+    button.addEventListener('pointerleave', onLeave)
     return () => {
-      hero.removeEventListener('pointermove', onMove)
-      hero.removeEventListener('pointerleave', onLeave)
+      button.removeEventListener('pointermove', onMove)
+      button.removeEventListener('pointerleave', onLeave)
     }
   }, [ready])
 
@@ -278,7 +279,7 @@ export function ParticlePortrait({ className = '' }: { className?: string }) {
           setNote((n) => n + 1)
         }}
       >
-        <span className="particle-portrait-sway absolute inset-0">
+        <span className="absolute inset-0">
           <img
             src={photo192}
             srcSet={`${photo192} 192w, ${photo384} 384w`}

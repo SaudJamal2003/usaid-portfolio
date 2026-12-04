@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { EggId } from '../../eggs/registry'
 import type { BodyTrack } from '../../theme/timeOfDay'
 
@@ -5,9 +6,8 @@ import type { BodyTrack } from '../../theme/timeOfDay'
    (viewBox 0 0 2172 724, the source art in scripts/art). The scene scales
    the whole frame, so these never change with the screen.
 
-   Wide screens see the whole engraving. Phones (COMPACT) see only about x
-   543 to 1629, the clock tower in the middle, so every egg that lives
-   outside that strip has a `compact` place inside it. */
+   Wide screens see the whole engraving. Phones (COMPACT) see about x 543
+   to 1629, the clock tower in the middle, and swipe sideways for the rest. */
 
 export const SCENE_W = 2172
 export const SCENE_H = 724
@@ -16,10 +16,9 @@ export const SCENE_H = 724
 export const COMPACT_QUERY = '(max-width: 779px)'
 
 export type Spot = { x: number; y: number }
-type Placed = Spot & { compact?: Spot }
 
-/** Pick the spot for the current layout. */
-export const at = (p: Placed, compact: boolean): Spot => (compact && p.compact ? p.compact : p)
+/** Rotate or scale about a point in the scene's own pixels. */
+export const pivot = (x: number, y: number): CSSProperties => ({ transformBox: 'view-box', transformOrigin: `${x}px ${y}px` })
 
 /* The two wires in the engraving, top-left, fitted from the art:
    y = a x^2 + b x + c. The crows sit on them. */
@@ -48,38 +47,51 @@ export const BODY_TRACK_WIDE: BodyTrack = { x0: 1200, x1: 1520, horizon: 330, ze
 export const BODY_TRACK_NARROW: BodyTrack = { x0: 1180, x1: 1540, horizon: 400, zenith: 235 }
 
 /* The eggs drawn in ink over the engraving. Each spot is the object's
-   anchor: for things that stand on something (cup, dish, kid, rickshaw,
-   pole) the point where they meet it; for things in the air, the centre. */
+   anchor: for things that stand on something (cup, dish, TV, kid, rickshaw,
+   pole, tank) the point where they meet it; for things in the air, the
+   centre. One set of places for every screen: phones show the middle of
+   the frame and pan sideways (EngravingScene) to reach the rest. */
 export const EGG_SPOTS = {
-  /** Main kite; its string runs down to the left roof. */
-  kite: { x: 690, y: 130, compact: { x: 700, y: 268 } },
+  /** My kite (marigold); its string runs down to the left roof. */
+  kite: { x: 690, y: 130 },
   /** The rival kite, smaller, its string to the middle roofs. */
-  rivalKite: { x: 925, y: 168, compact: { x: 905, y: 205 } },
+  rivalKite: { x: 925, y: 168 },
   /** A cutting-chai glass on the left roof's front ledge. */
-  chai: { x: 372, y: 451, compact: { x: 728, y: 546 } },
+  chai: { x: 372, y: 470 },
   /** Three crows on the left wires (x only; y comes from the wire). */
-  crows: { x: 112, y: 0, compact: { x: 1395, y: 529 } },
+  crows: { x: 112, y: 0 },
   /** Pole and transformer at the left edge; the wires end on it. */
-  pole: { x: 16, y: 660, compact: { x: 608, y: 660 } },
+  pole: { x: 16, y: 660 },
   /** A kid with a bat on the right roof. */
-  cricket: { x: 1978, y: 500, compact: { x: 1545, y: 530 } },
+  cricket: { x: 1978, y: 500 },
   /** A satellite dish on the left roof, between the tanks. */
-  dish: { x: 128, y: 466, compact: { x: 598, y: 505 } },
+  dish: { x: 128, y: 466 },
+  /** The old TV the dish feeds, on the same roof right of the big tank. */
+  tv: { x: 300, y: 452 },
   /** A rickshaw on the ground line, in front of the middle-left blocks. */
-  rickshaw: { x: 600, y: 622, compact: { x: 760, y: 622 } },
-  /** A note pinned to the big water tank on the left roof. (Not the tank at
-      the tower's foot: the portrait sits over it at every size.) Phones
-      don't see that roof; there it is pinned to the wall right of the
-      portrait. */
-  note: { x: 182, y: 418, compact: { x: 1478, y: 582 } },
-  /** The constellation (night only), in clear sky. */
-  stars: { x: 450, y: 110, compact: { x: 1385, y: 250 } },
-} satisfies Record<string, Placed>
+  rickshaw: { x: 600, y: 622 },
+  /** A note pinned to the big water tank on the left roof. */
+  note: { x: 182, y: 418 },
+  /** The Hick's law constellation (night only), in clear sky. */
+  stars: { x: 1250, y: 312 },
+  /** The water tank on the right roof: centre of its top rim, and its base. */
+  tank: { x: 2079, y: 470 },
+} satisfies Record<string, Spot>
+
+/* Phones: the header (logo, tracker, contact) covers the band's top 72px,
+   about y 200 in the scene. The pole stops short of it, and the kites and
+   crows sit lower: the kites lower in the sky, the crows further along the
+   wires, where they hang lower. */
+export const POLE_TOP = { wide: 28, compact: 240 }
+export const COMPACT_SPOTS = {
+  kite: { x: 700, y: 268 },
+  rivalKite: { x: 905, y: 250 },
+  crowsX: 330,
+}
 
 /** Which registry egg each drawn object counts as. */
-export const EGG_IDS: Record<keyof typeof EGG_SPOTS, EggId | null> = {
+export const EGG_IDS = {
   kite: 'kite',
-  rivalKite: null,
   chai: 'chai',
   crows: 'crows',
   pole: 'load-shedding',
@@ -88,15 +100,36 @@ export const EGG_IDS: Record<keyof typeof EGG_SPOTS, EggId | null> = {
   rickshaw: 'rickshaw',
   note: 'note',
   stars: 'stars',
+  tank: 'tank',
+  palm: 'palm',
+  clock: 'clock',
+} as const satisfies Record<string, EggId>
+
+/* The palm on the right: its crown (traced from the art, scene px) and the
+   point at the top of the trunk it sways about. The shake rotates a copy of
+   the engraving clipped to this outline. */
+export const PALM = {
+  pivot: { x: 1820, y: 488 },
+  crown: [
+    [1660, 465], [1688, 375], [1740, 316], [1796, 306], [1873, 314], [1925, 355], [1964, 420],
+    [1956, 488], [1922, 562], [1862, 578], [1836, 520], [1806, 520], [1760, 572], [1718, 566], [1674, 534],
+  ] as [number, number][],
+  /** Where a lost kite hangs in the fronds, and where it lands. */
+  stuckKite: { x: 1712, y: 470 },
+  ground: 640,
 }
 
-/* Windows that light up at night in Colour mode (and go dark for load
-   shedding later): x, y, width, height. */
+/* Windows: x, y, width, height. They go dark for load shedding (and light
+   up at night in Colour mode). */
 export const WINDOWS: [number, number, number, number][] = [
   [80, 537, 23, 53],
   [301, 527, 26, 60],
   [354, 533, 25, 58],
   [517, 578, 14, 30],
+  [668, 588, 15, 26],
+  [1190, 627, 60, 26],
+  [1466, 601, 62, 44],
+  [1558, 608, 26, 38],
   [2092, 585, 66, 44],
 ]
 

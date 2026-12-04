@@ -171,11 +171,13 @@ export const testimonialsNote = todo('2 or 3 quotes, with name, role, company an
 
 /* ------------------------------------------------------------- eggs (3-5) */
 
-export const eggs: Record<'chaiCups' | 'hicksLawLine' | 'tvStills' | 'playUrl', Slot> = {
+export const eggs: Record<'chaiCups' | 'hicksLawLine' | 'tvStills' | 'playUrl' | 'tankNote', Slot> = {
   chaiCups: todo('a fixed, honest count of cups of chai behind this portfolio'),
   hicksLawLine: todo('one handwritten line for the Hick\'s law constellation'),
   tvStills: todo('3 or 4 stills or short loops of your motion work for the rooftop TV'),
   playUrl: todo('where "Play" goes; there is no Play page yet'),
+  // Until this is filled the scene shows the default, "Karachi, 6am".
+  tankNote: todo('the note beside the overflowing water tank (egg 12)'),
 }
 
 /* ------------------------------------------------------------------- meta */

@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { useEggs } from '../../../eggs/context'
 
 /* The handwritten note beside the portrait. It answers the rotating word in
    the headline ("Untangle" -> "messy flows!"), so the two change together.
 
-   Egg 12: click (or Enter) to rewrite it. Each press cycles "problem!",
-   "solution!", "shipped!", taking over from the word-linked note.
+   Click (or Enter) to rewrite it: each press cycles "problem!", "solution!",
+   "shipped!", taking over from the word-linked note. (A small play, not an
+   egg: the rewrite-the-note egg is the note pinned in the scene.)
 
    Caveat stands in for Usaid's marker hand until his own lettering arrives;
    the arrow is a single marker stroke and is decoration only. */
@@ -19,7 +19,6 @@ type HeroNoteProps = {
 }
 
 export function HeroNote({ notes, index, className = '' }: HeroNoteProps) {
-  const { markFound } = useEggs()
   const [rewrite, setRewrite] = useState<number | null>(null)
   const all = [...notes, ...REWRITES]
   const shown = rewrite === null ? index : notes.length + rewrite
@@ -30,10 +29,7 @@ export function HeroNote({ notes, index, className = '' }: HeroNoteProps) {
         type="button"
         data-egg="note"
         aria-label={`Usaid's note says "${all[shown]}". Rewrite it`}
-        onClick={(e) => {
-          setRewrite((r) => (r === null ? 0 : (r + 1) % REWRITES.length))
-          markFound('note', e.currentTarget)
-        }}
+        onClick={() => setRewrite((r) => (r === null ? 0 : (r + 1) % REWRITES.length))}
         className="pointer-events-auto grid -rotate-6 cursor-pointer rounded-[8px] text-left"
       >
         {all.map((note, i) => (

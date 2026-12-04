@@ -1,48 +1,32 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { crossFadeScene } from '../../theme/transition'
-import {
-  CloudFog,
-  CloudLightning,
-  CloudRain,
-  Menu,
-  Palette,
-  MessageCircle,
-  MoonStar,
-  SunMoon,
-  Ruler,
-  Star,
-  Sun,
-  ThermometerSun,
-  type LucideIcon,
-} from 'lucide-react'
+import { CloudFog, CloudRain, Menu, Palette, MessageCircle, SunMoon, Ruler, Sun, type LucideIcon } from 'lucide-react'
 import portraitFallback from '../../assets/figma/hero-portrait.png'
 import { useContent } from '../../content/context'
 import { optimisedSources } from '../../content/media'
 import { contact, filled } from '../../content/site'
-import { handleLinkClick } from '../../router'
+import { handleLinkClick, usePathname } from '../../router'
 import { useEggs } from '../../eggs/context'
 import { useKeyShortcut } from '../../eggs/useKeyShortcut'
 import { COLOUR_STYLE_ENABLED, useTheme } from '../../theme/context'
-import { DAY_WEATHER, NIGHT_WEATHER, WEATHER_LABEL, type Weather } from '../../theme/weather'
+import { WEATHERS, WEATHER_LABEL, type Weather } from '../../theme/weather'
 
 /* The floating dock, on every page. It replaces most of the top nav.
 
    Left: avatar (home), WhatsApp once the number exists.
    Middle: case studies with their real count, and About.
-   Right: weather (egg 3, and egg 4 at night), the day/night switch (egg 2),
-   and the inspect toggle. The Karachi clock lives in the footer.
-   Phones: avatar, a menu, and the theme switch. */
+   Right: the weather (clear, monsoon, haze: each visibly redraws the
+   scene, so it only shows on the home page, where the scene is), the
+   day/night switch, and the inspect toggle (egg 13). Weather and day/night
+   are ambience, not eggs. The Karachi clock lives in the footer.
+   Phones: avatar, a menu, the weather (home only) and the theme switch. */
 
 const ICON = { size: 18, strokeWidth: 1.5, 'aria-hidden': true } as const
 
 const WEATHER_ICON: Record<Weather, LucideIcon> = {
   clear: Sun,
   monsoon: CloudRain,
-  heatwave: ThermometerSun,
-  fog: CloudFog,
-  starry: Star,
-  storm: CloudLightning,
-  'chaand-raat': MoonStar,
+  haze: CloudFog,
 }
 
 const ITEM =
@@ -79,10 +63,8 @@ function Popover({ open, onClose, label, children }: { open: boolean; onClose: (
 }
 
 function WeatherMenu({ compact = false }: { compact?: boolean }) {
-  const { markFound } = useEggs()
-  const { weather, setWeather, night } = useTheme()
+  const { weather, setWeather } = useTheme()
   const [open, setOpen] = useState(false)
-  const options = night ? NIGHT_WEATHER : DAY_WEATHER
   const Icon = WEATHER_ICON[weather]
   return (
     <div className="relative">
@@ -92,13 +74,13 @@ function WeatherMenu({ compact = false }: { compact?: boolean }) {
         aria-expanded={open}
         aria-label={`Weather: ${WEATHER_LABEL[weather]}`}
         onClick={() => setOpen((o) => !o)}
-        data-egg="weather"
+        data-dock="weather"
       >
         <Icon {...ICON} />
         {!compact && <span>{WEATHER_LABEL[weather]}</span>}
       </button>
       <Popover open={open} onClose={() => setOpen(false)} label="Weather">
-        {options.map((option) => {
+        {WEATHERS.map((option) => {
           const OptionIcon = WEATHER_ICON[option]
           return (
             <button
@@ -106,11 +88,8 @@ function WeatherMenu({ compact = false }: { compact?: boolean }) {
               type="button"
               aria-pressed={weather === option}
               className={`${ITEM} justify-start`}
-              onClick={(e) => {
-                setWeather(option)
-                // Eggs 3 and 4: any weather, and chaand raat itself.
-                markFound('weather', e.currentTarget)
-                if (option === 'chaand-raat') markFound('chaand-raat', e.currentTarget)
+              onClick={() => {
+                crossFadeScene(() => setWeather(option))
                 setOpen(false)
               }}
             >
@@ -125,7 +104,6 @@ function WeatherMenu({ compact = false }: { compact?: boolean }) {
 }
 
 function ThemeSwitch() {
-  const { markFound } = useEggs()
   const { resolved, setMode } = useTheme()
   const dark = resolved === 'dark'
   return (
@@ -135,11 +113,7 @@ function ThemeSwitch() {
       aria-checked={dark}
       aria-label="Night mode"
       className={ITEM}
-      onClick={(e) => {
-        crossFadeScene(() => setMode(dark ? 'light' : 'dark'))
-        markFound('day-night', e.currentTarget)
-      }}
-      data-egg="day-night"
+      onClick={() => crossFadeScene(() => setMode(dark ? 'light' : 'dark'))}
     >
       {/* One icon for the switch, distinct from the weather's sun. */}
       <SunMoon {...ICON} />
@@ -223,23 +197,17 @@ function Divider() {
   return <span aria-hidden="true" className="mx-1 h-6 w-px bg-hairline-strong" />
 }
 
-/* N switches day and night from anywhere (egg 2's shortcut, listed in the
-   tracker's hint). The "found!" lands on whichever switch is on screen. */
+/* N switches day and night from anywhere. */
 function useDayNightShortcut() {
-  const { markFound } = useEggs()
   const { resolved, setMode } = useTheme()
-  useKeyShortcut('n', () => {
-    crossFadeScene(() => setMode(resolved === 'dark' ? 'light' : 'dark'))
-    const shown = [...document.querySelectorAll('[data-egg="day-night"]')].find((el) => el.getClientRects().length > 0)
-    markFound('day-night', shown)
-  })
+  useKeyShortcut('n', () => crossFadeScene(() => setMode(resolved === 'dark' ? 'light' : 'dark')))
 }
 
 /* W opens (or closes) the weather menu on whichever dock is on screen, with
-   focus on its first option, so eggs 3 and 4 are a few keys away. */
+   focus on its first option. */
 function useWeatherShortcut() {
   useKeyShortcut('w', () => {
-    const shown = [...document.querySelectorAll<HTMLElement>('[data-egg="weather"]')].find(
+    const shown = [...document.querySelectorAll<HTMLElement>('[data-dock="weather"]')].find(
       (el) => el.getClientRects().length > 0,
     )
     shown?.click()
@@ -253,6 +221,9 @@ export function Dock() {
   const caseStudies = content?.projects.filter((p) => p.caseStudySlug).length ?? 1
   const whatsapp = filled(contact.whatsapp)
   const [menuOpen, setMenuOpen] = useState(false)
+  // The weather only redraws the home page's scene; elsewhere it would do
+  // nothing visible, so the dock leaves it out.
+  const home = usePathname().replace(/(.)\/$/, '$1') === '/'
 
   const links = (
     <>
@@ -282,7 +253,7 @@ export function Dock() {
         <Divider />
         {links}
         <Divider />
-        <WeatherMenu />
+        {home && <WeatherMenu />}
         <ThemeSwitch />
         {COLOUR_STYLE_ENABLED && <StyleToggle />}
         <InspectToggle />
@@ -298,7 +269,7 @@ export function Dock() {
             {links}
           </Popover>
         </div>
-        <WeatherMenu compact />
+        {home && <WeatherMenu compact />}
         <ThemeSwitch />
         {COLOUR_STYLE_ENABLED && <StyleToggle compact />}
       </div>

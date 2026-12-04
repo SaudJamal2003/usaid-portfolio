@@ -6,8 +6,9 @@ import { useEggs } from './context'
    eggs. Unfound names are blurred (and hidden from screen readers, which
    hear "Not found yet"), so the list hints at how many there are without
    giving them away. "Show me a hint" reveals one unfound egg's hint at a
-   time, in order. The single-key shortcuts are listed at the bottom, with a
-   switch to turn them off (WCAG 2.1.4). */
+   time, in order. Switches: the hint wiggle (unfound eggs in the scene
+   wiggle one at a time) and the single-key shortcuts (WCAG 2.1.4). "Reset
+   progress" forgets every find. */
 
 /* Shown on screens with a keyboard. */
 const SHORTCUTS = [
@@ -18,7 +19,7 @@ const SHORTCUTS = [
 ]
 
 export function EggTracker() {
-  const { eggs, found, resetFound, shortcuts, setShortcuts } = useEggs()
+  const { eggs, found, resetFound, shortcuts, setShortcuts, hints, setHints } = useEggs()
   const [confirmReset, setConfirmReset] = useState(false)
   const [open, setOpen] = useState(false)
   const [hint, setHint] = useState<number | null>(null)
@@ -110,6 +111,22 @@ export function EggTracker() {
               All found. Thank you for looking this closely.
             </p>
           )}
+
+          <div className="mt-4 flex items-center justify-between gap-3 border-t border-hairline pt-4">
+            <p id="egg-hints" className="text-[15px] font-medium leading-6 text-ink">
+              Wiggle unfound eggs
+            </p>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={hints}
+              aria-labelledby="egg-hints"
+              onClick={() => setHints(!hints)}
+              className="inline-flex h-10 items-center rounded-[10px] border border-hairline-strong px-3 text-[15px] font-medium text-ink transition-colors duration-[var(--duration-hover)] hover:bg-raised"
+            >
+              {hints ? 'On' : 'Off'}
+            </button>
+          </div>
 
           {count > 0 && (
             <div className="mt-4 flex items-center justify-between gap-3 border-t border-hairline pt-4">

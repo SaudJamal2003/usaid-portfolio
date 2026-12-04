@@ -7,6 +7,7 @@ import { useEggs } from '../context'
 import type { EggId } from '../registry'
 import { KITE_COMPACT_SHIFT, useCompact, useSceneFit } from '../../scene/layout'
 import { useTheme } from '../../theme/context'
+import type { LegacyWeather } from '../../scene/legacyWeather'
 
 /* Eggs 5 to 11, set in the rooftop scene.
 
@@ -627,7 +628,8 @@ const STARS_AT = { wide: { x: 280, y: 150 }, compact: { x: 842, y: 170 } }
 
 function StarsEgg() {
   const { markFound } = useEggs()
-  const { night, weather } = useTheme()
+  const { night } = useTheme()
+  const weather = useTheme().weather as LegacyWeather
   const compact = useCompact()
   const [shown, setShown] = useState(false)
   const line = filled(eggContent.hicksLawLine)

@@ -151,7 +151,7 @@ const ART_WRAP =
   'transition-transform duration-[var(--duration-hover)] ease-[var(--ease-settle)] group-hover:-translate-y-1 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0'
 
 export function SiteFooter() {
-  const { markFound, toast } = useEggs()
+  const { toast } = useEggs()
   const [pours, setPours] = useState(0)
   const time = useKarachiTime()
   const resume = filled(contact.resumeUrl)
@@ -183,9 +183,10 @@ export function SiteFooter() {
       label: 'Chai',
       note: 'Pour a cup',
       art: <ChaiCup pours={pours} />,
-      onPress: (el) => {
+      onPress: () => {
+        // The table's cup pours for fun; the chai egg is the cup on the
+        // rooftop in the hero.
         setPours((n) => n + 1)
-        markFound('chai', el)
         if (cups) toast(`${cups} cups of chai behind this portfolio`)
       },
     },
@@ -227,7 +228,6 @@ export function SiteFooter() {
                 ) : (
                   <button
                     type="button"
-                    data-egg="chai-table"
                     aria-label={`Pour a cup of chai${pours > 0 ? `, ${pours} poured` : ''}`}
                     onClick={(e) => object.onPress(e.currentTarget)}
                     className={OBJECT_CLASS}

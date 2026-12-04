@@ -4,6 +4,7 @@ import moonSvg from './layers/moon.svg?raw'
 import { useEggs } from '../eggs/context'
 import { useTheme } from '../theme/context'
 import { bodyPosition, formatHour, hourAtX, BODY_HIT_RADIUS, type BodyTrack } from '../theme/timeOfDay'
+import type { LegacyWeather } from './legacyWeather'
 
 /* Egg 1: drag the sun (or the moon) across the sky to change the time of
    day. Also a keyboard slider: arrows move half an hour, Page Up and Down two
@@ -30,7 +31,8 @@ const SUN = inner(sunSvg)
 const MOON = inner(moonSvg)
 
 export function SunMoon({ track }: { track: BodyTrack }) {
-  const { t, setHour, weather } = useTheme()
+  const { t, setHour } = useTheme()
+  const weather = useTheme().weather as LegacyWeather
   const svgRef = useRef<SVGSVGElement>(null)
   const dragging = useRef(false)
   const { x, y, night } = bodyPosition(t, track)
@@ -140,7 +142,8 @@ export function SunMoon({ track }: { track: BodyTrack }) {
 /* Chaand raat's handwritten greeting, beside the crescent. Its own layer, in
    front of the skyline, so no tower cuts through it. */
 export function EidGreeting({ track }: { track: BodyTrack }) {
-  const { t, weather } = useTheme()
+  const { t } = useTheme()
+  const weather = useTheme().weather as LegacyWeather
   if (weather !== 'chaand-raat') return null
   const { x, y } = bodyPosition(t, track)
   return (

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { crossFadeScene } from '../../theme/transition'
 import { SlidersHorizontal, X } from 'lucide-react'
 import { COLOUR_STYLE_ENABLED, useTheme } from '../../theme/context'
-import { DAY_WEATHER, NIGHT_WEATHER, WEATHER_LABEL, periodOf, type Weather } from '../../theme/weather'
+import { WEATHERS, WEATHER_LABEL, type Weather } from '../../theme/weather'
 
 /* A side panel for Usaid to flip through the scene's states: every weather
    and the theme. A review tool, not part of the site a
@@ -41,7 +41,7 @@ export function ScenePreview() {
   const [enabled] = useState(previewEnabled)
   const [open, setOpen] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
-  const { weather, setWeather, night, mode, setMode, style, setStyle } = useTheme()
+  const { weather, setWeather, mode, setMode, style, setStyle } = useTheme()
 
   useEffect(() => {
     if (!open) return
@@ -53,14 +53,7 @@ export function ScenePreview() {
 
   if (!enabled) return null
 
-  // A weather belongs to day or night; picking one from the other period
-  // switches the theme too, so the choice is always visible.
-  const pickWeather = (w: Weather) =>
-    crossFadeScene(() => {
-      const wantsNight = periodOf(w) === 'night'
-      if (wantsNight !== night) setMode(wantsNight ? 'dark' : 'light')
-      setWeather(w)
-    })
+  const pickWeather = (w: Weather) => crossFadeScene(() => setWeather(w))
 
   return (
     <div className="fixed right-0 top-1/2 z-[var(--z-dock)] flex -translate-y-1/2 items-start [view-transition-name:scene-preview]">
@@ -78,16 +71,8 @@ export function ScenePreview() {
             </button>
           </div>
 
-          <Group title="Day weather">
-            {DAY_WEATHER.map((w) => (
-              <button key={w} type="button" aria-pressed={weather === w} className={OPTION} onClick={() => pickWeather(w)}>
-                {WEATHER_LABEL[w]}
-              </button>
-            ))}
-          </Group>
-
-          <Group title="Night weather">
-            {NIGHT_WEATHER.map((w) => (
+          <Group title="Weather">
+            {WEATHERS.map((w) => (
               <button key={w} type="button" aria-pressed={weather === w} className={OPTION} onClick={() => pickWeather(w)}>
                 {WEATHER_LABEL[w]}
               </button>
