@@ -53,28 +53,49 @@
         overflow-x: clip;
         background-color: var(--bg);
       }
+      html[data-sketch-pending] #root {
+        visibility: hidden;
+      }
     </style>
-    <!-- Theme before first paint: "/" and "/about" are pre-rendered
-         (scripts/prerender.mjs), so they paint before the app runs. Same rule
-         as the app (src/theme/ThemeProvider.tsx): a saved light/dark choice
-         wins, otherwise the system preference. The hero's Ink or Colour
-         style is set here too, so the accent never flips after paint. -->
+    <!-- Mode before first paint (src/mode/mode.ts has the same rule): a
+         ?mode= in the URL (saved as a choice), else the saved choice, else
+         the system's light or dark. Sketch is never picked for a visitor.
+         In sketch, data-theme is sketch mode's own day or night
+         (src/theme/ThemeProvider.tsx), and the pre-rendered default page
+         stays hidden until the sketch has rendered over it (main.tsx), with
+         a cap so a failed load can never leave the page blank. -->
     <script>
       (function () {
-        var mode = 'auto'
-        var style = 'ink'
+        var d = document.documentElement
+        var valid = { light: 1, dark: 1, sketch: 1 }
+        var system = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+        var mode = system
         try {
-          var saved = JSON.parse(localStorage.getItem('usaid:theme')) || {}
-          mode = saved.mode || 'auto'
-          // Ink only for now (COLOUR_STYLE_ENABLED in src/theme/context.ts).
-          style = 'ink'
+          var asked = new URLSearchParams(location.search).get('mode')
+          var saved = (JSON.parse(localStorage.getItem('usaid:mode')) || {}).mode
+          if (valid[asked]) {
+            mode = asked
+            localStorage.setItem('usaid:mode', JSON.stringify({ mode: asked }))
+          } else if (valid[saved]) mode = saved
         } catch (e) {}
-        var system = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-        var dark = mode === 'dark' || (mode !== 'light' && system)
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-        document.documentElement.dataset.style = style
+        var theme = mode
+        if (mode === 'sketch') {
+          var sketchTheme = 'auto'
+          try {
+            sketchTheme = (JSON.parse(localStorage.getItem('usaid:theme')) || {}).mode || 'auto'
+          } catch (e) {}
+          theme = sketchTheme === 'dark' || (sketchTheme !== 'light' && system === 'dark') ? 'dark' : 'light'
+          d.dataset.sketchPending = ''
+          setTimeout(function () {
+            delete d.dataset.sketchPending
+          }, 8000)
+        }
+        d.dataset.mode = mode
+        d.dataset.theme = theme
+        // Sketch mode's hero style: Ink only for now (src/theme/context.ts).
+        d.dataset.style = 'ink'
         // Same flag main.tsx sets, early enough for the pre-rendered paint.
-        document.documentElement.classList.add('js')
+        d.classList.add('js')
       })()
     </script>
   </head>

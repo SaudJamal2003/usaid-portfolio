@@ -5,8 +5,7 @@ import { ShukarHaiIntro } from '../components/shukarHai/ShukarHaiIntro'
 import { ShukarHaiPrototype } from '../components/shukarHai/ShukarHaiPrototype'
 import { ShukarHaiResearch } from '../components/shukarHai/ShukarHaiResearch'
 import { ShukarHaiTestimonial } from '../components/shukarHai/ShukarHaiTestimonial'
-import { SiteFooter } from '../components/layout/SiteFooter'
-import { SiteHeader } from '../components/layout/SiteHeader'
+import { PageFooter, PageHeader } from '../mode/chrome'
 import { SkyStrip } from '../scene/SkyStrip'
 
 /* Hidden until Usaid confirms the quote is real and his client's words. */
@@ -20,7 +19,7 @@ export function ShukarHai() {
     <>
       <div className="mx-auto w-full max-w-[1440px] overflow-x-clip bg-bg font-sans text-ink antialiased">
         <SkyStrip />
-        <SiteHeader />
+        <PageHeader />
         <main className="pt-24">
           <ShukarHaiIntro />
           <hr className="mt-[156px] border-t border-hairline" />
@@ -32,7 +31,7 @@ export function ShukarHai() {
           {SHOW_TESTIMONIAL && <ShukarHaiTestimonial />}
         </main>
       </div>
-      <SiteFooter />
+      <PageFooter />
     </>
   )
 }

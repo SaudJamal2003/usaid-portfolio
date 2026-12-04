@@ -1,15 +1,14 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { setHydrating } from "./lib/hydration";
-import { Dock } from "./components/dock/Dock";
-import { ScenePreview } from "./components/dock/ScenePreview";
-import { ThemeProvider } from "./theme/ThemeProvider";
-import { EggsProvider } from "./eggs/EggsProvider";
 import { About } from "./pages/About";
-import { Home } from "./pages/Home";
+import { DefaultHome } from "./pages/DefaultHome";
 import { CaseStudy } from "./pages/CaseStudy";
 import { ShukarHai } from "./pages/ShukarHai";
 import { WorkIndex } from "./pages/WorkIndex";
 import { usePathname, useHash } from "./router";
+import { ModeProvider } from "./mode/ModeProvider";
+import { useMode } from "./mode/context";
+import { sketchModule } from "./mode/sketchLoader";
 
 /* Real paths, not hash routing: "/about", "/work" (every project) and
    "/work/<slug>" are the standalone
@@ -18,13 +17,19 @@ import { usePathname, useHash } from "./router";
    to a crawler — see docs/seo-limitation.md for why this file changed shape.
 
    Shukar Hai keeps its hand-built page. Every other slug is rendered from
-   the content blocks in src/content/snapshot/caseStudies.json. */
+   the content blocks in src/content/snapshot/caseStudies.json.
+
+   Every route is the same page in every mode (src/mode). Only home has a
+   layout per mode; the rest switch their look through tokens and wear the
+   mode's header and footer (mode/chrome.tsx). Sketch mode's shell and home
+   come from the sketch chunk (mode/sketchLoader.ts), which is only fetched
+   when sketch is entered. */
 
 if (typeof history !== "undefined" && "scrollRestoration" in history) {
   history.scrollRestoration = "manual";
 }
 
-function App() {
+function Site() {
   // "/about/" and "/about" are the same page (hosts serve both).
   const pathname = usePathname().replace(/(.)\/$/, "$1");
   const hash = useHash();
@@ -61,27 +66,33 @@ function App() {
   }, [pathname, hash]);
 
   /* Content is bundled (src/content/snapshot), so every page renders on the
-     first frame with nothing to wait for. */
+     first frame with nothing to wait for. The sketch chunk is always loaded
+     before the mode becomes sketch (ModeProvider, main.tsx). */
+  const { mode } = useMode();
+  const sketch = mode === "sketch" ? sketchModule() : null;
+
+  const page = isShukarHai ? (
+    <ShukarHai />
+  ) : caseStudySlug ? (
+    <CaseStudy slug={caseStudySlug} />
+  ) : isAbout ? (
+    <About />
+  ) : isWork ? (
+    <WorkIndex />
+  ) : sketch ? (
+    <sketch.SketchHome />
+  ) : (
+    <DefaultHome />
+  );
+
+  return sketch ? <sketch.SketchShell>{page}</sketch.SketchShell> : page;
+}
+
+function App() {
   return (
-    <ThemeProvider>
-      <EggsProvider>
-        {isShukarHai ? (
-          <ShukarHai />
-        ) : caseStudySlug ? (
-          <CaseStudy slug={caseStudySlug} />
-        ) : isAbout ? (
-          <About />
-        ) : isWork ? (
-          <WorkIndex />
-        ) : (
-          <Home />
-        )}
-        <Dock />
-        <ScenePreview />
-        {/* Room under the footer so the floating dock never covers it. */}
-        <div aria-hidden="true" className="h-24" />
-      </EggsProvider>
-    </ThemeProvider>
+    <ModeProvider>
+      <Site />
+    </ModeProvider>
   );
 }
 

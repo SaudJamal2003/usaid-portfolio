@@ -65,6 +65,26 @@ function Result({ text, highlight }: { text: string; highlight?: string }) {
 /* Pinned (default): the section sticks for (n - 1) x 80svh of scroll and the
    page scroll moves the carousel, through the WebGL lens.
    prefers-reduced-motion: none of that, just a flat swipeable carousel. */
+const INPUTS = ['scroll', 'wheel', 'pointermove', 'pointerdown', 'keydown', 'touchstart'] as const
+let engaged = false
+
+/** Runs fn on the visitor's first input (at once if there has been one).
+    Returns a cancel. */
+function afterFirstInput(fn: () => void) {
+  if (engaged) {
+    fn()
+    return () => {}
+  }
+  const stop = () => INPUTS.forEach((type) => window.removeEventListener(type, go))
+  function go() {
+    engaged = true
+    stop()
+    fn()
+  }
+  INPUTS.forEach((type) => window.addEventListener(type, go, { passive: true }))
+  return stop
+}
+
 export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] }) {
   const n = projects.length
   const [active, setActive] = useState(0)
@@ -142,15 +162,19 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
     )
     engineRef.current = engine
 
-    /* WebGL (and OGL with it) loads only once the section is getting close,
-       so it costs the first paint nothing. */
+    /* WebGL (and OGL with it) loads only once the section is getting close
+       and the visitor has done something (scrolled, pointed, pressed a
+       key), so it costs the first paint and the page's first seconds
+       nothing: setting up the lens is one long task on a slow phone. Until
+       then the flat HTML carousel shows. */
+    let stopWaiting = () => {}
     const approach = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
           approach.disconnect()
           // The covers start loading no later than the lens that draws them.
           setNear(true)
-          void engine.enableLens()
+          stopWaiting = afterFirstInput(() => void engine.enableLens())
         }
       },
       { rootMargin: '600px 0px' },
@@ -165,6 +189,7 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
 
     return () => {
       approach.disconnect()
+      stopWaiting()
       visibility.disconnect()
       engine.dispose()
       lenis?.destroy()

@@ -4,8 +4,7 @@ import { bestSingleSource, optimisedSources } from '../content/media'
 import { person, work } from '../content/site'
 import { useClientState } from '../lib/hydration'
 import { handleLinkClick } from '../router'
-import { SiteFooter } from '../components/layout/SiteFooter'
-import { SiteHeader } from '../components/layout/SiteHeader'
+import { PageFooter, PageHeader } from '../mode/chrome'
 import { toWorkProject, type WorkProject } from '../components/work/projects'
 import type { MotionCard, WorkMotion } from '../components/work/workMotion'
 
@@ -202,7 +201,7 @@ export function WorkIndex() {
   return (
     <>
       <div className="mx-auto w-full max-w-[1440px] overflow-x-clip bg-bg font-sans text-ink antialiased">
-        <SiteHeader />
+        <PageHeader />
         <main className="px-6 pb-section pt-10 lg:px-8 lg:pt-16">
           <header className="mx-auto max-w-[1200px] text-center">
             <h1 className="font-serif text-[clamp(52px,6.4vw,96px)] font-normal leading-[1] text-ink">All work</h1>
@@ -220,7 +219,7 @@ export function WorkIndex() {
       </div>
       {/* The WebGL plates (desktop with motion only), under the header and dock. */}
       <div ref={canvasRef} data-work-canvas aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1]" />
-      <SiteFooter />
+      <PageFooter />
     </>
   )
 }

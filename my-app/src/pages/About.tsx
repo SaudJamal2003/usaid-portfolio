@@ -2,8 +2,7 @@ import { AboutIntro } from "../components/about/AboutIntro";
 import { Experience } from "../components/shared/Experience";
 import { LifeOutsideFigma } from "../components/about/LifeOutsideFigma";
 import { Mentors } from "../components/home/Mentors";
-import { SiteFooter } from "../components/layout/SiteFooter";
-import { SiteHeader } from "../components/layout/SiteHeader";
+import { PageFooter, PageHeader } from '../mode/chrome'
 
 /* Figma "Desktop - 6" (1:6674). Only the intro and the collage are new — the
    bar, the journey rail and the connect block are the same components the home
@@ -15,7 +14,7 @@ export function About() {
           makes this div a scroll container and stops the Journey rail's sticky
           viewport from ever pinning. clip cuts the same overflow without one. */}
       <div className="mx-auto w-full max-w-[1440px] overflow-x-clip bg-bg font-sans text-ink antialiased">
-        <SiteHeader />
+        <PageHeader />
         <main className="pt-6">
           <AboutIntro />
           <hr className="mt-[164px] border-t border-hairline" />
@@ -26,7 +25,7 @@ export function About() {
           <Mentors />
         </main>
       </div>
-      <SiteFooter />
+      <PageFooter />
     </>
   );
 }

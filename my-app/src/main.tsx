@@ -4,6 +4,8 @@ import './index.css'
 import App from './App.tsx'
 import { person } from './content/site'
 import { setHydrating } from './lib/hydration'
+import { loadSketch } from './mode/sketchLoader'
+import { saveMode, systemTone } from './mode/mode'
 
 /* Lets CSS keep script-only states (hidden-until-hovered UI and the like)
    behind `.js`, so the page reads fully with scripting off. (The inline
@@ -66,11 +68,32 @@ function firstPaint() {
   })
 }
 
-if (prerendered) {
+/* Sketch mode (index.html put data-mode on <html>, from a saved choice or
+   ?mode=sketch) renders on the client from the start: its chunk loads
+   first, then the app renders over the default snapshot, which stays hidden
+   meanwhile (data-sketch-pending). If the chunk can't load, the default
+   site is shown instead. */
+function bootSketch() {
+  const root = document.documentElement
+  loadSketch().then(
+    () => createRoot(container).render(app),
+    () => {
+      const tone = systemTone()
+      saveMode(tone)
+      root.dataset.mode = tone
+      root.dataset.theme = tone
+      delete root.dataset.sketchPending
+      mount()
+    },
+  )
+}
+
+if (document.documentElement.dataset.mode === 'sketch') {
+  bootSketch()
+} else if (prerendered) {
   const hero = container.querySelector<HTMLImageElement>('img[fetchpriority="high"]')
   const decoded = hero ? hero.decode().catch(() => undefined) : undefined
-  // The home page's largest paint is the engraving, a CSS mask preloaded in
-  // the head (scripts/prerender.mjs): wait for the copy this screen uses.
+  // A CSS mask preloaded in the head for this screen (if any) counts too.
   const masks = [...document.querySelectorAll<HTMLLinkElement>('link[rel="preload"][as="image"][crossorigin]')]
     .filter((link) => !link.media || window.matchMedia(link.media).matches)
     .map((link) => {

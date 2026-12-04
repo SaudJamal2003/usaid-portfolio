@@ -1,0 +1,1811 @@
+/* Hallmark · sketch mode's own sheet, split from index.css (same system, loaded only in sketch mode) */
+/* Sketch mode's own styles: the engraved hero, its weather and ink eggs,
+   the egg tracker, the postage-stamp stats and the old scene's band. Split
+   out of index.css so the default site never downloads them: this sheet
+   loads with the sketch chunk (src/sketch/SketchShell.tsx), the first time
+   sketch mode is entered. Tokens stay in index.css. */
+
+/* Fewer kites at night: only the main one (the kite egg). */
+.scene[data-night="true"] .kite-extra {
+  display: none;
+}
+
+/* No hard bottom edge: the band fades into the page's own ground, day or
+   night, so the headline below sits in the same sky. A mask reads only
+   alpha; any opaque token will do. On the band itself, so the day and
+   night cross-fade (which captures the band) fades the masked band too. */
+.scene {
+  --scene-fade-from: 68%;
+  mask-image: linear-gradient(
+    to bottom,
+    var(--ink) var(--scene-fade-from),
+    color-mix(in oklab, var(--ink) 72%, transparent) calc(var(--scene-fade-from) + (100% - var(--scene-fade-from)) * 0.4),
+    color-mix(in oklab, var(--ink) 25%, transparent) calc(var(--scene-fade-from) + (100% - var(--scene-fade-from)) * 0.75),
+    transparent
+  );
+}
+
+@media (max-width: 1023px) {
+  .scene {
+    --scene-fade-from: 76%;
+  }
+}
+
+/* Day, dusk and night cross-fade (src/theme/transition.ts): only the scene
+   band fades, by opacity, over 1.2s. The rest of the page switches in the
+   same frame as its text, so text and its ground change together and never
+   pass through a low-contrast blend. */
+::view-transition-group(scene) {
+  animation-duration: 1.2s;
+}
+
+::view-transition-old(scene),
+::view-transition-new(scene) {
+  animation-duration: 1.2s;
+  animation-timing-function: var(--ease-scrub);
+}
+
+/* The page, and the floating controls that sit over the band (the dock,
+   the scene preview, the egg list), switch at once and stay on top. */
+::view-transition-old(root),
+::view-transition-old(dock),
+::view-transition-old(scene-preview),
+::view-transition-old(egg-list) {
+  display: none;
+}
+
+::view-transition-new(root),
+::view-transition-new(dock),
+::view-transition-new(scene-preview),
+::view-transition-new(egg-list) {
+  animation: none;
+}
+
+.scene-layer > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.scene [data-moon="full"] #moon-crescent,
+.scene [data-moon="crescent"] #moon-full {
+  display: none;
+}
+
+.scene #fairy-lights {
+  display: none;
+}
+
+.scene[data-weather="chaand-raat"] #fairy-lights {
+  display: inline;
+}
+
+.scene #fairy-lights .warm {
+  fill: var(--weather-fairy-warm);
+}
+
+.scene #fairy-lights .accent {
+  fill: var(--weather-fairy-accent);
+}
+
+.scene[data-weather="heatwave"] [data-layer="headland"] {
+  filter: url(#heat-shimmer);
+}
+
+/* The draggable sun or moon draws its own focus ring, in the sky's ink. */
+.scene-body:focus-visible,
+.scene-body:focus:focus-visible {
+  /* In the sky's ink (3:1 or better on any sky), round like the sun, not
+     the browser's default blue, which is too faint on a noon sky. */
+  outline: 2.5px solid var(--sky-ink);
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+
+/* ---- Easter eggs (src/eggs) -------------------------------------------
+   Hotspots are invisible until focused, then ringed in the sky's ink so
+   the ring holds up on any sky. The egg layer itself lets clicks through. */
+.egg-hotspot {
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* A click or tap shows nothing: no browser ring (Chrome draws its own on a
+   focused SVG group even when it is not :focus-visible), no tap flash. The
+   ring below is for the keyboard only. */
+.egg-layer,
+.egg-hotspot,
+.scene-body {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.egg-hotspot:focus,
+.scene-body:focus {
+  outline: none;
+}
+
+/* Hover, with a fine pointer only: the prop under the cursor brightens and
+   lifts a touch. Touch gets no cue; the eggs are found by trying. */
+.scene :is(#kite, #chai-cup, #chai-kettle, #crows, #pmt, #cricket-bat, #dish, #rickshaw) {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .scene :is(#kite, #chai-cup, #chai-kettle, #crows, #pmt, #cricket-bat, #dish, #rickshaw) {
+    transition:
+      scale var(--duration-hover) var(--ease-settle),
+      filter var(--duration-hover) var(--ease-settle);
+  }
+
+  .scene:has([data-egg="kite"]:hover) #kite,
+  .scene:has([data-egg="chai"]:hover) :is(#chai-cup, #chai-kettle),
+  .scene:has([data-egg="crows"]:hover) #crows,
+  .scene:has([data-egg="load-shedding"]:hover) #pmt,
+  .scene:has([data-egg="cricket"]:hover) #cricket-bat,
+  .scene:has([data-egg="dish"]:hover) #dish,
+  .scene:has([data-egg="rickshaw"]:hover) #rickshaw {
+    scale: 1.05;
+    filter: brightness(1.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene :is(#kite, #chai-cup, #chai-kettle, #crows, #pmt, #cricket-bat, #dish, #rickshaw) {
+    transition: none;
+    scale: none;
+  }
+}
+
+.egg-hotspot:focus-visible,
+.egg-hotspot:focus:focus-visible {
+  outline: 2.5px solid var(--sky-ink);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+.egg-hotspot[role="slider"] {
+  cursor: grab;
+}
+
+/* 7. Crows fly off, up and away from the headline, and come back. */
+.scene #crows {
+  transition: transform 1.2s var(--ease-scrub), scale var(--duration-hover) var(--ease-settle), filter var(--duration-hover) var(--ease-settle);
+}
+
+.scene[data-crows="away"] #crows {
+  transform: translate(320px, -520px);
+}
+
+/* 5. The kite follows the drag; the layer's own string gives way to the
+   one the egg redraws. */
+.scene[data-kite="flying"] #kite {
+  transform: translate(var(--kite-dx, 0), var(--kite-dy, 0));
+}
+
+.scene[data-kite="flying"] #kite-string {
+  opacity: 0;
+}
+
+/* 10. The dish turns about its own centre. */
+.scene #dish {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: rotate(var(--dish-rot, 0deg));
+  transition: transform var(--duration-enter) var(--ease-settle), scale var(--duration-hover) var(--ease-settle), filter var(--duration-hover) var(--ease-settle);
+}
+
+/* 11. The rickshaw pulls up below the headline column and waits. */
+.scene {
+  --rickshaw-x: -480px;
+}
+
+.scene #rickshaw,
+.scene .egg-rickshaw-sign,
+.scene [data-egg="rickshaw"] {
+  transition:
+    transform 3s var(--ease-settle),
+    opacity var(--duration-enter) var(--ease-settle),
+    scale var(--duration-hover) var(--ease-settle), filter var(--duration-hover) var(--ease-settle);
+}
+
+.scene[data-rickshaw="parked"] #rickshaw,
+.scene[data-rickshaw="parked"] .egg-rickshaw-sign,
+.scene[data-rickshaw="parked"] [data-egg="rickshaw"] {
+  transform: translateX(var(--rickshaw-x));
+}
+
+/* 13. Inspect mode: columns, the box under the pointer, its padding and
+   margin. Tints of the accent, positive and info tokens. */
+.inspect-column {
+  background: color-mix(in oklab, var(--accent) 9%, transparent);
+}
+
+.inspect-edge {
+  border-left: 1px dashed var(--accent);
+}
+
+.inspect-margin {
+  background: color-mix(in oklab, var(--accent) 22%, transparent);
+}
+
+.inspect-box {
+  outline: 1.5px solid var(--info);
+  background: color-mix(in oklab, var(--info) 10%, transparent);
+}
+
+.inspect-padding {
+  border-style: solid;
+  border-color: color-mix(in oklab, var(--positive) 30%, transparent);
+}
+
+/* 14. Critique mode: a marker nib for a cursor. */
+.critique-layer {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M4 24l3-8L20 3l5 5L12 21z' fill='%23f4b32f' stroke='%231f1a17' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M4 24l3-8 5 5z' fill='%231f1a17'/%3E%3C/svg%3E") 3 25,
+    crosshair;
+}
+
+/* Compact layout, phones in portrait (src/scene/layout.ts, same query).
+   A phone's crop shows about x 345 to 1255 of the scene. The PMT and its
+   wires stand at x 1330 on wide screens, clear of the sun, so they move in
+   (in scene units); the left cluster ends at x 520, so it moves in by 220
+   units (the band is the scene's full 560 units tall here). */
+@media (max-width: 1023px) and (max-aspect-ratio: 725/1000) {
+  .scene :is(#pmt, #wires) {
+    transform: translateX(-140px);
+  }
+
+  .scene :is([data-layer="rooftops-far"], [data-layer="rooftops-near"], [data-layer^="props-water"], [data-layer^="props-dish"], [data-layer="props-chai"]) {
+    translate: calc(100cqh * 220 / 560) 0;
+  }
+
+  /* The art the shift brings in lies outside each layer's own viewport. */
+  .scene :is([data-layer="rooftops-far"], [data-layer="rooftops-near"], [data-layer^="props-water"], [data-layer^="props-dish"], [data-layer="props-chai"]) svg {
+    overflow: visible;
+  }
+}
+
+/* 6. Steam off the cup: three marker strokes that rise and fade. */
+.egg-steam path {
+  stroke-dasharray: 60;
+  stroke-dashoffset: 60;
+  animation: egg-steam 1.8s var(--ease-settle) forwards;
+}
+
+.egg-steam path:nth-child(2) {
+  animation-delay: 120ms;
+}
+
+.egg-steam path:nth-child(3) {
+  animation-delay: 240ms;
+}
+
+@keyframes egg-steam {
+  60% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+/* 15. The constellation draws itself in, line by line. */
+.egg-constellation path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: egg-draw var(--duration-settle) var(--ease-settle) forwards;
+}
+
+.egg-constellation path:nth-child(n + 3) {
+  animation-delay: 160ms;
+}
+
+.egg-constellation path:nth-child(n + 5) {
+  animation-delay: 320ms;
+}
+
+@keyframes egg-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* 9. The ball goes for six, off to the left and out of the frame. */
+.egg-six {
+  animation: egg-six 1.1s var(--ease-scrub) forwards;
+}
+
+@keyframes egg-six {
+  50% {
+    transform: translate(-140px, -260px);
+  }
+  to {
+    transform: translate(-300px, -120px);
+    opacity: 0;
+  }
+}
+
+/* Handwritten lines that pop on in the scene. */
+.egg-pop {
+  animation: egg-pop var(--duration-enter) var(--ease-settle) both;
+}
+
+@keyframes egg-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* The "found!" reveal: lifts a little and fades. */
+.egg-found {
+  animation: egg-found 1.8s var(--ease-settle) forwards;
+}
+
+@keyframes egg-found {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  15% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  75% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+}
+
+/* 8. Load shedding: the lights go, then the UPS. */
+.egg-blackout {
+  animation: egg-blackout 2s linear forwards;
+}
+
+@keyframes egg-blackout {
+  from {
+    opacity: 0;
+  }
+  8%,
+  85% {
+    opacity: 0.92;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene #crows,
+  .scene #dish,
+  .scene #rickshaw,
+  .scene .egg-rickshaw-sign,
+  .scene [data-egg="rickshaw"] {
+    transition: none;
+  }
+
+  .egg-steam path,
+  .egg-constellation path,
+  .egg-six,
+  .egg-pop {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .egg-six {
+    opacity: 0;
+  }
+
+  /* Still shown, without the lift. */
+  .egg-found {
+    animation: egg-found-still 1.8s steps(1) forwards;
+  }
+
+  .egg-blackout {
+    animation: egg-found-still 2s steps(1) forwards;
+    opacity: 0.92;
+  }
+}
+
+@keyframes egg-found-still {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Text set on the sky. Desktop only: on phones the headline sits on paper. */
+@media (min-width: 1024px) {
+  [data-sky-text],
+  [data-sky-text] [role="tab"],
+  [data-sky-text] h1 {
+    color: var(--sky-ink);
+  }
+
+  [data-sky-text] h1 {
+    text-wrap: balance;
+  }
+}
+
+/* ---- The hero's ground (src/components/home/Hero.tsx) -----------------
+   A faint static grid behind the band and the text: 48px cells drawn by an
+   SVG tile used as a mask over the --grid-line colour, fading out toward
+   the sides and the bottom. Nothing animates it. */
+.hero-grid {
+  background: var(--grid-line);
+  mask-image:
+    url("../assets/hero/grid-48.svg"),
+    radial-gradient(ellipse 60% 70% at 50% 35%, var(--ink) 35%, transparent 100%);
+  mask-size: 48px 48px, 100% 100%;
+  mask-repeat: repeat, no-repeat;
+  mask-position: center top, center;
+  mask-composite: intersect;
+}
+
+/* The hero portrait (src/components/home/portrait). The photo's shoulders
+   end in a soft fade, not a cut. Once the particle renderer is ready it
+   draws the photo itself (with the depth tilt), so the <img> steps back. */
+.particle-portrait {
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.particle-portrait:focus-visible {
+  outline: 2px solid var(--ink-line);
+  outline-offset: 4px;
+}
+.particle-portrait-photo {
+  mask-image: linear-gradient(to bottom, var(--ink) 78%, transparent);
+  transition: opacity var(--duration-feedback) var(--ease-settle);
+}
+.particle-portrait[data-ready="true"] .particle-portrait-photo {
+  opacity: 0;
+}
+.particle-portrait-stipple {
+  display: none;
+}
+
+/* Reduced motion: no particles. Hover and focus cross-fade the photo to a
+   static stipple of it, in the engraving's ink. */
+@media (prefers-reduced-motion: reduce) {
+  .particle-portrait-stipple {
+    display: block;
+    background: var(--ink-line);
+    mask: url("../assets/portrait/portrait-stipple.png") center / contain no-repeat;
+    opacity: 0;
+    transition: opacity var(--duration-enter) var(--ease-settle);
+  }
+  .particle-portrait-photo {
+    transition: opacity var(--duration-enter) var(--ease-settle);
+  }
+  .particle-portrait:hover .particle-portrait-stipple,
+  .particle-portrait:focus-visible .particle-portrait-stipple {
+    opacity: 1;
+  }
+  .particle-portrait:hover .particle-portrait-photo,
+  .particle-portrait:focus-visible .particle-portrait-photo {
+    opacity: 0;
+  }
+  .particle-portrait-canvas {
+    display: none;
+  }
+}
+
+/* The click's note: in, a moment, out. */
+.particle-portrait-note {
+  rotate: -4deg;
+  opacity: 0;
+  animation: portrait-note 2.6s var(--ease-settle) forwards;
+}
+@keyframes portrait-note {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Stat cards: tracing paper. Translucent paper over the graph-paper grid,
+   which shows through softened by a small backdrop blur (these few cards
+   only), with an ink hairline. */
+.glass-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(5px);
+  transition: transform var(--duration-hover) var(--ease-settle);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glass-card:hover {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-card {
+    transition: none;
+  }
+
+  .glass-card:hover {
+    transform: none;
+  }
+}
+
+/* ---- The engraved hero (src/scene/engraving) ---------------------------
+   One 2172 x 724 frame (exactly 3:1), anchored to the band's bottom: very
+   wide screens lose a little sky, phones lose the sides. The band fades
+   into the page at the bottom; the paper is the page's own --bg. */
+.engraving {
+  /* Positioned by the caller (the hero pins it to its band). */
+  overflow: hidden;
+  container-type: size;
+  mask-image: linear-gradient(to bottom, var(--ink) var(--engraving-fade-from), transparent);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.engraving {
+  --engraving-fade-from: 86%;
+}
+
+.engraving-frame {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: max(100cqw, 100cqh * 3);
+  aspect-ratio: 3;
+  translate: -50% 0;
+}
+
+/* The engraving's lines: a block of ink through the ink-only mask. The
+   palm's swaying crown is a second copy of the same block. */
+.engraving-ink {
+  background-color: var(--ink-line);
+  /* Phones show the whole frame about 780px wide: the smaller copy. The
+     same breakpoint preloads it (scripts/prerender.mjs). */
+  mask-image: url("../scene/engraving/ink-1448.webp");
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+@media (min-width: 780px) {
+  .engraving-ink {
+    mask-image: url("../scene/engraving/ink.webp");
+  }
+}
+/* Until the mask has loaded (the pre-rendered home page's head script,
+   scripts/prerender.mjs), so the ink's first paint is the real one. */
+[data-ink-wait] .engraving-ink {
+  visibility: hidden;
+}
+
+.engraving-grain {
+  background-image: url("../scene/layers/grain.svg");
+  background-size: 160px 160px;
+  opacity: var(--paper-grain);
+}
+
+/* Ink is the default; Colour adds the washes under the lines. */
+.engraving-washes,
+.engraving-body-wash {
+  display: none;
+}
+
+.engraving[data-style="colour"] .engraving-washes,
+.engraving[data-style="colour"] .engraving-body-wash {
+  display: block;
+}
+
+.engraving-washes {
+  opacity: 0.8;
+}
+
+:root[data-style="colour"] {
+  --accent: var(--accent-colour-style);
+  --on-accent: var(--on-accent-colour-style);
+  --accent-text: var(--accent-text-colour-style);
+}
+
+/* In Ink, the drawn eggs are paper under their lines; in Colour, each
+   takes its own wash. */
+:root {
+  --wash-kite: var(--ink-paper);
+  --wash-kite-2: var(--ink-paper);
+  --wash-chai: var(--ink-paper);
+  --wash-metal: var(--ink-paper);
+  --wash-shirt: var(--ink-paper);
+  --wash-wood: var(--ink-paper);
+  --wash-rickshaw: var(--ink-paper);
+  --wash-note: var(--surface);
+}
+
+:root[data-style="colour"] {
+  --wash-kite: var(--wc-kite);
+  --wash-kite-2: var(--wc-kite-2);
+  --wash-chai: var(--wc-chai);
+  --wash-metal: var(--wc-metal);
+  --wash-shirt: var(--wc-shirt);
+  --wash-wood: var(--wc-wood);
+  --wash-rickshaw: var(--wc-rickshaw);
+  --wash-note: var(--wc-note);
+}
+
+/* The eggs: no ring or flash on a click or tap; the keyboard gets a ring
+   in the header's ink, which holds up on the paper day and night. */
+.ink-egg {
+  cursor: pointer;
+  outline: none;
+}
+
+.ink-egg:focus-visible {
+  outline: 2px solid var(--sky-ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* The CricPR link the cricket egg leaves behind. */
+.ie-link {
+  cursor: pointer;
+  outline: none;
+  animation: ie-fade-in var(--duration-settle) var(--ease-settle) 900ms both;
+}
+.ie-link:focus-visible {
+  outline: 2px solid var(--sky-ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ---- Phones: the band pans sideways ------------------------------------
+   The frame is wider than the screen; the band scrolls across it. Before
+   any script, a mandatory snap on the tower opens it centred; once the
+   scene mounts it lets go (data-pan="free"). */
+.engraving-snap {
+  position: absolute;
+  top: 0;
+  left: 50.18%;
+  width: 1px;
+  height: 1px;
+}
+@media (max-width: 779px) {
+  .engraving {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+  }
+  .engraving::-webkit-scrollbar {
+    display: none;
+  }
+  .engraving[data-pan="free"] {
+    scroll-snap-type: none;
+  }
+  .engraving-frame {
+    left: 0;
+    translate: none;
+  }
+  .engraving-snap {
+    scroll-snap-align: center;
+  }
+}
+
+/* ---- Weather, in ink ---------------------------------------------------
+   Clear: the print as it is. Monsoon: hatched clouds (EngravingScene) and a
+   sheet of slanting rain strokes falling over everything. Haze: a paper
+   veil over the far buildings, long wisps, the lines a little paler. */
+.engraving-rain,
+.engraving-haze {
+  display: none;
+}
+.engraving-rain {
+  top: -140px;
+  height: calc(100% + 140px);
+  background-color: var(--ink-line);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='140'%3E%3Cg stroke='white' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M12 4l-4 20M52 30l-4 20M80 66l-4 20M30 84l-4 20M66 108l-4 20M8 120l-3 14M44 2l-3 14M86 12l-3 14'/%3E%3C/g%3E%3C/svg%3E");
+  mask-size: 90px 140px;
+  opacity: 0.55;
+}
+.engraving[data-weather="monsoon"] .engraving-rain,
+.engraving[data-weather="haze"] .engraving-haze {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .engraving[data-weather="monsoon"] .engraving-rain {
+    animation: engraving-rain 0.55s linear infinite;
+  }
+}
+@keyframes engraving-rain {
+  to {
+    transform: translateY(140px);
+  }
+}
+.engraving-haze {
+  background: linear-gradient(
+    to bottom,
+    transparent 14%,
+    color-mix(in oklab, var(--ink-paper) 72%, transparent) 46%,
+    color-mix(in oklab, var(--ink-paper) 58%, transparent) 70%,
+    color-mix(in oklab, var(--ink-paper) 18%, transparent) 92%
+  );
+}
+.engraving[data-weather="haze"] .engraving-ink {
+  opacity: 0.85;
+}
+
+/* ---- Ink eggs (src/scene/engraving) ------------------------------------
+   Each egg is an EggButton: data-playing while one play runs (its length is
+   --egg-ms), data-played once it has run. Every move is a keyframe here;
+   nothing below runs at rest. */
+.ie-hand {
+  font-family: var(--font-hand);
+  font-weight: 600;
+}
+
+/* Things that only exist mid-play. */
+.ie-note,
+.ie-kettle,
+.ie-stream,
+.ie-steam,
+.ie-ball-x,
+.ie-spark,
+.ie-blackout,
+.ie-signal,
+.ie-static,
+.ie-stills,
+.ie-note-new,
+.ie-brim,
+.ie-drip,
+.ie-puddle,
+.ie-rustle {
+  opacity: 0;
+}
+.ie-stream,
+.ie-note-old path,
+.ie-note-new path,
+.ie-link-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.ie-note-old path {
+  stroke-dashoffset: 0;
+}
+.ie-chai-level,
+.ie-run {
+  transform: scaleY(0);
+}
+.ie-puddle {
+  transform: scaleX(0);
+}
+.ie-blackout-veil {
+  fill: var(--blackout);
+  opacity: var(--blackout-veil);
+}
+.ie-blackout-window {
+  fill: var(--blackout);
+  opacity: 0.85;
+}
+
+/* The constellation and its name stay once drawn. */
+.ink-egg[data-played] .ie-link-line {
+  stroke-dashoffset: 0;
+}
+.ink-egg[data-played] .ie-hicks {
+  opacity: 1;
+}
+
+.ie-clock-hand {
+  transition: transform 2.4s var(--ease-settle);
+}
+
+/* Shared keyframes. */
+@keyframes ie-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes ie-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* 2. Kite fight: the rival swoops, is cut and tumbles away; "Bo kata!" */
+.ink-egg[data-playing] .ie-rival {
+  animation: ie-rival var(--egg-ms) var(--ease-scrub) both;
+}
+.ink-egg[data-playing] .ie-rival-kite {
+  animation: ie-rival-kite var(--egg-ms) ease-in both;
+}
+.ink-egg[data-playing] .ie-rival-string {
+  animation: ie-rival-string var(--egg-ms) ease-in both;
+}
+.ink-egg[data-playing] .ie-mykite {
+  animation: ie-mykite var(--egg-ms) var(--ease-scrub) both;
+}
+.ink-egg[data-playing] .ie-kite-note {
+  animation: ie-kite-note var(--egg-ms) var(--ease-settle) both;
+}
+@keyframes ie-rival {
+  0% {
+    transform: none;
+  }
+  12% {
+    transform: translate(-60px, 26px);
+  }
+  23%,
+  84% {
+    transform: translate(-150px, -14px);
+  }
+  85%,
+  100% {
+    transform: none;
+  }
+}
+@keyframes ie-rival-kite {
+  0%,
+  25% {
+    transform: none;
+    opacity: 1;
+  }
+  60%,
+  84% {
+    transform: translate(360px, 250px) rotate(620deg);
+    opacity: 0;
+  }
+  85% {
+    transform: none;
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes ie-rival-string {
+  0%,
+  25% {
+    transform: none;
+    opacity: 1;
+  }
+  32%,
+  84% {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+  85% {
+    transform: none;
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ie-mykite {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  18% {
+    transform: translate(10px, -8px) rotate(-6deg);
+  }
+  30% {
+    transform: translate(-4px, 2px) rotate(4deg);
+  }
+  45% {
+    transform: translate(0, -6px);
+  }
+}
+@keyframes ie-kite-note {
+  0%,
+  28% {
+    opacity: 0;
+  }
+  34%,
+  82% {
+    opacity: 1;
+  }
+  94%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 3. Chai: the kettle comes in and pours, the glass fills, steam rises. */
+.ink-egg[data-playing] .ie-kettle {
+  animation: ie-kettle var(--egg-ms) var(--ease-scrub) both;
+}
+.ink-egg[data-playing] .ie-stream {
+  animation: ie-stream var(--egg-ms) linear both;
+}
+.ink-egg[data-playing] .ie-chai-level {
+  animation: ie-chai-level var(--egg-ms) ease-out both;
+}
+.ink-egg[data-playing] .ie-steam {
+  animation: ie-steam 1.3s ease-out 2;
+}
+@keyframes ie-kettle {
+  0% {
+    opacity: 0;
+    transform: translate(10px, -14px);
+  }
+  10%,
+  20% {
+    opacity: 1;
+    transform: none;
+  }
+  30%,
+  68% {
+    opacity: 1;
+    transform: rotate(-40deg);
+  }
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  90%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes ie-stream {
+  0%,
+  29% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  30% {
+    opacity: 1;
+    stroke-dashoffset: 1;
+  }
+  36%,
+  66% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  72%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ie-chai-level {
+  0%,
+  32% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  68%,
+  92% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+}
+@keyframes ie-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  30% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+
+/* 4. Crows: up off the wire, wings beating, out of the frame; back later. */
+.ink-egg[data-playing] .ie-crow {
+  animation: ie-crow var(--egg-ms) ease-in both;
+}
+.ie-wing {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.ink-egg[data-playing] .ie-wing {
+  animation: ie-flap 150ms ease-in-out 14 alternate;
+}
+@keyframes ie-crow {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  6% {
+    transform: translate(-6px, -24px);
+    opacity: 1;
+  }
+  40% {
+    transform: translate(var(--fly-x), -620px);
+    opacity: 1;
+  }
+  41% {
+    transform: translate(var(--fly-x), -620px);
+    opacity: 0;
+  }
+  42%,
+  80% {
+    transform: none;
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes ie-flap {
+  from {
+    transform: scaleY(1.6);
+  }
+  to {
+    transform: scaleY(-0.9);
+  }
+}
+
+/* 5. Load shedding: sparks on the transformer, the street goes dark, the
+   power comes back with a flicker. */
+.ink-egg[data-playing] .ie-spark {
+  animation: ie-spark var(--egg-ms) linear both;
+}
+.ink-egg[data-playing] .ie-spark-late {
+  animation-delay: 260ms;
+}
+.engraving:has([data-egg="load-shedding"][data-playing]) .ie-blackout {
+  animation: ie-blackout 4.2s linear both;
+}
+@keyframes ie-spark {
+  0%,
+  6%,
+  13%,
+  22%,
+  100% {
+    opacity: 0;
+  }
+  3%,
+  9%,
+  16% {
+    opacity: 1;
+  }
+}
+@keyframes ie-blackout {
+  0%,
+  18% {
+    opacity: 0;
+  }
+  21% {
+    opacity: 1;
+  }
+  23% {
+    opacity: 0.3;
+  }
+  26%,
+  72% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 0.4;
+  }
+  78% {
+    opacity: 1;
+  }
+  81% {
+    opacity: 0.5;
+  }
+  88%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 6. Cricket: the swing, the ball over the city, the link. */
+.ink-egg[data-playing] .ie-bat {
+  animation: ie-bat var(--egg-ms) var(--ease-scrub) both;
+}
+.ink-egg[data-playing] .ie-ball-x {
+  animation: ie-ball-x var(--egg-ms) linear both;
+}
+.ink-egg[data-playing] .ie-ball-y {
+  animation: ie-ball-y var(--egg-ms) both;
+}
+@keyframes ie-bat {
+  0%,
+  22% {
+    transform: none;
+  }
+  32%,
+  70% {
+    transform: rotate(250deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes ie-ball-x {
+  0% {
+    opacity: 0;
+    transform: translateX(-120px);
+  }
+  8% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 1;
+    transform: none;
+  }
+  75% {
+    opacity: 1;
+    transform: translateX(-760px);
+  }
+  76%,
+  100% {
+    opacity: 0;
+    transform: translateX(-760px);
+  }
+}
+@keyframes ie-ball-y {
+  0% {
+    transform: translateY(14px);
+  }
+  30% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  75%,
+  100% {
+    transform: translateY(-560px);
+  }
+}
+
+/* 7. Dish and TV: the dish hunts, the set fizzes, then shows stills. */
+.ink-egg[data-playing] .ie-dish {
+  animation: ie-dish var(--egg-ms) var(--ease-scrub) both;
+}
+.ink-egg[data-playing] .ie-signal {
+  animation: ie-signal var(--egg-ms) linear both;
+}
+.ink-egg[data-playing] .ie-static {
+  animation: ie-static var(--egg-ms) linear both;
+}
+.ink-egg[data-playing] .ie-noise {
+  animation: ie-noise 0.24s steps(1) infinite;
+}
+.ink-egg[data-playing] .ie-tv-off {
+  opacity: 0;
+}
+.ink-egg[data-playing] .ie-stills {
+  animation: ie-stills var(--egg-ms) linear both;
+}
+.ink-egg[data-playing] .ie-still {
+  animation: ie-still 3.3s steps(1) infinite;
+}
+@keyframes ie-dish {
+  0% {
+    transform: none;
+  }
+  12% {
+    transform: rotate(28deg);
+  }
+  26% {
+    transform: rotate(-22deg);
+  }
+  38% {
+    transform: rotate(14deg);
+  }
+  48%,
+  92% {
+    transform: rotate(-4deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes ie-signal {
+  0%,
+  48%,
+  100% {
+    opacity: 0;
+  }
+  52%,
+  58%,
+  64%,
+  90% {
+    opacity: 1;
+  }
+  55%,
+  61% {
+    opacity: 0.3;
+  }
+}
+@keyframes ie-static {
+  0% {
+    opacity: 0;
+  }
+  4%,
+  36% {
+    opacity: 1;
+  }
+  40%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ie-noise {
+  0% {
+    transform: none;
+  }
+  33% {
+    transform: translate(-6px, 3px);
+  }
+  66% {
+    transform: translate(4px, -5px);
+  }
+}
+@keyframes ie-stills {
+  0%,
+  38% {
+    opacity: 0;
+  }
+  42%,
+  95% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ie-still {
+  0% {
+    opacity: 0;
+  }
+  66.7% {
+    opacity: 1;
+  }
+}
+
+/* 8. Rickshaw: off to the right, round again from the left. */
+.ink-egg[data-playing] .ie-drive {
+  animation: ie-drive var(--egg-ms) both;
+}
+.ink-egg[data-playing] .ie-spokes {
+  animation: ie-spin 0.45s linear infinite;
+}
+.ink-egg[data-playing] .ie-bob {
+  animation: ie-bob 0.28s ease-in-out infinite alternate;
+}
+.ink-egg[data-playing] .ie-rickshaw-shadow {
+  animation: ie-shadow var(--egg-ms) linear both;
+}
+@keyframes ie-drive {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  42% {
+    transform: translateX(1720px);
+  }
+  42.01% {
+    transform: translateX(-1000px);
+    animation-timing-function: cubic-bezier(0.1, 0.4, 0.3, 1);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes ie-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes ie-bob {
+  to {
+    transform: translateY(-1.5px);
+  }
+}
+@keyframes ie-shadow {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  6%,
+  94% {
+    opacity: 0;
+  }
+}
+
+/* 9. The note rubs itself out and is written again. */
+.ink-egg[data-playing] .ie-note-old path {
+  animation: ie-erase 0.7s ease-in calc(var(--i) * 180ms) both;
+}
+.ink-egg[data-playing] .ie-note-new {
+  opacity: 1;
+}
+.ink-egg[data-playing] .ie-note-new path {
+  animation: ie-draw 0.8s ease-out calc(1300ms + var(--i) * 260ms) both;
+}
+@keyframes ie-erase {
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+
+/* 10. The clock's note (the hands themselves glide, above). */
+.ink-egg[data-playing] .ie-clock-note {
+  animation: ie-clock-note var(--egg-ms) var(--ease-settle) both;
+}
+@keyframes ie-clock-note {
+  0%,
+  45% {
+    opacity: 0;
+  }
+  55%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 11. The palm: the printed crown hides under paper, its copy rocks on the
+   trunk, the fronds rustle, and the stuck kite drops out. */
+.engraving-palm,
+.engraving-palm-patch {
+  display: none;
+}
+.engraving-palm-patch {
+  background: var(--ink-paper);
+}
+.engraving:has([data-egg="palm"]:is([data-playing], .egg-hint)) :is(.engraving-palm, .engraving-palm-patch) {
+  display: block;
+}
+.engraving:has([data-egg="palm"][data-playing]) .engraving-palm {
+  animation: ie-palm 4s ease-in-out both;
+}
+.engraving:has([data-egg="palm"].egg-hint) .engraving-palm {
+  animation: ie-palm-hint 0.9s ease-in-out both;
+}
+.ink-egg[data-playing] .ie-rustle {
+  animation: ie-rustle var(--egg-ms) linear both;
+}
+.ink-egg[data-playing] .ie-stuck-kite {
+  animation: ie-stuck-kite var(--egg-ms) ease-in-out both;
+}
+@keyframes ie-palm {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  6% {
+    transform: rotate(3.2deg);
+  }
+  13% {
+    transform: rotate(-2.8deg);
+  }
+  20% {
+    transform: rotate(2.4deg);
+  }
+  27% {
+    transform: rotate(-2deg);
+  }
+  35% {
+    transform: rotate(1.4deg);
+  }
+  43% {
+    transform: rotate(-0.9deg);
+  }
+  52% {
+    transform: rotate(0.5deg);
+  }
+}
+@keyframes ie-palm-hint {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: rotate(1.2deg);
+  }
+  65% {
+    transform: rotate(-1deg);
+  }
+}
+@keyframes ie-rustle {
+  0%,
+  45%,
+  100% {
+    opacity: 0;
+  }
+  4%,
+  16%,
+  32% {
+    opacity: 1;
+  }
+  10%,
+  24% {
+    opacity: 0.2;
+  }
+}
+@keyframes ie-stuck-kite {
+  0%,
+  14% {
+    transform: none;
+    opacity: 1;
+  }
+  24% {
+    transform: translate(-14px, 40px) rotate(-30deg);
+  }
+  36% {
+    transform: translate(16px, 80px) rotate(25deg);
+  }
+  48% {
+    transform: translate(-8px, 112px) rotate(-15deg);
+  }
+  58%,
+  84% {
+    transform: translate(4px, 128px) rotate(62deg);
+    opacity: 1;
+  }
+  88% {
+    transform: translate(4px, 128px) rotate(62deg);
+    opacity: 0;
+  }
+  89% {
+    transform: none;
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* 12. The tank overflows. */
+.ink-egg[data-playing] .ie-brim {
+  animation: ie-brim var(--egg-ms) ease-in-out both;
+}
+.ink-egg[data-playing] .ie-run {
+  animation: ie-run var(--egg-ms) ease-out both;
+}
+.ink-egg[data-playing] .ie-drip {
+  animation: ie-drip 0.9s ease-in infinite;
+}
+.ink-egg[data-playing] .ie-puddle {
+  animation: ie-puddle var(--egg-ms) var(--ease-settle) both;
+}
+.ink-egg[data-playing] .ie-tank-note {
+  animation: ie-tank-note var(--egg-ms) var(--ease-settle) both;
+}
+@keyframes ie-brim {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  8%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ie-run {
+  0%,
+  8% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  30%,
+  88% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+}
+@keyframes ie-drip {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+@keyframes ie-puddle {
+  0%,
+  22% {
+    opacity: 0;
+    transform: scaleX(0.1);
+  }
+  28% {
+    opacity: 1;
+  }
+  60%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes ie-tank-note {
+  0%,
+  35% {
+    opacity: 0;
+  }
+  42%,
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 15. The stars join up along the curve, then the name is written. */
+.ink-egg[data-playing] .ie-link-line {
+  animation: ie-draw 0.5s ease-out both;
+}
+.ink-egg[data-playing] .ie-hicks {
+  animation: ie-fade-in 0.8s var(--ease-settle) 1.9s both;
+}
+
+/* ---- Hints: an unfound egg wiggles now and then (tracker switch) ------ */
+.ink-egg.egg-hint .egg-wiggle,
+.ink-egg[data-egg="clock"].egg-hint .ie-clock-hand {
+  animation: ie-hint 0.9s var(--ease-settle);
+}
+.ink-egg.egg-hint .ie-brim {
+  animation: ie-hint-show 0.9s var(--ease-settle);
+}
+.scene-body.egg-hint > g {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ie-hint-nudge 0.9s var(--ease-settle);
+}
+@keyframes ie-hint {
+  20% {
+    transform: rotate(-4deg);
+  }
+  45% {
+    transform: rotate(3deg);
+  }
+  70% {
+    transform: rotate(-1.5deg);
+  }
+}
+@keyframes ie-hint-show {
+  30%,
+  70% {
+    opacity: 1;
+  }
+}
+@keyframes ie-hint-nudge {
+  25% {
+    transform: translateX(-6px);
+  }
+  55% {
+    transform: translateX(5px);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+}
+
+/* ---- Reduced motion: the same story in fades, nothing travels ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .ie-clock-hand {
+    transition: none;
+  }
+  .ink-egg[data-playing] :is(.ie-rival, .ie-mykite, .ie-bat, .ie-ball-x, .ie-ball-y, .ie-dish, .ie-noise, .ie-spokes, .ie-bob, .ie-wing, .ie-drip) {
+    animation: none;
+  }
+  .engraving:has([data-egg="palm"][data-playing]) .engraving-palm {
+    animation: none;
+  }
+  /* Away and back: a fade out, a pause, a fade in. */
+  .ink-egg[data-playing] :is(.ie-rival-kite, .ie-rival-string, .ie-crow, .ie-drive, .ie-stuck-kite) {
+    animation: ie-rm-away var(--egg-ms) linear both;
+  }
+  /* Drawn lines appear whole. */
+  .ie-stream,
+  .ie-note-old path,
+  .ie-note-new path {
+    stroke-dasharray: none;
+  }
+  .ie-run,
+  .ie-chai-level {
+    opacity: 0;
+    transform: none;
+  }
+  .ink-egg[data-playing] :is(.ie-kettle, .ie-stream, .ie-chai-level, .ie-run, .ie-brim, .ie-puddle) {
+    animation: ie-rm-hold var(--egg-ms) linear both;
+  }
+  .ink-egg[data-playing] .ie-steam {
+    animation: ie-rm-hold var(--egg-ms) linear both;
+  }
+  .ink-egg[data-playing] .ie-note-old path {
+    animation: ie-rm-out 0.6s linear both;
+  }
+  .ink-egg[data-playing] .ie-note-new path {
+    animation: ie-fade-in 0.6s linear 1.2s both;
+  }
+  .ink-egg[data-playing] .ie-link-line {
+    animation: ie-fade-in 0.6s linear both;
+  }
+  .ie-link-line {
+    stroke-dasharray: none;
+    opacity: 0;
+  }
+  .ink-egg[data-played] .ie-link-line {
+    opacity: 1;
+  }
+  /* One pulse, not a flicker. */
+  .ink-egg[data-playing] .ie-spark {
+    animation: ie-rm-pulse var(--egg-ms) linear both;
+  }
+  .engraving:has([data-egg="load-shedding"][data-playing]) .ie-blackout {
+    animation: ie-rm-blackout 4.2s linear both;
+  }
+  .ink-egg[data-playing] .ie-signal {
+    animation: ie-rm-hold var(--egg-ms) linear both;
+  }
+}
+@keyframes ie-rm-away {
+  0%,
+  20% {
+    opacity: 1;
+  }
+  30%,
+  78% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ie-rm-hold {
+  0%,
+  20% {
+    opacity: 0;
+  }
+  30%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ie-rm-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes ie-rm-pulse {
+  0%,
+  30%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  20% {
+    opacity: 1;
+  }
+}
+@keyframes ie-rm-blackout {
+  0%,
+  18% {
+    opacity: 0;
+  }
+  26%,
+  72% {
+    opacity: 1;
+  }
+  84%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---- Stats as postage stamps (components/home/ProofStrip) --------------
+   Paper with a perforated edge (an SVG mask), an ink keyline inside, a
+   small hatched drawing, and a Karachi postmark over the corner. */
+.stamp-paper {
+  filter: drop-shadow(0 0 0.6px color-mix(in oklab, var(--ink-line) 55%, transparent))
+    drop-shadow(0 2px 3px color-mix(in oklab, var(--ink-line) 10%, transparent));
+}
+.stamp-fill {
+  fill: var(--surface);
+}
+.stamp-frame {
+  border: 1px solid color-mix(in oklab, var(--ink-line) 60%, transparent);
+}
+.stamp-art {
+  stroke: var(--ink-line);
+}
+.stamp-postmark {
+  stroke: var(--ink-line);
+  opacity: 0.72;
+  rotate: -14deg;
+}
+.stamp-postmark-text {
+  fill: var(--ink-line);
+  stroke: none;
+  font: 600 8px/1 var(--font-sans);
+}
+
+/* The press, once, as the stamp scrolls in (ProofStrip, useStampPress):
+   the postmark comes down a little large, lands, settles; the paper dips
+   under it. Transform and opacity only. A stamp on screen at load, and
+   every stamp under reduced motion, stays "still": postmark already on. */
+.stamp[data-stamp="waiting"] .stamp-postmark {
+  opacity: 0;
+}
+.stamp[data-stamp="pressed"] .stamp-postmark {
+  animation: stamp-press 560ms cubic-bezier(0.2, 0.7, 0.3, 1) var(--stamp-delay, 0ms) both;
+}
+.stamp[data-stamp="pressed"] .stamp-frame {
+  animation: stamp-dip 560ms ease-out var(--stamp-delay, 0ms) both;
+}
+@keyframes stamp-press {
+  0% {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+  45% {
+    opacity: 0.72;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+}
+@keyframes stamp-dip {
+  0%,
+  30% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.985);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stamp[data-stamp] .stamp-postmark,
+  .stamp[data-stamp] .stamp-frame {
+    animation: none;
+  }
+  .stamp[data-stamp] .stamp-postmark {
+    opacity: 0.72;
+  }
+}
+

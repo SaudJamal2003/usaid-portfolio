@@ -1,6 +1,5 @@
 import { WebCaseStudyTemplate } from '../components/caseStudy/template/WebCaseStudyTemplate'
-import { SiteFooter } from '../components/layout/SiteFooter'
-import { SiteHeader } from '../components/layout/SiteHeader'
+import { PageFooter, PageHeader } from '../mode/chrome'
 import { SkyStrip } from '../scene/SkyStrip'
 import { findSnapshotCaseStudy } from '../content/snapshot'
 import { ActionLink } from '../components/shared/ActionLink'
@@ -19,7 +18,7 @@ export function CaseStudy({ slug }: { slug: string }) {
     <>
       <div className="mx-auto w-full max-w-[1440px] overflow-x-clip bg-bg font-sans text-ink antialiased">
         <SkyStrip />
-        <SiteHeader />
+        <PageHeader />
 
         <main className="pt-24">
           {caseStudy && caseStudy.category === 'APP' && (
@@ -61,7 +60,7 @@ export function CaseStudy({ slug }: { slug: string }) {
 
         </main>
       </div>
-      <SiteFooter />
+      <PageFooter />
     </>
   )
 }

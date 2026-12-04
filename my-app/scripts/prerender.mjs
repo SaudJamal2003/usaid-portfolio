@@ -31,7 +31,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
 const ssrDir = join(root, 'dist-ssr')
 const ROUTES = [
-  { path: '/', file: 'index.html', hero: true },
+  { path: '/', file: 'index.html' },
   { path: '/about', file: 'about/index.html' },
   { path: '/work', file: 'work/index.html' },
   { path: '/work/shukar-hai', file: 'work/shukar-hai/index.html' },
@@ -45,30 +45,11 @@ if (!shell.includes(EMPTY_ROOT)) {
 
 const { render } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href)
 
-/* The home page's largest paint is the engraving's ink, a CSS mask the
-   browser would only find after the stylesheet. Preload it, the phone or the
-   desktop copy by the same breakpoint as the CSS (.engraving-ink). CSS masks
-   are fetched in CORS mode, so the preload must be too (crossorigin). */
 const assets = await readdir(join(dist, 'assets'))
-const inkWide = assets.find((f) => /^ink-(?!1448-)[\w-]+\.webp$/.test(f))
-const inkNarrow = assets.find((f) => /^ink-1448-[\w-]+\.webp$/.test(f))
-if (!inkWide || !inkNarrow) throw new Error('The engraving masks are missing from dist/assets.')
-/* Chrome only records a CSS mask for Largest Contentful Paint when the
-   element is painted after the mask has arrived; the repaint the mask's own
-   arrival causes does not count. Painted before, the ink was only recorded
-   when React next touched the page, a second after it was really on screen.
-   So the ink waits, hidden (index.css, [data-ink-wait]), until its mask has
-   loaded: same picture, since a mask that hasn't loaded paints nothing, but
-   the first paint is now the real one. Same file and CORS mode as the
-   preload, so nothing downloads twice; an error or 5s lets it show anyway. */
-const inkWait =
-  `<script>(function(){var d=document.documentElement,i=new Image(),done=function(){delete d.dataset.inkWait};` +
-  `d.dataset.inkWait='';i.crossOrigin='anonymous';i.onload=i.onerror=done;setTimeout(done,5000);` +
-  `i.src=matchMedia('(min-width: 780px)').matches?'/assets/${inkWide}':'/assets/${inkNarrow}'})()</script>`
-const heroPreload =
-  `<link rel="preload" as="image" href="/assets/${inkNarrow}" media="(max-width: 779px)" fetchpriority="high" crossorigin>` +
-  `<link rel="preload" as="image" href="/assets/${inkWide}" media="(min-width: 780px)" fetchpriority="high" crossorigin>` +
-  inkWait
+
+/* The markup is the default site in light (src/mode): dark is the same
+   markup under other tokens, and sketch mode renders on the client over it
+   (main.tsx), so nothing of sketch mode is preloaded here. */
 
 /* The sans and the serif carry the first screen of every page: preload them
    so the text paints in its own face, not the fallback. Caveat and Inter
@@ -86,7 +67,7 @@ for (const route of ROUTES) {
   if (!html || html.length < 1000) throw new Error(`${route.path} rendered almost nothing (${html.length} chars)`)
   const file = join(dist, route.file)
   await mkdir(dirname(file), { recursive: true })
-  const page = shell.replace('</head>', `${fontPreload}${route.hero ? heroPreload : ''}</head>`)
+  const page = shell.replace('</head>', `${fontPreload}</head>`)
   await writeFile(file, page.replace(EMPTY_ROOT, `<div id="root">${html}</div>`))
   console.log(`prerender: ${route.path} -> dist/${route.file} (${Math.round(html.length / 1024)} KB of markup)`)
 }

@@ -9,3 +9,6 @@
 # Reference screenshots of other people's sites, used only for comparison.
 carousel-reference/
 carousel-reference.zip
+# Reference material for the default site (pixel hero, Figma frames):
+# behaviour reference only, never committed or deployed.
+references/
