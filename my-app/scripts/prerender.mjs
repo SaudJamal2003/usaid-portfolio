@@ -51,15 +51,16 @@ const assets = await readdir(join(dist, 'assets'))
    markup under other tokens, and sketch mode renders on the client over it
    (main.tsx), so nothing of sketch mode is preloaded here. */
 
-/* The sans and the serif carry the first screen of every page: preload them
-   so the text paints in its own face, not the fallback. Caveat and Inter
-   Tight load when text set in them appears. Fonts are always CORS. */
+/* The default site's sans (Figtree) and display face (Inter Tight) carry
+   the first screen of every page: preload them so the text paints in its
+   own face, not the fallback. Caveat, and sketch mode's serif, load when
+   text set in them appears. Fonts are always CORS. */
 const font = (name) => {
   const file = assets.find((f) => new RegExp(`^${name}-[\\w-]+\\.woff2$`).test(f))
   if (!file) throw new Error(`The ${name} font is missing from dist/assets.`)
   return `<link rel="preload" as="font" type="font/woff2" href="/assets/${file}" crossorigin>`
 }
-const fontPreload = font('figtree') + font('instrument-serif')
+const fontPreload = font('figtree') + font('inter-tight')
 
 await writeFile(join(dist, 'spa.html'), shell.replace('</head>', `${fontPreload}</head>`))
 for (const route of ROUTES) {

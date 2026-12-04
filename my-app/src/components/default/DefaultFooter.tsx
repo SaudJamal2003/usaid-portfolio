@@ -28,9 +28,11 @@ export function DefaultFooter() {
   const linkedin = filled(contact.linkedin)
 
   return (
-    <footer id="contact" className="mt-section border-t border-hairline">
-      <div className="mx-auto w-full max-w-page px-6 pb-12 pt-16 lg:px-8">
-        <h2 className="font-display text-[clamp(40px,4.6vw,64px)] leading-[1.04] tracking-[-0.045em] text-ink">Let’s talk</h2>
+    // Room under the panel for the floating dock (DefaultNav), so it never
+    // covers the footer's last line.
+    <footer id="contact" className="mt-section px-4 pb-[calc(112px+env(safe-area-inset-bottom))] sm:px-6">
+      <div className="mx-auto w-full max-w-page rounded-[32px] bg-raised px-6 py-12 sm:px-12 sm:py-16">
+        <h2 className="font-display text-[clamp(40px,4.6vw,64px)] font-medium leading-[1.04] tracking-[-0.05em] text-ink">Let’s talk</h2>
         <a
           href={`mailto:${person.email}`}
           className="mt-6 inline-block break-all rounded-[4px] text-[clamp(20px,2.4vw,28px)] font-semibold text-accent-text underline decoration-2 underline-offset-[6px]"

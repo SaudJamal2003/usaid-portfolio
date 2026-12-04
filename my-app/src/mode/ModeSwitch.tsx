@@ -59,11 +59,11 @@ export function ModeSwitch({ hint = false }: { hint?: boolean }) {
       </button>
       {showNote && (
         // A nudge for sighted visitors; the button's own name says the rest.
-        <span aria-hidden="true" className="sketch-hint pointer-events-none absolute right-1 top-full mt-1 flex items-start">
-          <span className="mt-6 whitespace-nowrap font-hand text-[22px] leading-none text-ink">psst, try the sketch mode</span>
+        <span aria-hidden="true" className="sketch-hint pointer-events-none absolute bottom-full right-1 mb-1 flex items-end">
+          <span className="mb-5 whitespace-nowrap rounded-[10px] bg-surface px-2.5 pb-1.5 pt-1 font-hand text-[22px] leading-none text-ink shadow-[var(--shadow-soft)]">psst, try the sketch mode</span>
           <svg viewBox="0 0 36 36" className="h-9 w-9 shrink-0 text-ink" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 30C16 31 25 22 26 5" />
-            <path d="M20 11l6-7 5 8" />
+            <path d="M4 6C16 5 25 14 26 31" />
+            <path d="M20 25l6 7 5-8" />
           </svg>
         </span>
       )}

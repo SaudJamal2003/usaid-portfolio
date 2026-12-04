@@ -86,6 +86,7 @@ uniform float uRadius;
 uniform float uMat;      // the paper mat around the cover, CSS px
 uniform vec3 uPaper;     // the mat (--surface)
 uniform vec3 uInk;       // the frame lines (--ink-line)
+uniform float uLines;    // 1 draws the frame lines (sketch), 0 none (--card-lines)
 uniform float uBlur;     // blur at the screen edge, CSS px
 uniform float uMinBlur;  // blur everywhere on this card (NDA covers), CSS px
 
@@ -143,7 +144,7 @@ void main() {
   if (outside > 0.0) color = uPaper;
   float frame = 1.0 - smoothstep(0.6, 1.4, toEdge);
   float keyline = 1.0 - smoothstep(0.4, 1.2, abs(outside));
-  color = mix(color, uInk, max(frame * 0.6, keyline * 0.35));
+  color = mix(color, uInk, max(frame * 0.6, keyline * 0.35) * uLines);
 
   // Rounded corners, measured on the unbent card so they bend with it.
   vec2 q = abs(vLocal) - uSize * 0.5 + uRadius;
@@ -229,7 +230,8 @@ async function loadCover(card: LensCard) {
   }
 }
 
-/** The paper mat's width around each cover, CSS px (.paper-mat matches). */
+/** The paper mat's width around each cover in sketch mode, CSS px
+    (--card-mat; .paper-mat matches). The default site has none. */
 export const CARD_MAT = 16
 
 /** A CSS colour token as 0..1 RGB, whatever its syntax (the 2D canvas
@@ -273,19 +275,33 @@ export class LensRenderer {
     // columns are what make the curve smooth.
     const geometry = new Plane(gl, { width: 1, height: 1, widthSegments: 64, heightSegments: 1 })
 
-    // Mat and frame follow the theme.
+    // Mat, frame and corners follow the theme and the mode: a paper mat
+    // with ink lines in sketch, a plain rounded card on the default site
+    // (the --card-* tokens, as .paper-mat in index.css).
     const recolour = () => {
       const paper = tokenRgb('--surface')
       const ink = tokenRgb('--ink-line')
+      const style = getComputedStyle(document.documentElement)
+      const number = (name: string, fallback: number) => {
+        const value = parseFloat(style.getPropertyValue(name))
+        return Number.isFinite(value) ? value : fallback
+      }
+      const mat = number('--card-mat', CARD_MAT)
+      const radius = number('--card-radius', 4)
+      const lines = number('--card-lines', 1)
       for (const mesh of this.meshes) {
-        mesh.program.uniforms.uPaper.value = paper
-        mesh.program.uniforms.uBg.value = paper
-        mesh.program.uniforms.uInk.value = ink
+        const u = mesh.program.uniforms
+        u.uPaper.value = paper
+        u.uBg.value = paper
+        u.uInk.value = ink
+        u.uMat.value = mat
+        u.uRadius.value = radius
+        u.uLines.value = lines
       }
       this.requestFrame()
     }
     this.themeWatch = new MutationObserver(recolour)
-    this.themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-style'] })
+    this.themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-style', 'data-mode'] })
     queueMicrotask(recolour)
 
     cards.forEach((card, index) => {
@@ -326,6 +342,7 @@ export class LensRenderer {
           uLoaded: { value: 0 },
           uRadius: { value: 4 },
           uMat: { value: CARD_MAT },
+          uLines: { value: 1 },
           uPaper: { value: [1, 1, 1] },
           uInk: { value: [0, 0, 0] },
         },

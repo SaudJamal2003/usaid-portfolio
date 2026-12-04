@@ -1,5 +1,6 @@
 import { hero } from '../content/site'
 import { ActionLink } from '../components/shared/ActionLink'
+import { DefaultStats } from '../components/default/DefaultStats'
 import { Experience } from '../components/shared/Experience'
 import { Testimonials } from '../components/home/Testimonials'
 import { Work } from '../components/home/Work'
@@ -45,6 +46,7 @@ export function DefaultHome() {
               </ActionLink>
             </div>
           </section>
+          <DefaultStats />
           <Work />
           <div className={COLUMN}>
             <Experience />

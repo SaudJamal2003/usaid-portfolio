@@ -64,6 +64,7 @@ uniform float uRadius;
 uniform vec3 uPaper;     // the mat (--surface)
 uniform vec3 uRaised;    // the cover's place while it loads (--raised)
 uniform vec3 uInk;       // frame lines and stipple (--ink-line)
+uniform float uLines;    // 1 draws the frame lines (sketch), 0 none (--card-lines)
 uniform vec2 uFocus;     // object-position, 0..1 from the top left
 uniform float uZoom;
 uniform float uLoaded;
@@ -108,10 +109,10 @@ void main() {
 
   // The ink frame at the plate's edge, and a fainter keyline round the cover.
   float edge = -roundedBox(vLocal, uSize * 0.5, uRadius);
-  rgb = mix(rgb, uInk, (1.0 - smoothstep(0.0, 1.2, edge)) * 0.6);
+  rgb = mix(rgb, uInk, (1.0 - smoothstep(0.0, 1.2, edge)) * 0.6 * uLines);
   vec2 dIn = abs(p - uSize * 0.5) - inner * 0.5;
   float keyline = abs(max(dIn.x, dIn.y));
-  rgb = mix(rgb, uInk, (1.0 - smoothstep(0.0, 1.0, keyline)) * 0.35);
+  rgb = mix(rgb, uInk, (1.0 - smoothstep(0.0, 1.0, keyline)) * 0.35 * uLines);
   float alpha = smoothstep(-0.5, 0.5, edge);
 
   // The stipple dissolve, in the outermost band only.
@@ -210,6 +211,7 @@ export class WorkPlanes {
           uDepth: { value: 260 },
           uFocal: { value: 900 },
           uMat: { value: MAT },
+          uLines: { value: 1 },
           uRadius: { value: 4 },
           uPaper: { value: [1, 1, 1] },
           uRaised: { value: [1, 1, 1] },
@@ -233,15 +235,25 @@ export class WorkPlanes {
       const paper = tokenRgb('--surface')
       const raised = tokenRgb('--raised')
       const ink = tokenRgb('--ink-line')
+      // Mat, corners and frame lines per mode (--card-*, as .paper-mat).
+      const style = getComputedStyle(document.documentElement)
+      const number = (name: string, fallback: number) => {
+        const value = parseFloat(style.getPropertyValue(name))
+        return Number.isFinite(value) ? value : fallback
+      }
       for (const { mesh } of this.entries) {
-        mesh.program.uniforms.uPaper.value = paper
-        mesh.program.uniforms.uRaised.value = raised
-        mesh.program.uniforms.uInk.value = ink
+        const u = mesh.program.uniforms
+        u.uPaper.value = paper
+        u.uRaised.value = raised
+        u.uInk.value = ink
+        u.uMat.value = number('--card-mat', MAT)
+        u.uRadius.value = number('--card-radius', 4)
+        u.uLines.value = number('--card-lines', 1)
       }
       this.requestFrame()
     }
     this.themeWatch = new MutationObserver(recolour)
-    this.themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-style'] })
+    this.themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-style', 'data-mode'] })
     recolour()
   }
 

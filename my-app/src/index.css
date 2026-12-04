@@ -22,6 +22,15 @@
    ------------------------------------------------------------------------ */
 
 :root {
+  /* Headings and cards, per mode: sketch's serif and paper mats here, the
+     default site's below (data-mode). */
+  --heading-face: "Instrument Serif", "Instrument Serif Fallback", ui-serif, Georgia, serif;
+  --heading-tracking: normal;
+  --heading-weight: 400;
+  --card-mat: 16px;
+  --card-radius: 4px;
+  --card-lines: 1;
+  --shadow-soft: none;
   color-scheme: light;
 
   /* Surfaces: the engraving's cream paper. The hero's scene sits on --bg
@@ -218,23 +227,68 @@
    the site uses (Figtree 400 to 600, Inter Tight 400 to 500, Caveat 400 to
    600). Subset with fontTools from the Google Fonts files; all four are
    under the SIL Open Font License. */
-/* ---- The default site's accent (data-mode light and dark) ---------------
-   Orange, for the default brand; sketch mode keeps its ink blue above.
-   --accent fills (the current page's dot, the Contact button). Text in the
-   accent uses --accent-text: the bright orange is only 2.85:1 on the light
-   page, too faint even for large text, so light mode sets text in a darker
-   orange (5.2:1). Same specificity as the theme blocks, and later, so it
-   wins. */
-:root[data-mode="light"] {
-  --accent: #ff5a1f;
+/* ---- The default site (data-mode light and dark) ----------------------
+   Usaid's original design language, from the main branch: a white page,
+   ink #1a1a1a, grey body copy, the peach-orange accent, sans headings with
+   tight tracking, black-outlined buttons, soft shadows. Everything above
+   (cream paper, the ink-blue lines, the serif) is sketch mode's.
+
+   Written as "not sketch", so a page read without scripts (no data-mode)
+   gets the default look too. Same specificity as the theme block above and
+   later, so it wins; dark below wins over light.
+
+   The accent #ff8e63 is a fill (buttons, the current page's dot). Text in
+   the accent uses --accent-text: the fill is 2.1:1 on white, too faint even
+   for large text, so light mode sets accent text in a deep orange (5.2:1).
+   On the near-black page the fill itself reads (8:1), and a lighter tint
+   is used for text. */
+:root:not([data-mode="sketch"]) {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --raised: #f7f7f7;
+  --raised-strong: #eaeaea;
+  --ink: #1a1a1a;
+  --ink-2: #535862;
+  --ink-3: #6c6c6c;
+  --hairline: #eaeaea;
+  --hairline-strong: #dcdcdc;
+  /* Sketch's ink lines become plain ink here (carousel dots, the cursor). */
+  --ink-line: var(--ink);
+  --ink-line-pale: #8b94a5;
+  --ink-paper: var(--bg);
+  --accent: #ff8e63;
   --on-accent: #1a1a1a;
-  --accent-text: #b93a0b;
+  --accent-ink: #1a1a1a;
+  --accent-text: #c2410c;
+  --sky-ink: #1a1a1a;
+  --portrait-paper: transparent;
+  --heading-face: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
+  --heading-tracking: -0.05em;
+  --heading-weight: 500;
+  /* Cards: no paper mat, no ink frame; rounded, with a soft shadow. */
+  --card-mat: 0px;
+  --card-radius: 20px;
+  --card-lines: 0;
+  --shadow-soft: 0 1px 2px rgb(16 16 16 / 0.04), 0 12px 32px -8px rgb(16 16 16 / 0.12);
 }
 
 :root[data-mode="dark"] {
-  --accent: #ff6b35;
-  --on-accent: #141414;
-  --accent-text: #ff8a5c;
+  --bg: #0c0c0d;
+  --surface: #161617;
+  --raised: #1c1c1e;
+  --raised-strong: #2a2a2d;
+  --ink: #f4f4f5;
+  --ink-2: #b4b4bb;
+  --ink-3: #8f8f98;
+  --hairline: #26262a;
+  --hairline-strong: #34343a;
+  --ink-line-pale: #6c7384;
+  --accent: #ff8e63;
+  --on-accent: #1a1a1a;
+  --accent-ink: #1a1a1a;
+  --accent-text: #ffa585;
+  --sky-ink: #f4f4f5;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.6);
 }
 
 @font-face {
@@ -295,8 +349,9 @@
      for the web here, so it is not named or loaded. Caveat stands in for
      Usaid's marker hand until his own lettering arrives. */
   --font-display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
-  /* The hero's headline: a narrow serif, like the engraving's captions. */
-  --font-serif: "Instrument Serif", "Instrument Serif Fallback", ui-serif, Georgia, serif;
+  /* The headings' face: sketch's narrow serif, or the default site's tight
+     sans (--heading-face, per mode). */
+  --font-serif: var(--heading-face);
   --font-sans: "Figtree", "Figtree Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-hand: "Caveat", "Caveat Fallback", ui-serif, cursive;
   /* Old name, same face: the brush script was dropped to keep three families. */
@@ -387,6 +442,13 @@
   ::selection {
     background-color: var(--accent-tint);
     color: var(--ink);
+  }
+
+  /* Headings set in the heading face take its tracking and weight; an
+     explicit tracking or weight utility still wins. */
+  .font-serif {
+    letter-spacing: var(--heading-tracking);
+    font-weight: var(--heading-weight);
   }
 
   /* One visible focus ring for everything, appearing instantly. Components
@@ -703,8 +765,8 @@
 .paper-mat {
   background: var(--surface);
   border: 1px solid color-mix(in oklab, var(--ink-line) 60%, transparent);
-  border-radius: 4px;
-  padding: 16px;
+  border-radius: var(--card-radius);
+  padding: var(--card-mat);
 }
 .paper-mat-cover {
   border: 1px solid color-mix(in oklab, var(--ink-line) 35%, transparent);
@@ -720,6 +782,26 @@
 /* A section rule in the engraving's ink. */
 .ink-rule {
   border-color: color-mix(in oklab, var(--ink-line) 22%, transparent);
+}
+
+/* The default site: covers are rounded cards with a soft shadow, tags are
+   quiet chips, rules are hairlines. The carousel's lens reads the same
+   --card-* tokens (lensRenderer.ts). */
+:root:not([data-mode="sketch"]) .paper-mat {
+  border: 0;
+  overflow: hidden;
+  box-shadow: var(--shadow-soft);
+}
+:root:not([data-mode="sketch"]) .paper-mat-cover {
+  border: 0;
+}
+:root:not([data-mode="sketch"]) .ink-tag {
+  border-color: transparent;
+  background: var(--raised-strong);
+  border-radius: 999px;
+}
+:root:not([data-mode="sketch"]) .ink-rule {
+  border-color: var(--hairline);
 }
 
 /* ---- /work (pages/WorkIndex) ------------------------------------------ */

@@ -1,5 +1,5 @@
 import { createContext, type ComponentType } from 'react'
-import { DefaultHeader } from '../components/default/DefaultHeader'
+import { DefaultNav } from '../components/default/DefaultNav'
 import { DefaultFooter } from '../components/default/DefaultFooter'
 
 /* The chrome's context; mode/chrome.tsx has the doc. */
@@ -14,4 +14,4 @@ export type Chrome = {
   Footer: ComponentType
 }
 
-export const ChromeContext = createContext<Chrome>({ Header: DefaultHeader, Footer: DefaultFooter })
+export const ChromeContext = createContext<Chrome>({ Header: DefaultNav, Footer: DefaultFooter })
