@@ -17,7 +17,14 @@
    interface: the page around the band uses tokens. */
 
 export const COLS = 480
-export const ROWS = 64
+/** The grid's rows: the scene's 64, plus 32 more of sky above them for
+    the tallest band (480px). Scenes draw in their own 0 to 63 rows; the
+    canvas shifts them down. */
+export const ROWS = 96
+/** Rows of extra sky above the drawn scene. */
+const TOP = 32
+/** The scene's own height, in its own rows. */
+const H = ROWS - TOP
 /** The centre column. At 1280 the band shows C ± 128, at 1440 C ± 144,
     on a phone about C ± 39: anything that must be seen sits inside those. */
 const C = COLS / 2
@@ -77,11 +84,13 @@ function canvas() {
   const set = (x: number, y: number, rgb: number) => {
     x = Math.round(x)
     y = Math.round(y)
+    y += TOP
     if (x >= 0 && x < COLS && y >= 0 && y < ROWS) g[y * COLS + x] = rgb
   }
   const get = (x: number, y: number) => {
     x = Math.round(x)
     y = Math.round(y)
+    y += TOP
     return x >= 0 && x < COLS && y >= 0 && y < ROWS ? g[y * COLS + x] : -1
   }
   const rect = (x0: number, y0: number, w: number, h: number, rgb: number | ((x: number, y: number) => number)) => {
@@ -95,9 +104,14 @@ function canvas() {
       }
     }
   }
-  /** A gradient of rows from the top down to y1 (t runs 0 to 1 down it). */
+  /** A gradient of rows from the very top (the extra sky included) down to
+      y1; t runs 0 to 1 down it, but the scene's own rows keep the colours
+      they had without the extra sky, which takes the first step. */
   const sky = (colours: number[], y1: number, amount = 0.012) => {
-    for (let y = 0; y < y1; y++) for (let x = 0; x < COLS; x++) set(x, y, jitter(ramp(colours, y / (y1 - 1), x, y), x, y, amount))
+    for (let y = -TOP; y < y1; y++) {
+      const t = y < 0 ? 0 : y / (y1 - 1)
+      for (let x = 0; x < COLS; x++) set(x, y, jitter(ramp(colours, t, x, y + TOP), x, y + TOP, amount))
+    }
   }
   /** A ridge: from top(x) down to `bottom`, shaded down a ramp. */
   const ridge = (top: (x: number) => number, colours: number[], bottom: number) => {
@@ -113,9 +127,9 @@ type Canvas = ReturnType<typeof canvas>
 
 /** Stars: single pale cells, more of them higher up. */
 function stars(cv: Canvas, until: number, colours: number[], density = 0.016) {
-  for (let y = 0; y < until; y++) {
+  for (let y = -TOP; y < until; y++) {
     for (let x = 0; x < COLS; x++) {
-      if (hash(x, y, 11) < density * (1 - y / until)) cv.set(x, y, colours[hash(x, y, 12) > 0.7 ? 0 : 1])
+      if (hash(x, y + TOP, 11) < density * Math.min(1, 1 - y / until)) cv.set(x, y, colours[hash(x, y, 12) > 0.7 ? 0 : 1])
     }
   }
 }
@@ -223,9 +237,9 @@ function meadow({ night, narrow }: Options) {
 
   const meadowRamp = hexes(p.meadow)
   for (let x = 0; x < COLS; x++) {
-    for (let y = HORIZON; y < ROWS; y++) {
+    for (let y = HORIZON; y < H; y++) {
       const lake = y < HORIZON + 2 && ((x > C - 110 && x < C - 30) || (x > C + 60 && x < C + 120))
-      let rgb = lake ? hex(p.water[hash(x, y) > 0.5 ? 0 : 1]) : ramp(meadowRamp, (y - HORIZON) / (ROWS - HORIZON - 1), x, y)
+      let rgb = lake ? hex(p.water[hash(x, y) > 0.5 ? 0 : 1]) : ramp(meadowRamp, (y - HORIZON) / (H - HORIZON - 1), x, y)
       const r = hash(x, y, 3)
       if (!lake && r > 0.88) rgb = hex(p.grass)
       else if (!lake && y > HORIZON + 3 && r < 0.03) rgb = hex(p.flowers[Math.floor(hash(x, y, 4) * p.flowers.length)])
@@ -389,12 +403,12 @@ function seafront({ night, narrow }: Options) {
   const sand = hexes(p.sand)
   for (let x = 0; x < COLS; x++) {
     const wave = SHORE + Math.round(Math.sin(x * 0.07) * 0.8 + Math.sin(x * 0.19))
-    for (let y = SHORE - 1; y < ROWS; y++) {
+    for (let y = SHORE - 1; y < H; y++) {
       if (y < wave) continue
       let rgb: number
       if (y === wave) rgb = hex(p.foam[hash(x, y, 41) > 0.3 ? 0 : 1])
       else if (y <= wave + 2) rgb = hex(p.wet)
-      else rgb = ramp(sand, (y - wave) / (ROWS - wave), x, y)
+      else rgb = ramp(sand, (y - wave) / (H - wave), x, y)
       cv.set(x, y, jitter(rgb, x, y, 0.04))
     }
   }
@@ -463,7 +477,7 @@ const ROOFTOPS = {
 function rooftops({ night, narrow }: Options) {
   const p = night ? ROOFTOPS.night : ROOFTOPS.day
   const cv = canvas()
-  cv.sky(hexes(p.sky), ROWS)
+  cv.sky(hexes(p.sky), H)
   if (night) stars(cv, 30, hexes(p.stars))
   const [sx, sy] = narrow ? [C + 26, 24] : [C + 96, 14]
   sun(cv, sx, sy, 4.5, hex(p.sun[0]), hex(p.sun[night ? 0 : 1]), hex(p.sun[2]), night ? hex(p.sun[1]) : undefined)
@@ -479,7 +493,7 @@ function rooftops({ night, narrow }: Options) {
   // A far row of buildings, flat and pale.
   for (let x = 0; x < COLS; x++) {
     const h = 30 + Math.floor(hash(Math.floor(x / 9), 1, 61) * 7)
-    for (let y = h; y < ROWS; y++) cv.set(x, y, jitter(hex(p.far[y % 7 === 0 ? 1 : 0]), x, y, 0.02))
+    for (let y = h; y < H; y++) cv.set(x, y, jitter(hex(p.far[y % 7 === 0 ? 1 : 0]), x, y, 0.02))
   }
 
   // The near rooftops: blocks of plaster in a few colours, windows in rows,
@@ -497,7 +511,7 @@ function rooftops({ night, narrow }: Options) {
       continue
     }
     const wall = walls[i % walls.length]
-    for (let y = top; y < ROWS; y++) {
+    for (let y = top; y < H; y++) {
       for (let k = 0; k < w; k++) {
         const wx = x + k
         let rgb = k === w - 1 ? mix(wall, 0, p.shade) : wall
@@ -536,7 +550,7 @@ function rooftops({ night, narrow }: Options) {
   // The clock tower in the middle: a stone shaft, the clock, a domed top.
   const stone = hexes(p.stone)
   const side = (x0: number, x1: number, xx: number) => (xx === x0 ? stone[1] : xx === x1 ? stone[2] : stone[0])
-  cv.rect(C - 11, 40, 22, ROWS - 40, (xx) => side(C - 11, C + 10, xx))
+  cv.rect(C - 11, 40, 22, H - 40, (xx) => side(C - 11, C + 10, xx))
   cv.rect(C - 7, 22, 14, 18, (xx) => side(C - 7, C + 6, xx))
   cv.rect(C - 8, 39, 16, 1, stone[2])
   cv.rect(C - 8, 30, 16, 1, stone[2])
@@ -610,7 +624,7 @@ function monsoon({ night }: Options) {
   const p = night ? MONSOON.night : MONSOON.day
   const cv = canvas()
   const KERB = 48
-  cv.sky(hexes(p.sky), ROWS, 0.02)
+  cv.sky(hexes(p.sky), H, 0.02)
   // Heavy, low cloud.
   for (let x = 0; x < COLS; x++) {
     const h = Math.round(9 + 3 * Math.sin(x * 0.05) + 2 * Math.sin(x * 0.13 + 1))
@@ -651,9 +665,9 @@ function monsoon({ night }: Options) {
 
   // The street: wet tarmac with the shops mirrored in long puddles.
   const road = hexes(p.road)
-  for (let y = KERB; y < ROWS; y++) {
+  for (let y = KERB; y < H; y++) {
     for (let xx = 0; xx < COLS; xx++) {
-      let rgb = y === KERB ? hex(p.kerb) : ramp(road, (y - KERB) / (ROWS - KERB), xx, y)
+      let rgb = y === KERB ? hex(p.kerb) : ramp(road, (y - KERB) / (H - KERB), xx, y)
       const puddle = y > KERB + 1 && Math.sin(xx * 0.045 + y * 0.6) + Math.sin(xx * 0.017) > 0.9
       if (puddle) {
         const above = cv.get(xx, KERB - 1 - (y - KERB))
@@ -698,7 +712,7 @@ function monsoon({ night }: Options) {
   // Rain: short slanted streaks over everything.
   for (let k = 0; k < 300; k++) {
     const rx0 = hash(k, 1, 81) * COLS
-    const ry0 = hash(k, 2, 81) * ROWS
+    const ry0 = hash(k, 2, 81) * (H + TOP) - TOP
     for (let s = 0; s < 3; s++) {
       const under = cv.get(rx0 - s * 0.5, ry0 + s)
       if (under >= 0) cv.set(rx0 - s * 0.5, ry0 + s, mix(under, hex(p.rain), 0.45))

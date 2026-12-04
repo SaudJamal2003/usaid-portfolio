@@ -857,20 +857,10 @@ html:not(.js) img[data-pending] {
    tablets, 300px from 1024px up. The bottom fades into the page. The
    canvas fades in once drawn. */
 .pixel-band {
-  height: 240px;
+  /* The sketch engraving band's height, so switching modes keeps the hero
+     still: a third of the width, 260px to 480px. */
+  height: clamp(260px, 30vw, 480px);
   mask-image: linear-gradient(to bottom, var(--ink) 0 80%, transparent 100%);
-}
-
-@media (min-width: 640px) {
-  .pixel-band {
-    height: 272px;
-  }
-}
-
-@media (min-width: 1024px) {
-  .pixel-band {
-    height: 300px;
-  }
 }
 
 /* The portrait's shoulders melt into the page: the cutout ends in a flat

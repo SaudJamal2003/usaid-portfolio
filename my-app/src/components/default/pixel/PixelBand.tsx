@@ -4,11 +4,12 @@ import { COLS, ROWS, SCENES, sceneGrid, type Grid, type SceneId } from './scenes
 
 /* The pixel scenery across the top of the default home: one canvas, the
    scene's cells drawn as 5px square tiles with a hairline of page between
-   them, like a fine mosaic. The band has a fixed height per breakpoint
-   (index.css, .pixel-band), never scaled with the width: a wider screen
-   sees more of the scene across, a shorter band loses sky from the top.
-   The scene is anchored at the bottom and centred; its bottom fades into
-   the page. Day in light mode, night in dark.
+   them, like a fine mosaic. The band is exactly as tall as sketch mode's
+   engraving band (index.css, .pixel-band), so the hero does not move when
+   the mode changes; the cells stay 5px at every size: a wider screen sees
+   more of the scene across, a shorter band loses sky from the top. The
+   scene is anchored at the bottom and centred; its bottom fades into the
+   page. Day in light mode, night in dark.
 
    Still for now: the scenes start moving in the next step. ?scene=seafront
    (meadow, seafront, rooftops, monsoon) picks the scene shown. */

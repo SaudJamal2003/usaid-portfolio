@@ -29,19 +29,19 @@ export function DefaultHero() {
     // The first screen is the hero alone; what follows starts below it.
     <section className="relative min-h-svh">
       <PixelBand />
-      <div className="relative mx-auto -mt-[96px] lg:-mt-[112px] flex max-w-page flex-col items-center px-6 text-center lg:px-8">
+      <div className="relative mx-auto flex max-w-page flex-col items-center px-6 text-center lg:px-8">
         <img
           src={photo384}
           srcSet={`${photo192} 192w, ${photo384} 384w`}
-          sizes="(min-width: 1024px) 160px, 128px"
+          sizes="(min-width: 1024px) 192px, 144px"
           width={384}
           height={384}
           alt="Usaid Ahmed"
           fetchPriority="high"
           decoding="async"
-          className="portrait-fade aspect-square w-[clamp(128px,11.5vw,160px)] object-contain"
+          className="portrait-fade relative z-10 -mt-[72px] size-36 object-contain lg:-mt-24 lg:size-48"
         />
-        <p className="mt-2 text-[18px] font-semibold leading-7 text-ink sm:text-[20px]">{defaultHero.hello}</p>
+        <p className="mt-3 text-[18px] font-semibold leading-7 text-ink sm:text-[20px]">{defaultHero.hello}</p>
         <h1 className="mt-1 max-w-[11.5em] text-balance font-display text-[clamp(40px,4.4vw,60px)] font-normal leading-[1.05] tracking-[-0.05em] text-ink">
           {defaultHero.headline} <span className="text-accent-display">{defaultHero.accentWord}</span>
         </h1>
