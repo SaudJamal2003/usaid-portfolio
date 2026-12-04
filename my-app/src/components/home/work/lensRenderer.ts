@@ -230,7 +230,7 @@ async function loadCover(card: LensCard) {
 }
 
 /** The paper mat's width around each cover, CSS px (.paper-mat matches). */
-export const CARD_MAT = 14
+export const CARD_MAT = 16
 
 /** A CSS colour token as 0..1 RGB, whatever its syntax (the 2D canvas
     normalises it). */
