@@ -844,6 +844,32 @@ html:not(.js) img[data-pending] {
   display: none;
 }
 
+/* ---- The default hero's pixel scenery (components/default/pixel) -------
+   The band's height is 36 of the scene's cells; a cell is 1/160 of the
+   width but never under 6px (PixelBand.tsx uses the same rule), so on
+   phones the band keeps its shape and shows the middle of the scene. The
+   bottom third fades into the page. The canvas fades in once drawn. */
+.pixel-band {
+  --cell: max(100vw / 160, 6px);
+  height: calc(var(--cell) * 36);
+  mask-image: linear-gradient(to bottom, var(--ink) 0 76%, transparent 100%);
+}
+
+.pixel-band canvas {
+  opacity: 0;
+  transition: opacity var(--duration-enter) var(--ease-settle);
+}
+
+.pixel-band canvas[data-ready] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel-band canvas {
+    transition: none;
+  }
+}
+
 /* ---- Switching modes (src/mode/transition.ts) ---------------------------
    Into sketch, the new page's snapshot is revealed by brush strokes (a
    clip-path animated from script); out of sketch, the sketch's snapshot is

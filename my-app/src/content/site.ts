@@ -122,6 +122,15 @@ export const hero = {
   workedWith: ['ByteCorp', 'Codefied', 'Techtree.io', 'Improdata'],
 }
 
+/** The default site's hero (light and dark modes): the greeting, then the
+    headline with its last word in the accent. The sentence under it is
+    hero.sentence, shared with sketch mode. */
+export const defaultHero = {
+  hello: "Hi, I'm Usaid",
+  headline: 'Design is my favorite thing to',
+  accentWord: 'Overthink',
+}
+
 export const audiences: {
   recruiters: Record<'title' | 'years' | 'domains' | 'openTo' | 'topCaseStudies', Slot>
   clients: Record<'proof' | 'startProjectUrl', Slot>
