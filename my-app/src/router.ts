@@ -21,12 +21,19 @@ function subscribe(onChange: () => void) {
   return () => window.removeEventListener('popstate', onChange)
 }
 
+/* "/work/" is "/work": a trailing slash must not change the route, or a
+   pre-rendered page reached with one would not hydrate (it would be the
+   wrong page on the client). */
+function clientPath() {
+  const path = window.location.pathname
+  return path.length > 1 ? path.replace(/\/+$/, '') || '/' : path
+}
+
+/* While hydrating, React reads the "server" snapshot in the browser too:
+   there it must be the real path, or every pre-rendered page but "/" would
+   hydrate as the home page and be thrown away. */
 export function usePathname() {
-  return useSyncExternalStore(
-    subscribe,
-    () => window.location.pathname,
-    () => serverPath,
-  )
+  return useSyncExternalStore(subscribe, clientPath, () => (typeof window === 'undefined' ? serverPath : clientPath()))
 }
 
 export function useHash() {
