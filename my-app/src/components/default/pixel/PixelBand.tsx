@@ -1,19 +1,21 @@
 import { useEffect, useRef } from 'react'
 import { useMode } from '../../../mode/context'
-import { COLS, ROWS, sceneGrid, type Grid } from './scenes'
+import { COLS, ROWS, SCENES, sceneGrid, type Grid, type SceneId } from './scenes'
 
 /* The pixel scenery across the top of the default home: one canvas, the
-   scene's cells drawn as square tiles with a hairline of page between
-   them. The cells are as wide as the screen allows (160 across), but never
-   smaller than 6px, so a phone shows the middle of the scene at a size
-   that still reads. index.css (.pixel-band) sizes the band from the same
-   cell and fades its bottom into the page. Day in light mode, night in
-   dark. Still for now: the scenes start moving in the next step. */
+   scene's cells drawn as 5px square tiles with a hairline of page between
+   them, like a fine mosaic. The band has a fixed height per breakpoint
+   (index.css, .pixel-band), never scaled with the width: a wider screen
+   sees more of the scene across, a shorter band loses sky from the top.
+   The scene is anchored at the bottom and centred; its bottom fades into
+   the page. Day in light mode, night in dark.
 
-/** The cell, in CSS px, for a band this wide (index.css has the same rule). */
-function cellSize(width: number) {
-  return Math.max(width / COLS, 6)
-}
+   Still for now: the scenes start moving in the next step. ?scene=seafront
+   (meadow, seafront, rooftops, monsoon) picks the scene shown. */
+
+const CELL = 5
+/** Below this width the scene puts its sun where a phone can see it. */
+const NARROW = 640
 
 function paint(canvas: HTMLCanvasElement, grid: Grid) {
   const width = canvas.clientWidth
@@ -26,26 +28,32 @@ function paint(canvas: HTMLCanvasElement, grid: Grid) {
   if (!ctx) return
   ctx.clearRect(0, 0, canvas.width, canvas.height)
 
-  const cell = cellSize(width)
-  const left = (width - COLS * cell) / 2
-  // A hairline between cells, scaled a little with the cell.
-  const gap = Math.max(1, Math.round(cell * dpr * 0.11))
+  // Centred across, anchored at the bottom.
+  const left = (width - COLS * CELL) / 2
+  const top = height - ROWS * CELL
+  // One device pixel of page between cells.
+  const gap = 1
   const edge = (v: number) => Math.round(v * dpr)
 
   for (let y = 0; y < ROWS; y++) {
-    const y0 = edge(y * cell)
-    if (y0 >= canvas.height) break
-    const h = edge((y + 1) * cell) - y0 - gap
+    const y0 = edge(top + y * CELL)
+    const y1 = edge(top + (y + 1) * CELL)
+    if (y1 <= 0) continue
     for (let x = 0; x < COLS; x++) {
-      const x0 = edge(left + x * cell)
-      const x1 = edge(left + (x + 1) * cell)
+      const x0 = edge(left + x * CELL)
+      const x1 = edge(left + (x + 1) * CELL)
       if (x1 <= 0 || x0 >= canvas.width) continue
       const rgb = grid[y * COLS + x]
       if (rgb < 0) continue
       ctx.fillStyle = `#${rgb.toString(16).padStart(6, '0')}`
-      ctx.fillRect(x0, y0, x1 - x0 - gap, h)
+      ctx.fillRect(x0, y0, x1 - x0 - gap, y1 - y0 - gap)
     }
   }
+}
+
+function sceneFromUrl(): SceneId {
+  const asked = new URLSearchParams(window.location.search).get('scene')
+  return (SCENES as readonly string[]).includes(asked ?? '') ? (asked as SceneId) : 'meadow'
 }
 
 export function PixelBand() {
@@ -56,8 +64,8 @@ export function PixelBand() {
   useEffect(() => {
     const canvas = ref.current
     if (!canvas) return
-    const grid = sceneGrid('meadow', night)
-    const draw = () => paint(canvas, grid)
+    const scene = sceneFromUrl()
+    const draw = () => paint(canvas, sceneGrid(scene, night, canvas.clientWidth < NARROW))
     draw()
     canvas.dataset.ready = ''
     const resize = new ResizeObserver(draw)
