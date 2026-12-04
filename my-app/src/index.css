@@ -2507,6 +2507,36 @@
   border-color: color-mix(in oklab, var(--ink-line) 22%, transparent);
 }
 
+/* ---- /work (pages/WorkIndex) ------------------------------------------ */
+.work-card {
+  outline: none;
+}
+.work-card:focus-visible,
+.work-link:focus-visible {
+  outline: 2px solid var(--ink-line);
+  outline-offset: 6px;
+  border-radius: 6px;
+}
+.work-link {
+  outline: none;
+}
+/* Focus scrolls a card well clear of the bending band, so the text being
+   read is never the faded part. */
+.work-card {
+  scroll-margin-block: 25vh;
+}
+/* Once a plate's WebGL copy has its pixels (workPlanes.ts), the HTML plate
+   keeps its box but draws nothing; the canvas draws it in its place. */
+[data-plate][data-gl-ready],
+[data-plate][data-gl-ready] .paper-mat-cover {
+  border-color: transparent;
+  background: transparent;
+}
+[data-plate][data-gl-ready] img,
+[data-plate][data-gl-ready] video {
+  opacity: 0;
+}
+
 /* A carousel cover not fetched yet (CaseStudyCarousel's `near`): no
    broken-image box or alt text in the meantime. */
 img[data-pending] {

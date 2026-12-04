@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     { "source": "/about", "destination": "/about/index.html" },
+    { "source": "/work", "destination": "/work/index.html" },
     { "source": "/work/shukar-hai", "destination": "/work/shukar-hai/index.html" },
     { "source": "/(.*)", "destination": "/spa.html" }
   ]

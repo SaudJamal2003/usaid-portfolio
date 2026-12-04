@@ -31,6 +31,12 @@ export type ProjectMeta = {
       coloured background), so the device fills the card edge to edge.
       Defaults to COVER_ZOOM (1.08). */
   zoom?: number
+  /** A short muted loop for the /work card. Put the file in public/ (e.g.
+      public/work/karo-car.mp4) and set video: '/work/karo-car.mp4'. The
+      cover is its poster; on desktop it plays while the card is centred or
+      hovered and pauses off screen; on phones and with reduced motion it
+      waits for its play button. Never shown on NDA cards. */
+  video?: string
 }
 
 export const PROJECT_META: Record<string, ProjectMeta> = {
@@ -58,7 +64,7 @@ export const PROJECT_META: Record<string, ProjectMeta> = {
   },
   'karo-car': {
     tags: ['Mobile app', 'Car rental'],
-    // TODO(owner): Karo Car needs its one-line result. The content.json description is
+    // TODO(usaid): Karo Car needs its one-line result. The content.json description is
     // still placeholder copy ("Voice that finally works is here..."), so the
     // caption shows no sentence until this is filled in. Replace '' with the
     // real line and set `highlight` to the phrase in it to emphasise, e.g.

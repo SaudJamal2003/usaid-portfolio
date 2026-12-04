@@ -33,6 +33,7 @@ const ssrDir = join(root, 'dist-ssr')
 const ROUTES = [
   { path: '/', file: 'index.html', hero: true },
   { path: '/about', file: 'about/index.html' },
+  { path: '/work', file: 'work/index.html' },
   { path: '/work/shukar-hai', file: 'work/shukar-hai/index.html' },
 ]
 const EMPTY_ROOT = '<div id="root"></div>'

@@ -14,7 +14,7 @@ import { WEATHERS, WEATHER_LABEL, type Weather } from '../../theme/weather'
 /* The floating dock, on every page. It replaces most of the top nav.
 
    Left: avatar (home), WhatsApp once the number exists.
-   Middle: case studies with their real count, and About.
+   Middle: all work (/work) and About.
    Right: the weather (clear, monsoon, haze: each visibly redraws the
    scene, so it only shows on the home page, where the scene is), the
    day/night switch, and the inspect toggle (egg 13). Weather and day/night
@@ -217,8 +217,6 @@ function useWeatherShortcut() {
 export function Dock() {
   useDayNightShortcut()
   useWeatherShortcut()
-  const content = useContent()
-  const caseStudies = content?.projects.filter((p) => p.caseStudySlug).length ?? 1
   const whatsapp = filled(contact.whatsapp)
   const [menuOpen, setMenuOpen] = useState(false)
   // The weather only redraws the home page's scene; elsewhere it would do
@@ -227,8 +225,8 @@ export function Dock() {
 
   const links = (
     <>
-      <a href="/#work" onClick={(e) => handleLinkClick(e, '/#work')} className={ITEM}>
-        Case studies <span className="text-ink-3 tabular-nums">{caseStudies}</span>
+      <a href="/work" onClick={(e) => handleLinkClick(e, '/work')} className={ITEM}>
+        All work
       </a>
       <a href="/about" onClick={(e) => handleLinkClick(e, '/about')} className={ITEM}>
         About

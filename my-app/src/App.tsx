@@ -8,9 +8,11 @@ import { About } from "./pages/About";
 import { Home } from "./pages/Home";
 import { CaseStudy } from "./pages/CaseStudy";
 import { ShukarHai } from "./pages/ShukarHai";
+import { WorkIndex } from "./pages/WorkIndex";
 import { usePathname, useHash } from "./router";
 
-/* Real paths, not hash routing: "/about" and "/work/<slug>" are the standalone
+/* Real paths, not hash routing: "/about", "/work" (every project) and
+   "/work/<slug>" are the standalone
    pages and every other path falls through to home. A URL fragment never
    reaches the server, so a hash-routed URL could never carry per-page OG tags
    to a crawler — see docs/seo-limitation.md for why this file changed shape.
@@ -28,6 +30,7 @@ function App() {
   const hash = useHash();
   const isAbout = pathname === "/about";
   const isShukarHai = pathname === "/work/shukar-hai";
+  const isWork = pathname === "/work";
 
   const caseStudySlug = (() => {
     if (isShukarHai || !pathname.startsWith("/work/")) return null;
@@ -42,6 +45,7 @@ function App() {
   // Hydration has committed: components mounted from now on read the
   // browser's state directly (lib/hydration.ts).
   useEffect(() => setHydrating(false), []);
+
   const firstMount = useRef(true);
   useLayoutEffect(() => {
     const id = hash ? hash.slice(1) : "";
@@ -67,6 +71,8 @@ function App() {
           <CaseStudy slug={caseStudySlug} />
         ) : isAbout ? (
           <About />
+        ) : isWork ? (
+          <WorkIndex />
         ) : (
           <Home />
         )}
