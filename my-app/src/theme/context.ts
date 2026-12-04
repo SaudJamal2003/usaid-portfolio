@@ -6,6 +6,11 @@ export type ThemeMode = 'auto' | 'light' | 'dark'
 /** The hero art: the engraving's lines alone, or with watercolour washes. */
 export type SceneStyle = 'ink' | 'colour'
 
+/** The Colour style is parked: Ink only for now (Usaid, 2026-12-04). The
+    toggle is hidden and a saved Colour choice is ignored; the dev-only
+    ?style=colour still shows it. Set true to bring the toggle back. */
+export const COLOUR_STYLE_ENABLED = false
+
 export type ThemeState = {
   t: number
   manual: boolean

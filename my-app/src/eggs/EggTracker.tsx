@@ -18,7 +18,8 @@ const SHORTCUTS = [
 ]
 
 export function EggTracker() {
-  const { eggs, found, shortcuts, setShortcuts } = useEggs()
+  const { eggs, found, resetFound, shortcuts, setShortcuts } = useEggs()
+  const [confirmReset, setConfirmReset] = useState(false)
   const [open, setOpen] = useState(false)
   const [hint, setHint] = useState<number | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -108,6 +109,24 @@ export function EggTracker() {
             <p className="mt-4 border-t border-hairline pt-4 font-hand text-[22px] leading-7 text-accent-text">
               All found. Thank you for looking this closely.
             </p>
+          )}
+
+          {count > 0 && (
+            <div className="mt-4 flex items-center justify-between gap-3 border-t border-hairline pt-4">
+              <p className="text-[15px] leading-6 text-ink-2">{confirmReset ? 'Forget all your finds?' : 'Start again'}</p>
+              <button
+                type="button"
+                onClick={() => {
+                  if (!confirmReset) return setConfirmReset(true)
+                  resetFound()
+                  setConfirmReset(false)
+                }}
+                onBlur={() => setConfirmReset(false)}
+                className="inline-flex h-10 items-center rounded-[10px] border border-hairline-strong px-3 text-[15px] font-medium text-ink transition-colors duration-[var(--duration-hover)] hover:bg-raised"
+              >
+                {confirmReset ? 'Yes, reset' : 'Reset progress'}
+              </button>
+            </div>
           )}
 
           <div className="mt-4 border-t border-hairline pt-4 [@media(pointer:coarse)]:hidden">

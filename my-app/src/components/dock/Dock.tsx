@@ -22,7 +22,7 @@ import { contact, filled } from '../../content/site'
 import { handleLinkClick } from '../../router'
 import { useEggs } from '../../eggs/context'
 import { useKeyShortcut } from '../../eggs/useKeyShortcut'
-import { useTheme } from '../../theme/context'
+import { COLOUR_STYLE_ENABLED, useTheme } from '../../theme/context'
 import { DAY_WEATHER, NIGHT_WEATHER, WEATHER_LABEL, type Weather } from '../../theme/weather'
 
 /* The floating dock, on every page. It replaces most of the top nav.
@@ -284,7 +284,7 @@ export function Dock() {
         <Divider />
         <WeatherMenu />
         <ThemeSwitch />
-        <StyleToggle />
+        {COLOUR_STYLE_ENABLED && <StyleToggle />}
         <InspectToggle />
       </div>
 
@@ -300,7 +300,7 @@ export function Dock() {
         </div>
         <WeatherMenu compact />
         <ThemeSwitch />
-        <StyleToggle compact />
+        {COLOUR_STYLE_ENABLED && <StyleToggle compact />}
       </div>
     </nav>
   )

@@ -6,8 +6,8 @@ import { useCompact } from '../scene/layout'
 
 /* Found eggs, saved progress, the "found!" reveal and the toast.
 
-   - Progress persists in localStorage (try/catch: without storage it lasts
-     for the page only).
+   - Progress persists in localStorage under usaid:eggs (try/catch: without
+     storage it lasts for the page only). The tracker can reset it.
    - On touch screens eggs 13 and 14 (keyboard modes) don't count, and in
      the compact phone scene neither does cricket: 12 on a phone.
    - Each find shows a handwritten "found!" beside the egg for a moment and
@@ -118,6 +118,14 @@ export function EggsProvider({ children }: { children: ReactNode }) {
     [eggs],
   )
 
+  const resetFound = useCallback(() => {
+    const none = new Set<EggId>()
+    saveFound(none)
+    setFound(none)
+    setReveal(null)
+    setAnnouncement(`Progress reset. 0 of ${eggs.length}.`)
+  }, [eggs.length])
+
   const toast = useCallback((text: string) => {
     setMessage(text)
     later(() => setMessage((m) => (m === text ? '' : m)), TOAST_MS)
@@ -132,7 +140,7 @@ export function EggsProvider({ children }: { children: ReactNode }) {
     [markFound],
   )
 
-  const value: EggsState = { eggs, found, markFound, toast, shortcuts, setShortcuts, mode, setMode }
+  const value: EggsState = { eggs, found, markFound, resetFound, toast, shortcuts, setShortcuts, mode, setMode }
 
   return (
     <EggsContext.Provider value={value}>

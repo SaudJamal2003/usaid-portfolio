@@ -69,7 +69,8 @@
         try {
           var saved = JSON.parse(localStorage.getItem('usaid:theme')) || {}
           mode = saved.mode || 'auto'
-          style = saved.style === 'colour' ? 'colour' : 'ink'
+          // Ink only for now (COLOUR_STYLE_ENABLED in src/theme/context.ts).
+          style = 'ink'
         } catch (e) {}
         var system = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
         var dark = mode === 'dark' || (mode !== 'light' && system)

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
-import { ThemeContext, type SceneStyle, type ThemeMode, type ThemeState } from './context'
+import { COLOUR_STYLE_ENABLED, ThemeContext, type SceneStyle, type ThemeMode, type ThemeState } from './context'
 import { wrapHour } from './timeOfDay'
 import { isWeather, periodOf, type Weather } from './weather'
 
@@ -29,7 +29,7 @@ function load(): Saved {
     const mode: ThemeMode = ['auto', 'light', 'dark'].includes(raw?.mode) ? raw.mode : DEFAULTS.mode
     const day = isWeather(raw?.weather?.day) && periodOf(raw.weather.day) === 'day' ? raw.weather.day : DEFAULTS.weather.day
     const night = isWeather(raw?.weather?.night) && periodOf(raw.weather.night) === 'night' ? raw.weather.night : DEFAULTS.weather.night
-    const style: SceneStyle = raw?.style === 'colour' ? 'colour' : DEFAULTS.style
+    const style: SceneStyle = COLOUR_STYLE_ENABLED && raw?.style === 'colour' ? 'colour' : DEFAULTS.style
     return { mode, style, weather: { day, night } }
   } catch {
     return DEFAULTS

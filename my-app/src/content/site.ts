@@ -116,6 +116,9 @@ export const hero = {
   greeting: "Hi, I'm Usaid.",
   sentence:
     "I'm a **product designer** at ByteCorp in Karachi, where I led **QuickPass**, now used in **500+ societies** with 28,000+ downloads.",
+  /** The handwritten note when the portrait is clicked. Until Usaid writes
+      his own, the page shows the default below. */
+  portraitNote: todo("the portrait's click note (default: Yes, that's me)") as string | Todo,
   workedWith: ['ByteCorp', 'Codefied', 'Techtree.io', 'Improdata'],
 }
 

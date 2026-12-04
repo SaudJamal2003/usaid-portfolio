@@ -26,7 +26,7 @@ export function SiteHeader({ overScene = false }: SiteHeaderProps) {
       className={`z-[var(--z-header)] w-full ${overScene ? "pointer-events-none absolute inset-x-0 top-0 text-[var(--sky-ink)]" : "relative text-ink"}`}
     >
       <div className="mx-auto flex h-[72px] w-full max-w-page items-center justify-between px-6 lg:px-8">
-        <a href="/" onClick={(e) => handleLinkClick(e, "/")} aria-label="Usaid, home" className="pointer-events-auto -ms-1 rounded-[8px] p-1">
+        <a href="/" onClick={(e) => handleLinkClick(e, "/")} aria-label="Usaid, home" className="pointer-events-auto -ms-1 block rounded-[8px] p-1">
           <SignatureMark className="block h-[46px] w-[54px]" />
         </a>
         {/* Over the scene the bar itself lets clicks through to the sky;

@@ -7,6 +7,8 @@ export type EggsState = {
   found: ReadonlySet<EggId>
   /** Mark an egg found. `anchor` is where the handwritten "found!" appears. */
   markFound: (id: EggId, anchor?: Element | DOMRect | null) => void
+  /** Forget every find (the tracker's "Reset progress"). */
+  resetFound: () => void
   /** A short message above the dock, read out to screen readers too. */
   toast: (message: string) => void
   /** Single-key shortcuts (N, and later I and C). They can be turned off in
@@ -30,6 +32,7 @@ export function useEggs(): EggsState {
       eggs: [],
       found: new Set(),
       markFound: () => {},
+      resetFound: () => {},
       toast: () => {},
       shortcuts: false,
       setShortcuts: () => {},

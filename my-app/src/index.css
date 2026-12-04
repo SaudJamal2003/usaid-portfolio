@@ -42,6 +42,8 @@
      --ink-line through an ink-only mask; anything drawn over it fills with
      --ink-paper to hide the lines behind. */
   --ink-line: #2d4b93;
+  /* A paler ink, for a few of the portrait's particles. */
+  --ink-line-pale: #7f97cf;
   --ink-paper: var(--bg);
   --paper-grain: 0.07;
 
@@ -162,6 +164,7 @@
 
   /* At night the engraving's lines are pale blue chalk on deep ink. */
   --ink-line: #b3c4ec;
+  --ink-line-pale: #dbe4fa;
   --paper-grain: 0.09;
 
   --accent-ink-style: #a9bdf0;
@@ -202,15 +205,43 @@
   --glass-highlight: color-mix(in oklab, var(--ink) 14%, transparent);
 }
 
+/* Fallbacks sized to the web fonts (measured in Chrome against the hero's
+   own strings), so the swap from display=swap moves nothing: the greeting,
+   the sentence and the handwritten notes keep their boxes and the page keeps CLS 0. */
+@font-face {
+  font-family: "Caveat Fallback";
+  src: local("Arial");
+  size-adjust: 65.8%;
+  ascent-override: 145.9%;
+  descent-override: 45.6%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Fallback";
+  src: local("Arial");
+  size-adjust: 100.7%;
+  ascent-override: 94.3%;
+  descent-override: 24.8%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Instrument Serif Fallback";
+  src: local("Times New Roman");
+  size-adjust: 81.8%;
+  ascent-override: 121%;
+  descent-override: 37.9%;
+  line-gap-override: 0%;
+}
+
 @theme inline {
   /* Inter Tight is the display face: Helvetica Now Display is not licensed
      for the web here, so it is not named or loaded. Caveat stands in for
      Usaid's marker hand until his own lettering arrives. */
   --font-display: "Inter Tight", "Helvetica Neue", Arial, sans-serif;
   /* The hero's headline: a narrow serif, like the engraving's captions. */
-  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
-  --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
-  --font-hand: "Caveat", ui-serif, cursive;
+  --font-serif: "Instrument Serif", "Instrument Serif Fallback", ui-serif, Georgia, serif;
+  --font-sans: "Figtree", "Figtree Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Caveat", "Caveat Fallback", ui-serif, cursive;
   /* Old name, same face: the brush script was dropped to keep three families. */
   --font-brush: "Caveat", ui-serif, cursive;
 
@@ -1048,9 +1079,88 @@
   mask-composite: intersect;
 }
 
-/* The portrait's shoulders end in a soft fade, not a cut. */
-.hero-portrait img {
+/* The hero portrait (src/components/home/portrait). The photo's shoulders
+   end in a soft fade, not a cut. Once the particle renderer is ready it
+   draws the photo itself (with the depth tilt), so the <img> steps back. */
+.particle-portrait {
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.particle-portrait:focus-visible {
+  outline: 2px solid var(--ink-line);
+  outline-offset: 4px;
+}
+.particle-portrait-photo {
   mask-image: linear-gradient(to bottom, var(--ink) 78%, transparent);
+  transition: opacity var(--duration-feedback) var(--ease-settle);
+}
+.particle-portrait[data-ready="true"] .particle-portrait-photo {
+  opacity: 0;
+}
+.particle-portrait-stipple {
+  display: none;
+}
+
+/* Idle: a very slight sway. */
+@media (prefers-reduced-motion: no-preference) {
+  .particle-portrait-sway {
+    transform-origin: 50% 90%;
+    animation: portrait-sway 7s ease-in-out infinite alternate;
+  }
+}
+@keyframes portrait-sway {
+  from {
+    transform: rotate(-0.8deg);
+  }
+  to {
+    transform: rotate(0.8deg);
+  }
+}
+
+/* Reduced motion: no particles. Hover and focus cross-fade the photo to a
+   static stipple of it, in the engraving's ink. */
+@media (prefers-reduced-motion: reduce) {
+  .particle-portrait-stipple {
+    display: block;
+    background: var(--ink-line);
+    mask: url("./assets/portrait/portrait-stipple.png") center / contain no-repeat;
+    opacity: 0;
+    transition: opacity var(--duration-enter) var(--ease-settle);
+  }
+  .particle-portrait-photo {
+    transition: opacity var(--duration-enter) var(--ease-settle);
+  }
+  .particle-portrait:hover .particle-portrait-stipple,
+  .particle-portrait:focus-visible .particle-portrait-stipple {
+    opacity: 1;
+  }
+  .particle-portrait:hover .particle-portrait-photo,
+  .particle-portrait:focus-visible .particle-portrait-photo {
+    opacity: 0;
+  }
+  .particle-portrait-canvas {
+    display: none;
+  }
+}
+
+/* The click's note: in, a moment, out. */
+.particle-portrait-note {
+  rotate: -4deg;
+  opacity: 0;
+  animation: portrait-note 2.6s var(--ease-settle) forwards;
+}
+@keyframes portrait-note {
+  0% {
+    opacity: 0;
+  }
+  10%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 /* Stat cards: tracing paper. Translucent paper over the graph-paper grid,
@@ -1108,9 +1218,16 @@
 /* The engraving's lines: a block of ink through the ink-only mask. */
 .engraving-ink {
   background-color: var(--ink-line);
-  mask-image: url("./scene/engraving/ink.webp");
+  /* Phones show the whole frame about 780px wide: the smaller copy. The
+     same breakpoint preloads it (scripts/prerender.mjs). */
+  mask-image: url("./scene/engraving/ink-1448.webp");
   mask-size: 100% 100%;
   mask-repeat: no-repeat;
+}
+@media (min-width: 780px) {
+  .engraving-ink {
+    mask-image: url("./scene/engraving/ink.webp");
+  }
 }
 
 .engraving-grain {

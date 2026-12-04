@@ -289,7 +289,7 @@ export function InkEggs({ compact, night }: { compact: boolean; night: boolean }
   const stars = at(EGG_SPOTS.stars, compact)
   return (
     <g className="ink-eggs">
-      <Egg id={EGG_IDS.pole} label="The transformer on the pole" hit={[pole.x - 36, compact ? 232 : 20, 92, 240]}>
+      <Egg id={EGG_IDS.pole} label="The transformer on the pole" hit={[pole.x - 36, (compact ? 240 : 28) - 8, 92, pole.y - (compact ? 240 : 28) + 8]}>
         <Pole at={pole} top={compact ? 240 : 28} />
       </Egg>
       <Egg id={EGG_IDS.rivalKite} label="" hit={[0, 0, 0, 0]}>
@@ -305,7 +305,7 @@ export function InkEggs({ compact, night }: { compact: boolean; night: boolean }
       <Egg id={EGG_IDS.chai} label="The cup of chai" hit={[chai.x - 14, chai.y - 40, 28, 42]}>
         <Chai at={chai} />
       </Egg>
-      <Egg id={EGG_IDS.note} label="The note on the water tank" hit={[note.x - 16, note.y - 18, 32, 36]}>
+      <Egg id={EGG_IDS.note} label="The note pinned to the water tank" hit={[note.x - 16, note.y - 18, 32, 36]}>
         <Note at={note} />
       </Egg>
       <Egg id={EGG_IDS.cricket} label="The kid with the bat" hit={[kid.x - 12, kid.y - 74, 46, 76]}>

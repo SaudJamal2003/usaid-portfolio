@@ -30,7 +30,8 @@ function mount() {
    (scripts/prerender.mjs). Rendering the app is one long task, and
    everything it starts (images, chunks) competes for a slow phone's
    bandwidth, so it waits until the snapshot has painted: the first
-   contentful paint has happened and the hero image has decoded (and had a frame to show). Capped at 1.5 s, so a slow image
+   contentful paint has happened and the hero image (and the engraving's
+   mask, on the home page) has decoded (and had a frame to show). Capped at 1.5 s, so a slow image
    never holds the page. */
 function firstPaint() {
   return new Promise<void>((resolve) => {
@@ -51,7 +52,17 @@ const prerendered = container.firstElementChild !== null
 if (prerendered) {
   const hero = container.querySelector<HTMLImageElement>('img[fetchpriority="high"]')
   const decoded = hero ? hero.decode().catch(() => undefined) : undefined
-  const painted = Promise.all([firstPaint(), decoded])
+  // The home page's largest paint is the engraving, a CSS mask preloaded in
+  // the head (scripts/prerender.mjs): wait for the copy this screen uses.
+  const masks = [...document.querySelectorAll<HTMLLinkElement>('link[rel="preload"][as="image"][crossorigin]')]
+    .filter((link) => !link.media || window.matchMedia(link.media).matches)
+    .map((link) => {
+      const img = new Image()
+      img.crossOrigin = 'anonymous'
+      img.src = link.href
+      return img.decode().catch(() => undefined)
+    })
+  const painted = Promise.all([firstPaint(), decoded, ...masks])
   const cap = new Promise((resolve) => setTimeout(resolve, 1500))
   void Promise.race([painted, cap]).then(() => requestAnimationFrame(() => setTimeout(mount)))
 } else {

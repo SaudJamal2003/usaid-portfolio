@@ -41,8 +41,10 @@ export const CLOCK_FACES = [
   { cx: 1123, cy: 428, r: 15, ticks: false },
 ] as const
 
-/* The sun's (and moon's) path through the clear sky right of the tower. */
-export const BODY_TRACK_WIDE: BodyTrack = { x0: 1200, x1: 1520, horizon: 330, zenith: 120 }
+/* The sun's (and moon's) path through the clear sky right of the tower.
+   The band crops the top of the art a little on wide screens (it is 30vw
+   tall, the art a third of the width), so nothing sits above about y 80. */
+export const BODY_TRACK_WIDE: BodyTrack = { x0: 1200, x1: 1520, horizon: 330, zenith: 150 }
 export const BODY_TRACK_NARROW: BodyTrack = { x0: 1180, x1: 1540, horizon: 400, zenith: 235 }
 
 /* The eggs drawn in ink over the engraving. Each spot is the object's
@@ -50,7 +52,7 @@ export const BODY_TRACK_NARROW: BodyTrack = { x0: 1180, x1: 1540, horizon: 400, 
    pole) the point where they meet it; for things in the air, the centre. */
 export const EGG_SPOTS = {
   /** Main kite; its string runs down to the left roof. */
-  kite: { x: 690, y: 98, compact: { x: 700, y: 268 } },
+  kite: { x: 690, y: 130, compact: { x: 700, y: 268 } },
   /** The rival kite, smaller, its string to the middle roofs. */
   rivalKite: { x: 925, y: 168, compact: { x: 905, y: 205 } },
   /** A cutting-chai glass on the left roof's front ledge. */
@@ -65,10 +67,13 @@ export const EGG_SPOTS = {
   dish: { x: 128, y: 466, compact: { x: 598, y: 505 } },
   /** A rickshaw on the ground line, in front of the middle-left blocks. */
   rickshaw: { x: 600, y: 622, compact: { x: 760, y: 622 } },
-  /** A note pinned to the water tank at the tower's foot. */
-  note: { x: 1190, y: 573 },
+  /** A note pinned to the big water tank on the left roof. (Not the tank at
+      the tower's foot: the portrait sits over it at every size.) Phones
+      don't see that roof; there it is pinned to the wall right of the
+      portrait. */
+  note: { x: 182, y: 418, compact: { x: 1478, y: 582 } },
   /** The constellation (night only), in clear sky. */
-  stars: { x: 450, y: 60, compact: { x: 1385, y: 250 } },
+  stars: { x: 450, y: 110, compact: { x: 1385, y: 250 } },
 } satisfies Record<string, Placed>
 
 /** Which registry egg each drawn object counts as. */

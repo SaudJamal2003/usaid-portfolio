@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { crossFadeScene } from '../../theme/transition'
 import { SlidersHorizontal, X } from 'lucide-react'
-import { useTheme } from '../../theme/context'
+import { COLOUR_STYLE_ENABLED, useTheme } from '../../theme/context'
 import { DAY_WEATHER, NIGHT_WEATHER, WEATHER_LABEL, periodOf, type Weather } from '../../theme/weather'
 
 /* A side panel for Usaid to flip through the scene's states: every weather
@@ -94,13 +94,15 @@ export function ScenePreview() {
             ))}
           </Group>
 
-          <Group title="Style">
-            {(['ink', 'colour'] as const).map((option) => (
-              <button key={option} type="button" aria-pressed={style === option} className={OPTION} onClick={() => crossFadeScene(() => setStyle(option))}>
-                {option === 'ink' ? 'Ink' : 'Colour'}
-              </button>
-            ))}
-          </Group>
+          {COLOUR_STYLE_ENABLED && (
+            <Group title="Style">
+              {(['ink', 'colour'] as const).map((option) => (
+                <button key={option} type="button" aria-pressed={style === option} className={OPTION} onClick={() => crossFadeScene(() => setStyle(option))}>
+                  {option === 'ink' ? 'Ink' : 'Colour'}
+                </button>
+              ))}
+            </Group>
+          )}
 
           <Group title="Theme">
             {(['auto', 'light', 'dark'] as const).map((m) => (
