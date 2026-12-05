@@ -3,7 +3,6 @@ import { HERO_PORTRAIT, HeroCopy } from '../shared/HeroCopy'
 import { HeroNote } from './hero/HeroNote'
 import { useWordRotation } from './useWordRotation'
 import { EngravingScene } from '../../scene/engraving/EngravingScene'
-import { ProofStrip } from './ProofStrip'
 import { ParticlePortrait } from './portrait/ParticlePortrait'
 
 const NOTES = hero.words.map((w) => w.note)
@@ -19,7 +18,7 @@ export function Hero() {
        runs behind the band and the text (.hero-grid). Below it the hero's
        copy, the same as the default site's and in the same places
        (shared/HeroCopy.tsx), with the ink-dot portrait and the handwritten
-       note beside it; then the stats on tracing paper. */
+       note beside it. The numbers follow the hero (pages/Home.tsx). */
     <section id="home" className="relative isolate w-full pb-4">
       <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0 -z-10" />
       {/* The first screen: at least the viewport tall, so the stats start
@@ -41,8 +40,6 @@ export function Hero() {
           }
         />
       </div>
-
-      <ProofStrip />
     </section>
   )
 }

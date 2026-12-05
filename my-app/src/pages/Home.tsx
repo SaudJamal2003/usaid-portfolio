@@ -1,4 +1,5 @@
 import { Hero } from "../components/home/Hero";
+import { InkCounters } from "../components/home/InkCounters";
 import { Experience } from "../components/shared/Experience";
 import { Testimonials } from "../components/home/Testimonials";
 import { SiteFooter } from "../components/layout/SiteFooter";
@@ -19,6 +20,7 @@ export function Home() {
           {/* The rooftop scene is a band under the header; the text and the
               stats sit below it. */}
           <Hero />
+          <InkCounters />
           {/* Outside the column: the case study carousel runs full-bleed. */}
           <Work />
           <div className={COLUMN}>

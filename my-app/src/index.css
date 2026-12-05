@@ -918,6 +918,39 @@ html:not(.js) img[data-pending] {
   }
 }
 
+/* The numbers' cells light up one after another, the first time the
+   section comes into view (shared/Counters.tsx sets data-counters on the list): each a
+   short step from nothing, 20ms after the one before. Transform and
+   opacity only. Without scripts, and with reduced motion, every cell
+   simply shows. */
+.counter-cell {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.js .counters [data-counters="waiting"] .counter-cell {
+  opacity: 0;
+}
+
+.counters [data-counters="lit"] .counter-cell {
+  animation: counter-cell-on 160ms steps(3, jump-end) both;
+  animation-delay: calc(var(--i, 0) * 20ms);
+}
+
+@keyframes counter-cell-on {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .counters .counter-cell {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+}
+
 /* The header pill closes up after a little scrolling (layout/SiteHeader). */
 .site-header {
   transition-property: max-width, padding;

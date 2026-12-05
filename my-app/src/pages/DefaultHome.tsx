@@ -1,5 +1,5 @@
 import { DefaultHero } from '../components/default/DefaultHero'
-import { DefaultStats } from '../components/default/DefaultStats'
+import { PixelCounters } from '../components/default/PixelCounters'
 import { Experience } from '../components/shared/Experience'
 import { Testimonials } from '../components/home/Testimonials'
 import { Work } from '../components/home/Work'
@@ -21,7 +21,7 @@ export function DefaultHome() {
         <PageHeader overScene />
         <main id="main" tabIndex={-1} className="outline-none">
           <DefaultHero />
-          <DefaultStats />
+          <PixelCounters />
           <Work />
           <div className={COLUMN}>
             <Experience />

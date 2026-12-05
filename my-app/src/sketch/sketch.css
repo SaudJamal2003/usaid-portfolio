@@ -1799,3 +1799,18 @@
   }
 }
 
+
+/* The numbers ink in (home/InkCounters.tsx): each square, tower and step
+   fades up in turn, like ink soaking into the paper, rather than the
+   default site's pixel step. Reduced motion: index.css shows them all. */
+.ink-counters [data-counters="lit"] .counter-cell {
+  animation-name: counter-ink-in;
+  animation-duration: 260ms;
+  animation-timing-function: ease-out;
+}
+
+@keyframes counter-ink-in {
+  from {
+    opacity: 0;
+  }
+}
