@@ -202,7 +202,7 @@ export function WorkIndex() {
     <>
       <div className="mx-auto w-full max-w-[1440px] overflow-x-clip bg-bg font-sans text-ink antialiased">
         <PageHeader />
-        <main className="px-6 pb-section pt-10 lg:px-8 lg:pt-16">
+        <main id="main" tabIndex={-1} className="outline-none px-6 pb-section pt-10 lg:px-8 lg:pt-16">
           <header className="mx-auto max-w-[1200px] text-center">
             <h1 className="font-serif text-[clamp(52px,6.4vw,96px)] font-normal leading-[1] text-ink">All work</h1>
             <p className="mt-4 text-[18px] text-ink-2">

@@ -20,7 +20,7 @@ export function CaseStudy({ slug }: { slug: string }) {
         <SkyStrip />
         <PageHeader />
 
-        <main className="pt-24">
+        <main id="main" tabIndex={-1} className="pt-24 outline-none">
           {caseStudy && caseStudy.category === 'APP' && (
             /* No design exists for App case studies yet -- title and client
                only, styled like the "isn't available" empty state below,

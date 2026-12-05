@@ -1,5 +1,5 @@
-import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { CloudFog, CloudRain, CloudSun, Highlighter, Keyboard, Ruler, type LucideIcon } from 'lucide-react'
+import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { CloudFog, CloudRain, CloudSun, Highlighter, Keyboard, Moon, Pencil, Ruler, SlidersHorizontal, Sun, X, type LucideIcon } from 'lucide-react'
 import { useClientState } from '../../lib/hydration'
 import { ChromeContext } from '../../mode/chromeContext'
 import { useMode } from '../../mode/context'
@@ -8,6 +8,7 @@ import { SketchSwitch, ToneSwitch } from '../../mode/ModeSwitch'
 import { WEATHERS, WEATHER_LABEL, type Weather } from '../../theme/weather'
 import { useTools } from '../../tools/context'
 import { DockButton, DockDivider, DOCK_ITEM } from './DockButton'
+import { useSheet } from './useSheet'
 
 /* The dock: controls and tools only, one floating bar at the bottom of the
    screen, the same in every mode. Same size, place, order and hit areas;
@@ -22,7 +23,9 @@ import { DockButton, DockDivider, DOCK_ITEM } from './DockButton'
    tracker), passed in by its shell (ChromeContext, DockExtras).
 
    Always on screen, centred, 12px above the bottom edge and the home
-   indicator. Until sketch mode has been tried, a handwritten note to the
+   indicator. On phones the bar is one Tools button instead, opening a
+   bottom sheet with the same switches and tools, each with its name in
+   words (PhoneTools; the keyboard shortcuts are left out there). Until sketch mode has been tried, a handwritten note to the
    right of the dock points at the pencil (wide screens only, where there
    is room beside the dock, so it never covers the page). */
 
@@ -184,9 +187,10 @@ export function SiteDock() {
       aria-label="Display and tools"
       className="pointer-events-none fixed inset-x-0 bottom-[calc(12px+env(safe-area-inset-bottom))] z-[var(--z-dock)] flex justify-center px-3 [view-transition-name:dock]"
     >
+      <PhoneTools />
       <div
         ref={bar}
-        className="pointer-events-auto relative flex h-[58px] max-w-full items-center gap-1 rounded-full border border-[var(--chrome-line)] bg-surface p-1.5 shadow-[var(--chrome-shadow)]"
+        className="pointer-events-auto relative hidden h-[58px] max-w-full items-center gap-1 rounded-full border border-[var(--chrome-line)] bg-surface p-1.5 shadow-[var(--chrome-shadow)] sm:flex"
       >
         <ToneSwitch />
         <SketchSwitch />
@@ -204,6 +208,130 @@ export function SiteDock() {
         <SketchHint bar={bar} />
       </div>
     </aside>
+  )
+}
+
+const SHEET_ITEM =
+  'inline-flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-[14px] border border-hairline px-3 text-[15px] font-medium text-ink-2 [&>svg]:shrink-0 ' +
+  'transition-colors duration-[var(--duration-hover)] hover:text-ink aria-pressed:border-hairline-strong aria-pressed:bg-raised aria-pressed:text-ink'
+
+function SheetGroup({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-col gap-2">
+      <p aria-hidden="true" className="text-[14px] font-medium leading-5 text-ink-2">
+        {label}
+      </p>
+      <div className="flex gap-2">{children}</div>
+    </div>
+  )
+}
+
+/** Phones: the dock as one Tools button and a bottom sheet. */
+function PhoneTools() {
+  const { DockExtras } = useContext(ChromeContext)
+  const { mode, tone, setTone, setSketch } = useMode()
+  const { weather, setWeather, tool, setTool } = useTools()
+  const [open, setOpen] = useState(false)
+  const close = useCallback(() => setOpen(false), [])
+  const sheet = useRef<HTMLDivElement>(null)
+  const opener = useRef<HTMLButtonElement>(null)
+  useSheet(open, close, sheet, opener)
+  useEffect(() => {
+    if (!open) return
+    const wide = window.matchMedia('(min-width: 640px)')
+    const onChange = () => wide.matches && close()
+    wide.addEventListener('change', onChange)
+    return () => wide.removeEventListener('change', onChange)
+  }, [open, close])
+
+  // A tool takes over the page, so the sheet gets out of its way.
+  const pick = (next: typeof tool) => {
+    setTool(tool === next ? null : next)
+    close()
+  }
+
+  return (
+    <>
+      <div className="pointer-events-auto flex h-[58px] items-center rounded-full border border-[var(--chrome-line)] bg-surface p-1.5 shadow-[var(--chrome-shadow)] sm:hidden">
+        <button
+          ref={opener}
+          type="button"
+          aria-expanded={open}
+          aria-controls="tools-sheet"
+          onClick={() => setOpen((o) => !o)}
+          className={`${DOCK_ITEM} px-4 text-ink`}
+        >
+          {open ? <X size={18} strokeWidth={2} aria-hidden="true" /> : <SlidersHorizontal size={18} strokeWidth={1.75} aria-hidden="true" />}
+          {open ? 'Close' : 'Tools'}
+        </button>
+      </div>
+
+      {open && (
+        <>
+          <div aria-hidden="true" onClick={close} className="sheet-scrim pointer-events-auto fixed inset-0 -z-10 bg-[var(--scrim)] sm:hidden" />
+          <div
+            ref={sheet}
+            id="tools-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="tools-sheet-title"
+            className="sheet-bottom pointer-events-auto fixed inset-x-3 bottom-[calc(12px+env(safe-area-inset-bottom)+68px)] flex max-h-[calc(100svh-180px)] flex-col gap-5 overflow-y-auto overscroll-contain rounded-[24px] border border-[var(--chrome-line)] bg-surface p-4 text-ink shadow-[var(--chrome-shadow)] sm:hidden"
+          >
+            <h2 id="tools-sheet-title" className="text-[17px] font-semibold leading-6">
+              Display and tools
+            </h2>
+            <SheetGroup label="Display">
+              <div role="group" aria-label="Light or dark" className="contents">
+                <button type="button" aria-pressed={tone === 'light'} onClick={() => void setTone('light')} className={SHEET_ITEM}>
+                  <Sun size={18} strokeWidth={2} aria-hidden="true" />
+                  Light
+                </button>
+                <button type="button" aria-pressed={tone === 'dark'} onClick={() => void setTone('dark')} className={SHEET_ITEM}>
+                  <Moon size={18} strokeWidth={2} aria-hidden="true" />
+                  Dark
+                </button>
+              </div>
+              <button
+                type="button"
+                aria-pressed={mode === 'sketch'}
+                data-mode-option="sketch"
+                onClick={() => void setSketch(mode !== 'sketch')}
+                className={`${SHEET_ITEM} !text-accent-text aria-pressed:!bg-ink aria-pressed:!text-bg`}
+              >
+                <Pencil size={17} strokeWidth={2.25} aria-hidden="true" />
+                Sketch
+              </button>
+            </SheetGroup>
+            <SheetGroup label="Weather">
+              {WEATHERS.map((option) => {
+                const Icon = WEATHER_ICON[option]
+                return (
+                  <button key={option} type="button" aria-pressed={weather === option} onClick={() => setWeather(option)} className={SHEET_ITEM}>
+                    <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+                    {WEATHER_LABEL[option]}
+                  </button>
+                )
+              })}
+            </SheetGroup>
+            <SheetGroup label="Tools">
+              <button type="button" aria-pressed={tool === 'inspect'} onClick={() => pick('inspect')} className={SHEET_ITEM}>
+                <Ruler size={18} strokeWidth={1.75} aria-hidden="true" />
+                Inspect
+              </button>
+              <button type="button" aria-pressed={tool === 'critique'} onClick={() => pick('critique')} className={SHEET_ITEM}>
+                <Highlighter size={18} strokeWidth={1.75} aria-hidden="true" />
+                Critique
+              </button>
+            </SheetGroup>
+            {DockExtras && (
+              <div className="flex justify-end border-t border-hairline pt-3">
+                <DockExtras />
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </>
   )
 }
 

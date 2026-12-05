@@ -15,7 +15,7 @@ export function About() {
           viewport from ever pinning. clip cuts the same overflow without one. */}
       <div className="mx-auto w-full max-w-[1440px] overflow-x-clip bg-bg font-sans text-ink antialiased">
         <PageHeader />
-        <main className="pt-6">
+        <main id="main" tabIndex={-1} className="pt-6 outline-none">
           <AboutIntro />
           <hr className="mt-[164px] border-t border-hairline" />
           <Experience title="The journey so far" className="mt-[184px]" />

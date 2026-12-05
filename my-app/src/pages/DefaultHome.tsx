@@ -19,7 +19,7 @@ export function DefaultHome() {
     <>
       <div className="bg-bg font-sans text-ink antialiased">
         <PageHeader overScene />
-        <main>
+        <main id="main" tabIndex={-1} className="outline-none">
           <DefaultHero />
           <DefaultStats />
           <Work />

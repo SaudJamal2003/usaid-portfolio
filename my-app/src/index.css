@@ -171,6 +171,8 @@
   --z-tracker: 45;
   --z-header: 50;
   --z-overlay: 60;
+  /* Behind an open phone sheet: the page, faded toward its own ground. */
+  --scrim: color-mix(in srgb, var(--bg) 72%, transparent);
 }
 
 /* Night: deep ink blue-black, never pure black. */
