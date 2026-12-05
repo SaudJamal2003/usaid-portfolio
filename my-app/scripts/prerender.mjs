@@ -43,7 +43,24 @@ if (!shell.includes(EMPTY_ROOT)) {
   throw new Error('dist/index.html has no empty #root (already pre-rendered?). Run vite build first.')
 }
 
-const { render } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href)
+const { render, casePageRoutes } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href)
+
+/* The typed case study pages (src/content/caseStudies): each with its own
+   title and description, and noindex while unpublished. Each needs a
+   rewrite in vercel.json to its file, like /work/shukar-hai's. */
+const escape = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+for (const page of casePageRoutes()) {
+  ROUTES.push({
+    path: page.path,
+    file: `${page.path.slice(1)}/index.html`,
+    head: (html) => {
+      let out = html.replace(/<title>[^<]*<\/title>/, `<title>${escape(page.title)}</title>`)
+      if (page.description) out = out.replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, `$1${escape(page.description)}$2`)
+      if (page.noindex) out = out.replace('</head>', '<meta name="robots" content="noindex, nofollow"></head>')
+      return out
+    },
+  })
+}
 
 const assets = await readdir(join(dist, 'assets'))
 
@@ -68,7 +85,8 @@ for (const route of ROUTES) {
   if (!html || html.length < 1000) throw new Error(`${route.path} rendered almost nothing (${html.length} chars)`)
   const file = join(dist, route.file)
   await mkdir(dirname(file), { recursive: true })
-  const page = shell.replace('</head>', `${fontPreload}</head>`)
+  let page = shell.replace('</head>', `${fontPreload}</head>`)
+  if (route.head) page = route.head(page)
   await writeFile(file, page.replace(EMPTY_ROOT, `<div id="root">${html}</div>`))
   console.log(`prerender: ${route.path} -> dist/${route.file} (${Math.round(html.length / 1024)} KB of markup)`)
 }

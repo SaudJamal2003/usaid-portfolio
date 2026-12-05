@@ -1814,3 +1814,40 @@
     opacity: 0;
   }
 }
+
+/* Case study pages (components/casePage/CasePage.tsx) in ink: the image
+   mounts lose their frame and shadow to the hand-drawn one (Ink.Frame),
+   the chips are inked like the home page's cards, the solution letters
+   sit in ink rings (Ink.Circle), the buttons take an ink outline. Scoped
+   to sketch mode: this sheet stays loaded after leaving it. */
+:root[data-mode="sketch"] .cs-mount {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-mode="sketch"] .cs-chip-name,
+:root[data-mode="sketch"] .cs-chip-tag {
+  border-color: var(--ink-line);
+  font-family: var(--font-serif);
+  font-size: 14px;
+  font-weight: 400;
+}
+:root[data-mode="sketch"] .cs-chip-name {
+  background: var(--bg);
+  color: var(--ink-line);
+}
+:root[data-mode="sketch"] .cs-chip-tag {
+  background: var(--ink-line);
+  color: var(--bg);
+}
+:root[data-mode="sketch"] .cs-letter {
+  border-color: transparent;
+  color: var(--ink-line);
+  font-family: var(--font-serif);
+  font-size: 19px;
+}
+:root[data-mode="sketch"] .cs-button {
+  border-color: var(--ink-line);
+  background: var(--bg);
+  color: var(--ink-line);
+}

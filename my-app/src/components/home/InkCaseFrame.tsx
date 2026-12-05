@@ -7,11 +7,10 @@ import { jitter } from './inkPen'
    started; drawn to the card's own size (measured), so the corners never
    stretch. The name chip outlined in ink, the tags filled with it, both
    in the sketch serif. In the sketch chunk only; the masonry itself is
-   shared (shared/WorkMasonry.tsx). */
+   shared (shared/WorkMasonry.tsx). The case study pages use it for their
+   image mounts and lightbox too, through ChromeContext's Ink. */
 
-const R = 14
-
-function wobblyRound(w: number, h: number, seed: number) {
+function wobblyRound(w: number, h: number, seed: number, R: number) {
   const j = (k: number, a = 0.9) => jitter(seed + k, a)
   const p = (x: number, y: number) => `${x.toFixed(2)} ${y.toFixed(2)}`
   // Each side bows by up to a pixel and a bit at its middle.
@@ -33,7 +32,7 @@ function wobblyRound(w: number, h: number, seed: number) {
   ].join('')
 }
 
-export function InkCaseFrame({ seed }: { seed: number }) {
+export function InkCaseFrame({ seed, radius = 14 }: { seed: number; radius?: number }) {
   const box = useRef<SVGSVGElement>(null)
   const [size, setSize] = useState<[number, number] | null>(null)
   useEffect(() => {
@@ -49,8 +48,25 @@ export function InkCaseFrame({ seed }: { seed: number }) {
   return (
     <svg ref={box} aria-hidden="true" className="pointer-events-none absolute inset-0 size-full overflow-visible">
       {size && size[0] > 0 && (
-        <path d={wobblyRound(size[0], size[1], seed)} fill="none" stroke="var(--ink-line)" strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" />
+        <path d={wobblyRound(size[0], size[1], seed, radius)} fill="none" stroke="var(--ink-line)" strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" />
       )}
+    </svg>
+  )
+}
+
+/** A letter's ring, drawn in one stroke that doesn't quite close. */
+export function InkCircle({ seed }: { seed: number }) {
+  const j = (k: number, a: number) => jitter(seed + k, a)
+  const r = 13
+  const pts = Array.from({ length: 9 }, (_, i) => {
+    const t = (i / 8) * Math.PI * 2 * 1.04 - 1.9
+    const rr = r + j(i, 0.9)
+    return [16 + Math.cos(t) * rr, 16 + Math.sin(t) * rr]
+  })
+  const d = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join('')
+  return (
+    <svg aria-hidden="true" viewBox="0 0 32 32" className="pointer-events-none absolute inset-0 size-full overflow-visible">
+      <path d={d} fill="none" stroke="var(--ink-line)" strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
 }

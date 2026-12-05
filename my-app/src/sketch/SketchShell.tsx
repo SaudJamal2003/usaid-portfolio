@@ -7,6 +7,7 @@ import { ScenePreview } from '../components/dock/ScenePreview'
 import { SiteHeader } from '../components/layout/SiteHeader'
 import { SiteFooter } from '../components/layout/SiteFooter'
 import { ChromeContext, type Chrome } from '../mode/chromeContext'
+import { InkCaseFrame, InkCircle } from '../components/home/InkCaseFrame'
 
 /* Sketch mode, the whole of it: everything the site was before the default
    brand, unchanged. One lazy chunk (mode/sketchLoader.ts) holds the
@@ -17,7 +18,7 @@ import { ChromeContext, type Chrome } from '../mode/chromeContext'
 
 export { Home as SketchHome } from '../pages/Home'
 
-const SKETCH_CHROME: Chrome = { Header: SiteHeader, Footer: SiteFooter, HeaderExtras: SketchHeaderExtras }
+const SKETCH_CHROME: Chrome = { Header: SiteHeader, Footer: SiteFooter, HeaderExtras: SketchHeaderExtras, Ink: { Frame: InkCaseFrame, Circle: InkCircle } }
 
 export function SketchShell({ children }: { children: ReactNode }) {
   // A page loaded straight into sketch is hidden until this first render

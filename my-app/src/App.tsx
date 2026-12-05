@@ -3,6 +3,8 @@ import { setHydrating } from "./lib/hydration";
 import { About } from "./pages/About";
 import { DefaultHome } from "./pages/DefaultHome";
 import { CaseStudy } from "./pages/CaseStudy";
+import { CasePage } from "./components/casePage/CasePage";
+import { findCasePage } from "./content/caseStudies";
 import { ShukarHai } from "./pages/ShukarHai";
 import { WorkIndex } from "./pages/WorkIndex";
 import { usePathname, useHash } from "./router";
@@ -17,8 +19,10 @@ import { sketchModule } from "./mode/sketchLoader";
    reaches the server, so a hash-routed URL could never carry per-page OG tags
    to a crawler — see docs/seo-limitation.md for why this file changed shape.
 
-   Shukar Hai keeps its hand-built page. Every other slug is rendered from
-   the content blocks in src/content/snapshot/caseStudies.json.
+   Shukar Hai keeps its hand-built page. A slug with a typed page in
+   src/content/caseStudies renders through the case study template
+   (components/casePage); any other is rendered from the content blocks
+   in src/content/snapshot/caseStudies.json, as before.
 
    Every route is the same page in every mode (src/mode). Only home has a
    layout per mode; the rest switch their look through tokens and wear the
@@ -42,6 +46,8 @@ function Site() {
     if (isShukarHai || !pathname.startsWith("/work/")) return null;
     return pathname.slice("/work/".length).replace(/\/$/, "") || null;
   })();
+
+  const casePage = caseStudySlug ? findCasePage(caseStudySlug) : null;
 
   // An anchor clicked from another page lands before its section is mounted,
   // so the browser's own fragment scroll finds nothing. Redo it here, before
@@ -75,7 +81,7 @@ function Site() {
   const page = isShukarHai ? (
     <ShukarHai />
   ) : caseStudySlug ? (
-    <CaseStudy slug={caseStudySlug} />
+    casePage ? <CasePage page={casePage} /> : <CaseStudy slug={caseStudySlug} />
   ) : isAbout ? (
     <About />
   ) : isWork ? (

@@ -1,0 +1,203 @@
+import { useContext, useEffect, useRef, type ReactNode } from 'react'
+import { ChromeContext } from '../../mode/chromeContext'
+import type { CaseMedia } from '../../content/caseStudies/types'
+import { DRAFT } from './draft'
+import { hasMedia } from './sections'
+
+/* Images and videos on a case study page. Each sits in a mount like the
+   grid's cards (14px frame, 10px image; sketch: an ink frame on the
+   paper), at its own width and height so the space is held before it
+   loads, with its caption under it. An image opens larger in the
+   lightbox; a video shows its poster and plays on click, muted, never by
+   itself. With no file yet it shows nothing, except in the draft view,
+   where it is a placeholder saying what belongs there. */
+
+const MOUNT = 'cs-mount relative rounded-[14px] border-[0.5px] border-hairline-strong bg-surface p-1.5 shadow-[var(--shadow-frame)]'
+
+/** A slot with nothing in it yet: the draft view only. */
+export function Missing({ label, className = '' }: { label: string; className?: string }) {
+  return <p className={`rounded-[12px] border border-dashed border-ink-3 px-4 py-3 text-[13px] leading-5 text-ink-2 ${className}`}>{label}</p>
+}
+
+export function Mount({ seed, children, className = '' }: { seed: number; children: ReactNode; className?: string }) {
+  const { Ink } = useContext(ChromeContext)
+  return (
+    <div className={`${MOUNT} ${className}`}>
+      {Ink && <Ink.Frame seed={seed} />}
+      {children}
+    </div>
+  )
+}
+
+type FigureProps = {
+  media: CaseMedia | undefined
+  /** Its place among the page's images, for the lightbox. */
+  index?: number
+  onOpen?: (index: number, opener: HTMLElement) => void
+  seed: number
+  /** Above the fold: load at once. */
+  eager?: boolean
+  className?: string
+}
+
+export function Figure({ media, index = -1, onOpen, seed, eager = false, className = '' }: FigureProps) {
+  if (!media) return null
+  if (!hasMedia(media)) {
+    if (!DRAFT) return null
+    return (
+      <div className={className}>
+        <div className="flex w-full items-center justify-center rounded-[14px] border border-dashed border-ink-3 bg-raised px-4 text-center text-[13px] leading-5 text-ink-2" style={{ aspectRatio: `${media.width} / ${media.height}` }}>
+          {media.video ? 'Video' : 'Image'}: {media.description}
+        </div>
+        {media.caption && <p className="mt-3 text-[13px] leading-5 text-ink-2">{media.caption}</p>}
+      </div>
+    )
+  }
+  const image = media.video ? (
+    <video
+      src={media.src}
+      poster={media.video.poster}
+      width={media.width}
+      height={media.height}
+      controls
+      muted
+      playsInline
+      preload="none"
+      aria-label={media.alt}
+      className="block h-auto w-full rounded-[10px] bg-raised"
+    />
+  ) : (
+    <button
+      type="button"
+      aria-label={`${media.alt ?? media.description}, open larger`}
+      aria-haspopup="dialog"
+      onClick={(e) => onOpen?.(index, e.currentTarget)}
+      className="block w-full cursor-zoom-in rounded-[10px]"
+    >
+      <img
+        src={media.src}
+        alt=""
+        width={media.width}
+        height={media.height}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchPriority={eager ? 'high' : undefined}
+        className="block h-auto w-full rounded-[10px]"
+      />
+    </button>
+  )
+  return (
+    <figure className={className}>
+      <Mount seed={seed}>{image}</Mount>
+      {media.caption && <figcaption className="mt-3 text-[13px] leading-5 text-ink-2">{media.caption}</figcaption>}
+    </figure>
+  )
+}
+
+/* ---- The lightbox -------------------------------------------------------- */
+
+type LightboxProps = {
+  images: (CaseMedia & { src: string })[]
+  /** The open image's index, or -1 when shut. */
+  open: number
+  onChange: (index: number) => void
+  /** Where focus goes back to on close. */
+  opener: HTMLElement | null
+}
+
+/* A modal <dialog>: the page behind it is inert, so focus stays inside;
+   Escape closes it; focus goes back to the image that opened it. The
+   arrow keys step through the page's images when there is more than one.
+   It opens and closes at once, so there is nothing to reduce for reduced
+   motion. */
+export function Lightbox({ images, open, onChange, opener }: LightboxProps) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const closeButton = useRef<HTMLButtonElement>(null)
+  const { Ink } = useContext(ChromeContext)
+  const image = open >= 0 ? images[open] : undefined
+  const many = images.length > 1
+
+  useEffect(() => {
+    const el = dialog.current
+    if (!el) return
+    if (image && !el.open) {
+      el.showModal()
+      // The dialog would focus its first button; start on Close.
+      closeButton.current?.focus()
+    }
+    if (!image && el.open) el.close()
+  }, [image])
+
+  const close = () => {
+    onChange(-1)
+    opener?.focus()
+  }
+  const step = (by: number) => onChange((open + by + images.length) % images.length)
+
+  return (
+    <dialog
+      ref={dialog}
+      aria-label={image ? (image.alt ?? image.description) : 'Image'}
+      onCancel={(e) => {
+        e.preventDefault()
+        close()
+      }}
+      onKeyDown={(e) => {
+        // Tab wraps round the dialog's buttons instead of leaving for the
+        // browser's own controls.
+        if (e.key === 'Tab') {
+          const buttons = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('button')]
+          const edge = e.shiftKey ? buttons[0] : buttons[buttons.length - 1]
+          if (document.activeElement === edge) {
+            e.preventDefault()
+            ;(e.shiftKey ? buttons[buttons.length - 1] : buttons[0])?.focus()
+          }
+          return
+        }
+        if (!many) return
+        if (e.key === 'ArrowRight') step(1)
+        else if (e.key === 'ArrowLeft') step(-1)
+      }}
+      onClick={(e) => e.target === e.currentTarget && close()}
+      className="cs-lightbox m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0 text-ink backdrop:bg-[var(--scrim)]"
+    >
+      {image && (
+        <div className="flex size-full flex-col items-center justify-center gap-3 p-4 sm:p-8" onClick={(e) => e.target === e.currentTarget && close()}>
+          <figure className="relative flex max-h-full min-h-0 max-w-[min(100%,1400px)] flex-col">
+            <div className="relative min-h-0 rounded-[14px] border-[0.5px] border-hairline-strong bg-surface p-1.5 cs-mount">
+              {Ink && <Ink.Frame seed={open * 31 + 7} />}
+              <img
+                src={image.src}
+                alt={image.alt ?? ''}
+                width={image.width}
+                height={image.height}
+                className="block h-auto max-h-[calc(100dvh-160px)] w-auto max-w-full rounded-[10px] object-contain"
+              />
+            </div>
+            {image.caption && <figcaption className="mt-3 text-[13px] leading-5 text-ink-2">{image.caption}</figcaption>}
+          </figure>
+          <div className="flex items-center gap-2">
+            {many && (
+              <button type="button" onClick={() => step(-1)} className="cs-button rounded-[12px] border border-ink bg-surface px-4 py-2 text-[14px] font-medium text-ink">
+                Previous
+              </button>
+            )}
+            {many && (
+              <p aria-live="polite" className="px-2 text-[13px] tabular-nums text-ink-2">
+                {open + 1} of {images.length}
+              </p>
+            )}
+            {many && (
+              <button type="button" onClick={() => step(1)} className="cs-button rounded-[12px] border border-ink bg-surface px-4 py-2 text-[14px] font-medium text-ink">
+                Next
+              </button>
+            )}
+            <button ref={closeButton} type="button" onClick={close} className="cs-button rounded-[12px] border border-ink bg-surface px-4 py-2 text-[14px] font-medium text-ink">
+              Close
+            </button>
+          </div>
+        </div>
+      )}
+    </dialog>
+  )
+}
