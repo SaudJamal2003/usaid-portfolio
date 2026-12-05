@@ -1,7 +1,9 @@
-/* The 13 easter eggs of the engraved hero (sketch mode only), in the
+/* The 12 easter eggs of the engraved hero (sketch mode only), in the
    brief's order. Names stay hidden in the tracker until found; hints are
    what "Show me a hint" reveals, one at a time. Inspect and Critique were
-   eggs 13 and 14; they are the header's tools in every mode now. */
+   eggs; they are the header's tools in every mode now. Hick's law (the
+   night's constellation) went with the night scene; its daytime
+   replacement waits for Usaid's approval. */
 
 export type EggId =
   | 'drag-sun'
@@ -16,7 +18,6 @@ export type EggId =
   | 'clock'
   | 'palm'
   | 'tank'
-  | 'stars'
 
 export type Egg = {
   id: EggId
@@ -27,7 +28,7 @@ export type Egg = {
 }
 
 export const EGGS: Egg[] = [
-  { id: 'drag-sun', name: 'Move the sun', hint: 'The sun (or the moon) moves if you hold on to it.' },
+  { id: 'drag-sun', name: 'Move the sun', hint: 'The sun moves if you hold on to it.' },
   { id: 'kite', name: 'Kite fight', hint: 'Two kites, one sky.' },
   { id: 'chai', name: 'Pour chai', hint: 'Someone left a cup on the left roof.' },
   { id: 'crows', name: 'Scatter the crows', hint: 'The crows on the wires are nervous.' },
@@ -39,5 +40,4 @@ export const EGGS: Egg[] = [
   { id: 'clock', name: 'Clock tower', hint: 'What time is it in Karachi?' },
   { id: 'palm', name: 'Shake the palm', hint: 'Something is stuck in the palm tree.' },
   { id: 'tank', name: 'Water tank', hint: 'One water tank is too full.' },
-  { id: 'stars', name: "Hick's law", hint: 'At night, the stars have something to say.' },
 ]

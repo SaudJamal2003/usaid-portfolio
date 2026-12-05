@@ -7,8 +7,7 @@ import { useKeyShortcut } from './useKeyShortcut'
 
 /* The header's tools, the same in every mode:
 
-   - Weather: clear, monsoon or haze, one choice for every mode and both
-     tones. The pixel scenes draw it in cells (rain streaks, a pale haze),
+   - Weather: clear, monsoon or haze, one choice for every mode. The pixel scenes draw it in cells (rain streaks, a pale haze),
      the engraving in ink (hatched rain, paper fog).
    - Inspect (I): the page's real layout, read from the live DOM.
    - Critique (C): a marker in the mode's accent over the whole page.
@@ -56,8 +55,9 @@ const CritiqueMode = lazy(() => import('./CritiqueMode'))
 
 /* N, W, I and C. Inside the provider, which useKeyShortcut reads. */
 function Shortcuts({ tool, setTool }: { tool: Tool; setTool: (t: Tool) => void }) {
-  const { tone, setTone } = useMode()
-  useKeyShortcut('n', () => void setTone(tone === 'dark' ? 'light' : 'dark'))
+  // N: light or dark (from sketch, the other of light: dark).
+  const { tone, setMode } = useMode()
+  useKeyShortcut('n', () => void setMode(tone === 'dark' ? 'light' : 'dark'))
   useKeyShortcut('i', () => setTool(tool === 'inspect' ? null : 'inspect'))
   useKeyShortcut('c', () => setTool(tool === 'critique' ? null : 'critique'))
   // W opens (or closes) the weather menu (or the Tools menu), whichever is on screen.

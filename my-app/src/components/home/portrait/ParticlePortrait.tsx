@@ -54,7 +54,6 @@ function burstAt(now: number, start: number) {
 const inkOf = (el: HTMLElement) => ({
   ink: tokenRGB(el, '--ink-line'),
   pale: tokenRGB(el, '--ink-line-pale'),
-  night: document.documentElement.dataset.theme === 'dark',
 })
 
 /** A CSS colour token as 0..1 RGB, for the shader. */
@@ -229,7 +228,7 @@ export function ParticlePortrait({ className = '' }: { className?: string }) {
       glRef.current.setColours(inkOf(button))
       taskRef.current?.wake()
     })
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-style'] })
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-style'] })
     return () => observer.disconnect()
   }, [ready])
 

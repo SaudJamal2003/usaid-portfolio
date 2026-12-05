@@ -24,7 +24,7 @@ export type PortraitUniforms = {
   time: number
 }
 
-export type PortraitColours = { ink: [number, number, number]; pale: [number, number, number]; night: boolean }
+export type PortraitColours = { ink: [number, number, number]; pale: [number, number, number] }
 
 const particleVertex = /* glsl */ `
 attribute vec2 aHome;
@@ -37,15 +37,14 @@ uniform float uBurst;
 uniform float uTime;
 uniform float uPx;
 uniform float uScale;
-uniform float uNight;
 
 varying float vAlpha;
 varying float vPale;
 
 void main() {
   float depth = aInfo.x;
-  // Ink weight on paper; at night the light areas carry the chalk.
-  float weight = mix(aInfo.y, 1.0 - aInfo.y, uNight);
+  // Ink weight on paper.
+  float weight = aInfo.y;
   float seed = aInfo.z;
 
   vec2 p = aHome + uTilt * (depth - 0.5) * 0.16;
@@ -69,9 +68,8 @@ void main() {
   q += dir * uBurst * (0.25 + 0.9 * fract(seed * 13.7));
 
   gl_Position = vec4(q * uScale, 0.0, 1.0);
-  gl_PointSize = uPx * (0.6 + max(weight, 0.55 * uNight) * 0.7);
-  // At night a dim floor keeps the dark hair's outline.
-  vAlpha = max(smoothstep(0.15, 0.75, weight), 0.4 * uNight);
+  gl_PointSize = uPx * (0.6 + weight * 0.7);
+  vAlpha = smoothstep(0.15, 0.75, weight);
   vPale = aInfo.w;
 }
 `
@@ -131,20 +129,25 @@ function random(seed: number) {
   }
 }
 
-/** Sample `count` particles from the data image, weighted by ink weight. */
-function sample(data: ImageData, count: number) {
+/** Sample particles from the data image, weighted by ink weight: the
+    shadows, drawn in ink on the paper. `count` was set when the dots also
+    gathered in the lights (for the night page, now gone); only the
+    shadows' share of it is drawn, so the portrait keeps its density. */
+function sample(data: ImageData, budget: number) {
   const { width: w, height: h, data: px } = data
   const cumulative = new Float32Array(w * h)
   let total = 0
+  let lights = 0
   for (let i = 0; i < w * h; i++) {
     const alpha = px[i * 4 + 3] / 255
-    // Dots gather at both ends of the tone range: the shadows (drawn in
-    // dark ink on light paper) and the lights (pale chalk on the night
-    // page). The shader shows the half that suits the theme.
     const w = px[i * 4 + 2] / 255
-    total += alpha > 0.4 ? alpha * (0.03 + w ** 2.4 + 0.7 * (1 - w) ** 2.4) : 0
+    if (alpha > 0.4) {
+      total += alpha * (0.03 + w ** 2.4)
+      lights += alpha * 0.7 * (1 - w) ** 2.4
+    }
     cumulative[i] = total
   }
+  const count = Math.round((budget * total) / (total + lights || 1))
   const rand = random(7)
   const home = new Float32Array(count * 2)
   const info = new Float32Array(count * 4)
@@ -226,7 +229,6 @@ export function createPortraitGL(
         uTime: { value: 0 },
         uPx: { value: 2 },
         uScale: scale,
-        uNight: { value: 0 },
         uInk: { value: [0.18, 0.29, 0.58] },
         uPale: { value: [0.5, 0.6, 0.8] },
         uShow: { value: 0 },
@@ -245,8 +247,7 @@ export function createPortraitGL(
       // About 1.5px dots at the 192px portrait (the canvas is twice that).
       points.program.uniforms.uPx.value = (1.5 * renderer.dpr * size) / 384
     },
-    setColours({ ink, pale, night }: PortraitColours) {
-      points.program.uniforms.uNight.value = night ? 1 : 0
+    setColours({ ink, pale }: PortraitColours) {
       points.program.uniforms.uInk.value = ink
       points.program.uniforms.uPale.value = pale
     },

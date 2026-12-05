@@ -40,7 +40,7 @@ export const CLOCK_FACES = [
   { cx: 1123, cy: 428, r: 15, ticks: false },
 ] as const
 
-/* The sun's (and moon's) path through the clear sky right of the tower.
+/* The sun's path through the clear sky right of the tower.
    The band crops the top of the art a little on wide screens (it is 30vw
    tall, the art a third of the width), so nothing sits above about y 80. */
 export const BODY_TRACK_WIDE: BodyTrack = { x0: 1200, x1: 1520, horizon: 330, zenith: 150 }
@@ -72,8 +72,6 @@ export const EGG_SPOTS = {
   rickshaw: { x: 600, y: 622 },
   /** A note pinned to the big water tank on the left roof. */
   note: { x: 182, y: 418 },
-  /** The Hick's law constellation (night only), in clear sky. */
-  stars: { x: 1250, y: 312 },
   /** The water tank on the right roof: centre of its top rim, and its base. */
   tank: { x: 2079, y: 470 },
 } satisfies Record<string, Spot>
@@ -99,7 +97,6 @@ export const EGG_IDS = {
   dish: 'dish',
   rickshaw: 'rickshaw',
   note: 'note',
-  stars: 'stars',
   tank: 'tank',
   palm: 'palm',
   clock: 'clock',
@@ -119,8 +116,7 @@ export const PALM = {
   ground: 640,
 }
 
-/* Windows: x, y, width, height. They go dark for load shedding (and light
-   up at night in Colour mode). */
+/* Windows: x, y, width, height. They go dark for load shedding. */
 export const WINDOWS: [number, number, number, number][] = [
   [80, 537, 23, 53],
   [301, 527, 26, 60],

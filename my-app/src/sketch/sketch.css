@@ -5,15 +5,10 @@
    loads with the sketch chunk (src/sketch/SketchShell.tsx), the first time
    sketch mode is entered. Tokens stay in index.css. */
 
-/* Fewer kites at night: only the main one (the kite egg). */
-.scene[data-night="true"] .kite-extra {
-  display: none;
-}
-
-/* No hard bottom edge: the band fades into the page's own ground, day or
-   night, so the headline below sits in the same sky. A mask reads only
-   alpha; any opaque token will do. On the band itself, so the day and
-   night cross-fade (which captures the band) fades the masked band too. */
+/* No hard bottom edge: the band fades into the page's own ground, so the
+   headline below sits in the same sky. A mask reads only alpha; any opaque
+   token will do. On the band itself, so the scene's cross-fade (which
+   captures the band) fades the masked band too. */
 .scene {
   --scene-fade-from: 68%;
   mask-image: linear-gradient(
@@ -31,7 +26,7 @@
   }
 }
 
-/* Day, dusk and night cross-fade (src/theme/transition.ts): only the scene
+/* The scene's cross-fade (src/theme/transition.ts, the weather): only the scene
    band fades, by opacity, over 1.2s. The rest of the page switches in the
    same frame as its text, so text and its ground change together and never
    pass through a low-contrast blend. */
@@ -67,11 +62,6 @@
   height: 100%;
 }
 
-.scene [data-moon="full"] #moon-crescent,
-.scene [data-moon="crescent"] #moon-full {
-  display: none;
-}
-
 .scene #fairy-lights {
   display: none;
 }
@@ -92,7 +82,7 @@
   filter: url(#heat-shimmer);
 }
 
-/* The draggable sun or moon draws its own focus ring, in the sky's ink. */
+/* The draggable sun draws its own focus ring, in the sky's ink. */
 .scene-body:focus-visible,
 .scene-body:focus:focus-visible {
   /* In the sky's ink (3:1 or better on any sky), round like the sun, not
@@ -641,7 +631,7 @@
 }
 
 /* The eggs: no ring or flash on a click or tap; the keyboard gets a ring
-   in the header's ink, which holds up on the paper day and night. */
+   in the header's ink, which holds up on the paper. */
 .ink-egg {
   cursor: pointer;
   outline: none;

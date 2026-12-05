@@ -529,45 +529,9 @@ function Tank() {
   )
 }
 
-/* ---- 15. Hick's law, in the stars (night) --------------------------------------- */
-
-const HICKS_LINE = filled(eggSlots.hicksLawLine)
-
-/* Seven stars on the curve of Hick's law, T = b log2(n + 1): the more
-   choices, the longer the decision, but each new one costs a little less.
-   Clicked, the stars join up and the name is written under them. */
-function Constellation() {
-  const { x, y } = EGG_SPOTS.stars
-  const stars = Array.from({ length: 7 }, (_, n) => [x + n * 27, y - 30 * Math.log2(n + 1)] as const)
-  const sparkle = (sx: number, sy: number, r: number) =>
-    `M${sx} ${sy - r}L${sx + r * 0.25} ${sy - r * 0.25}L${sx + r} ${sy}L${sx + r * 0.25} ${sy + r * 0.25}L${sx} ${sy + r}L${sx - r * 0.25} ${sy + r * 0.25}L${sx - r} ${sy}L${sx - r * 0.25} ${sy - r * 0.25}Z`
-  return (
-    <EggButton id={EGG_IDS.stars} label="Join the stars" hit={[x - 14, y - 100, 196, 150]} ms={4500}>
-      <g {...LINE} strokeWidth={1}>
-        {stars.slice(1).map(([sx, sy], i) => (
-          <path key={i} className="ie-link-line" d={`M${stars[i][0]} ${stars[i][1]}L${sx} ${sy}`} pathLength={1} style={{ animationDelay: `${i * 260}ms` }} />
-        ))}
-      </g>
-      <g className="egg-wiggle" style={pivot(x + 80, y - 40)}>
-        {stars.map(([sx, sy], i) => (
-          <path key={i} d={sparkle(sx, sy, i % 3 === 0 ? 7 : 5)} style={INK} />
-        ))}
-      </g>
-      <Hand x={x + 84} y={y + 34} size={32} rotate={-3} className="ie-note ie-hicks">
-        Hick&apos;s law
-      </Hand>
-      {HICKS_LINE && (
-        <Hand x={x + 84} y={y + 62} size={22} rotate={-3} className="ie-note ie-hicks">
-          {HICKS_LINE}
-        </Hand>
-      )}
-    </EggButton>
-  )
-}
-
 /* ---- All of them ----------------------------------------------------------------- */
 
-export function InkEggs({ compact, night }: { compact: boolean; night: boolean }) {
+export function InkEggs({ compact }: { compact: boolean }) {
   return (
     <g className="ink-eggs">
       <LoadShedding compact={compact} />
@@ -579,7 +543,6 @@ export function InkEggs({ compact, night }: { compact: boolean; night: boolean }
       <Tank />
       <Cricket />
       <Rickshaw />
-      {night && <Constellation />}
     </g>
   )
 }

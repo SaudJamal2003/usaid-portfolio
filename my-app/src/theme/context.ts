@@ -1,8 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { Weather } from './weather'
 
-export type ThemeMode = 'auto' | 'light' | 'dark'
-
 /** The hero art: the engraving's lines alone, or with watercolour washes. */
 export type SceneStyle = 'ink' | 'colour'
 
@@ -12,13 +10,10 @@ export type SceneStyle = 'ink' | 'colour'
 export const COLOUR_STYLE_ENABLED = false
 
 export type ThemeState = {
+  /** Where the sun sits: an hour of the day, 6 to 18. */
   t: number
   manual: boolean
   setHour: (t: number) => void
-  mode: ThemeMode
-  setMode: (mode: ThemeMode) => void
-  resolved: 'light' | 'dark'
-  night: boolean
   weather: Weather
   setWeather: (weather: Weather) => void
   style: SceneStyle

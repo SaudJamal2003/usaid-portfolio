@@ -1,14 +1,13 @@
-/* The site's three modes, on <html data-mode>, and its one tone, on
+/* The site's three modes, on <html data-mode>, and their tone, on
    <html data-theme>:
 
-   - The tone, light or dark, is the same for every mode (the dock's sun
-     and moon). A first visit follows the system's colour scheme, live; a
-     choice is saved and wins from then on.
-   - light and dark: the default site, in that tone.
+   - light and dark: the default site, in that tone. A first visit follows
+     the system's colour scheme, live; a choice is saved and wins from then
+     on.
    - sketch: everything built before the default site (the engraved hero,
-     the eggs, the chai table), in the same tone: paper by day, blueprint by
-     night. Never chosen for a visitor: only the pencil in the dock, or
-     ?mode=sketch in the URL, turns it on.
+     the eggs, the chai table), one look: paper, by day (tone light).
+     Never chosen for a visitor: only the pencil in the header, or
+     ?mode=sketch in the URL, turns it on. The sun and moon leave it.
 
    The inline script in index.html applies the same rule before the first
    paint (and saves a ?mode= from the URL); this module is the app's copy.
@@ -21,8 +20,6 @@ export type Tone = 'light' | 'dark'
 export const MODE_KEY = 'usaid:mode'
 /** Set the first time sketch mode is entered: the hints stop for good. */
 export const SKETCH_TRIED_KEY = 'usaid:sketch-tried'
-/** Sketch mode's old day and night, read once for a saved sketch tone. */
-const OLD_SKETCH_THEME_KEY = 'usaid:theme'
 
 export function isMode(value: unknown): value is SiteMode {
   return value === 'light' || value === 'dark' || value === 'sketch'
@@ -41,25 +38,17 @@ export function savedMode(): SiteMode | null {
   }
 }
 
-/** The tone saved with a sketch choice (or sketch's old day/night). */
-export function savedSketchTone(): Tone | null {
+export function saveMode(mode: SiteMode) {
   try {
-    const saved = JSON.parse(localStorage.getItem(MODE_KEY) ?? 'null')
-    if (saved?.tone === 'light' || saved?.tone === 'dark') return saved.tone
-    const old = JSON.parse(localStorage.getItem(OLD_SKETCH_THEME_KEY) ?? 'null')?.mode
-    return old === 'light' || old === 'dark' ? old : null
-  } catch {
-    return null
-  }
-}
-
-/** Save the mode, and with sketch its tone (light and dark are their own). */
-export function saveMode(mode: SiteMode, tone?: Tone) {
-  try {
-    localStorage.setItem(MODE_KEY, JSON.stringify(mode === 'sketch' && tone ? { mode, tone } : { mode }))
+    localStorage.setItem(MODE_KEY, JSON.stringify({ mode }))
   } catch {
     /* The choice lasts for this page only. */
   }
+}
+
+/** Each mode's tone: sketch is paper, by day. */
+export function toneOf(mode: SiteMode): Tone {
+  return mode === 'dark' ? 'dark' : 'light'
 }
 
 /** The mode the inline script put on <html> before the first paint. */
@@ -83,9 +72,4 @@ export function markSketchTried() {
   } catch {
     /* Nothing to remember it in. */
   }
-}
-
-/** The tone on <html>, as the inline script set it before the first paint. */
-export function pageTone(): Tone {
-  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'
 }

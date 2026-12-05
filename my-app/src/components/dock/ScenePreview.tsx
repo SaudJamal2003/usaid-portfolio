@@ -6,7 +6,7 @@ import { COLOUR_STYLE_ENABLED, useTheme } from '../../theme/context'
 import { WEATHERS, WEATHER_LABEL, type Weather } from '../../theme/weather'
 
 /* A side panel for Usaid to flip through the scene's states: every weather
-   and the theme. A review tool, not part of the site a
+   (and the style, while it is parked). A review tool, not part of the site a
    visitor sees: it shows in development, or on any build when the URL has
    ?preview (remembered for the rest of the browser session). */
 
@@ -42,7 +42,7 @@ export function ScenePreview() {
   const [enabled] = useClientState(false, previewEnabled)
   const [open, setOpen] = useState(false)
   const panelRef = useRef<HTMLDivElement>(null)
-  const { weather, setWeather, mode, setMode, style, setStyle } = useTheme()
+  const { weather, setWeather, style, setStyle } = useTheme()
 
   useEffect(() => {
     if (!open) return
@@ -89,14 +89,6 @@ export function ScenePreview() {
               ))}
             </Group>
           )}
-
-          <Group title="Theme">
-            {(['auto', 'light', 'dark'] as const).map((m) => (
-              <button key={m} type="button" aria-pressed={mode === m} className={OPTION} onClick={() => crossFadeScene(() => setMode(m))}>
-                {m === 'auto' ? 'Follow the system' : m === 'light' ? 'Light' : 'Dark'}
-              </button>
-            ))}
-          </Group>
         </div>
       )}
 

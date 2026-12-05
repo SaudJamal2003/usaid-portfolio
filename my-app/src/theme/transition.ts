@@ -1,7 +1,7 @@
 import { flushSync } from 'react-dom'
 
-/* Day, dusk and night switches cross-fade the scene band over 1.2s instead
-   of snapping.
+/* Scene changes (the weather, the style) cross-fade the scene band over
+   1.2s instead of snapping.
 
    With the View Transitions API, the band carries view-transition-name
    "scene" (index.css), so the browser fades its old snapshot into the new

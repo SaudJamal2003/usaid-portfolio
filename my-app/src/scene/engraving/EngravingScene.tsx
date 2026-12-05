@@ -2,9 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type 
 import { useEggs } from '../../eggs/context'
 import { useMediaQuery } from '../layout'
 import { useTheme } from '../../theme/context'
-import { bodyPosition, formatHour, hourAtX, BODY_HIT_RADIUS, type BodyTrack } from '../../theme/timeOfDay'
+import { bodyPosition, formatHour, hourAtX, BODY_HIT_RADIUS, SUNRISE, SUNSET, type BodyTrack } from '../../theme/timeOfDay'
 import type { Weather } from '../../theme/weather'
-import { BODY_TRACK_NARROW, BODY_TRACK_WIDE, CLOCK_FACES, COMPACT_QUERY, EGG_IDS, PALM, pivot, SCENE_H, SCENE_W, WASH_AREAS, WINDOWS } from './config'
+import { BODY_TRACK_NARROW, BODY_TRACK_WIDE, CLOCK_FACES, COMPACT_QUERY, EGG_IDS, PALM, pivot, SCENE_H, SCENE_W, WASH_AREAS } from './config'
 import { EggButton } from './EggButton'
 import { Blackout, InkEggs } from './InkEggs'
 import { SKYLINE_PATH } from './skyline.gen'
@@ -15,7 +15,7 @@ import { SKYLINE_PATH } from './skyline.gen'
    bottom (it crops the sky on very wide screens and the sides on phones):
    1. The paper: the page's own --bg, so the band has no edge.
    2. Colour mode only: watercolour washes (sky, trees, rooftops, the
-      tower's stone, lit windows at night) under the lines.
+      tower's stone) under the lines.
    3. The engraving's lines: a block of --ink-line painted through an
       ink-only mask (ink.webp, from scripts/generate-engraving.py), so the
       line colour follows the theme.
@@ -23,7 +23,7 @@ import { SKYLINE_PATH } from './skyline.gen'
       only shows (and sways) while the palm egg plays.
    5. Haze, a paper veil over the far buildings (weather).
    6. Drawn in code, in the same ink: monsoon clouds, the clock's hands
-      (Karachi time), the eggs (InkEggs), the blackout and the sun or moon.
+      (Karachi time), the eggs (InkEggs), the blackout and the sun.
    7. Monsoon rain, a hatched sheet over everything.
    Paper grain and the bottom fade are masks and tokens (index.css).
 
@@ -34,7 +34,7 @@ import { SKYLINE_PATH } from './skyline.gen'
 const VIEWBOX = `0 0 ${SCENE_W} ${SCENE_H}`
 
 export function EngravingScene({ className = '' }: { className?: string }) {
-  const { night, style, weather } = useTheme()
+  const { style, weather } = useTheme()
   const compact = useMediaQuery(COMPACT_QUERY)
   const track = compact ? BODY_TRACK_NARROW : BODY_TRACK_WIDE
   const ref = useRef<HTMLDivElement>(null)
@@ -50,10 +50,10 @@ export function EngravingScene({ className = '' }: { className?: string }) {
   }, [compact])
 
   return (
-    <div ref={ref} className={`engraving ${className}`} data-night={night} data-style={style} data-weather={weather} data-pan={free ? 'free' : undefined} role="presentation">
+    <div ref={ref} className={`engraving ${className}`} data-style={style} data-weather={weather} data-pan={free ? 'free' : undefined} role="presentation">
       <div className="engraving-frame">
         <span aria-hidden="true" className="engraving-snap" />
-        <Washes night={night} />
+        <Washes />
         <div aria-hidden="true" className="engraving-ink absolute inset-0" />
         <PalmCrown />
         <div aria-hidden="true" className="engraving-haze pointer-events-none absolute inset-0" />
@@ -61,9 +61,9 @@ export function EngravingScene({ className = '' }: { className?: string }) {
           <WeatherInk weather={weather} />
           <Clock />
           <Palm />
-          <InkEggs compact={compact} night={night} />
+          <InkEggs compact={compact} />
           <Blackout />
-          <InkBody track={track} night={night} />
+          <InkBody track={track} />
         </svg>
         <div aria-hidden="true" className="engraving-rain pointer-events-none absolute inset-x-0" />
         <div aria-hidden="true" className="engraving-grain pointer-events-none absolute inset-0" />
@@ -142,7 +142,7 @@ function WeatherInk({ weather }: { weather: Weather }) {
 }
 /* ---- Watercolour washes (Colour mode) ---------------------------------- */
 
-function Washes({ night }: { night: boolean }) {
+function Washes() {
   const { trees, palm, tower } = WASH_AREAS
   return (
     <svg viewBox={VIEWBOX} aria-hidden="true" className="engraving-washes absolute inset-0 size-full">
@@ -179,8 +179,6 @@ function Washes({ night }: { night: boolean }) {
           ))}
           <ellipse {...palm} style={{ fill: 'var(--wash-tree)' }} />
         </g>
-        {night &&
-          WINDOWS.map(([x, y, w, h]) => <rect key={x} x={x} y={y} width={w} height={h} style={{ fill: 'var(--wash-window)' }} />)}
       </g>
     </svg>
   )
@@ -303,9 +301,9 @@ function Palm() {
   )
 }
 
-/* ---- The sun or the moon (egg 1: drag it) ------------------------------ */
+/* ---- The sun (egg 1: drag it) ------------------------------------------ */
 
-function InkBody({ track, night }: { track: BodyTrack; night: boolean }) {
+function InkBody({ track }: { track: BodyTrack }) {
   const { t, setHour } = useTheme()
   const { markFound } = useEggs()
   const ref = useRef<SVGGElement>(null)
@@ -326,11 +324,11 @@ function InkBody({ track, night }: { track: BodyTrack; night: boolean }) {
     markFound('drag-sun', ref.current)
   }
 
-  const r = night ? 26 : 30
+  const r = 30
   const hatch = Array.from({ length: 7 }, (_, k) => {
     const yy = y + 4 + k * 3.8
     const half = Math.sqrt(Math.max(0, r * r - (yy - y) ** 2))
-    return `M${x - half * (night ? -0.1 : 0.2)} ${yy}H${x + half}`
+    return `M${x - half * 0.2} ${yy}H${x + half}`
   }).join('')
   const rays = Array.from({ length: 16 }, (_, k) => {
     const a = (k * Math.PI) / 8
@@ -344,9 +342,9 @@ function InkBody({ track, night }: { track: BodyTrack; night: boolean }) {
       ref={ref}
       role="slider"
       tabIndex={0}
-      aria-label={`Time of day. Drag the ${night ? 'moon' : 'sun'}, or use the arrow keys`}
-      aria-valuemin={0}
-      aria-valuemax={24}
+      aria-label="Time of day. Drag the sun, or use the arrow keys"
+      aria-valuemin={SUNRISE}
+      aria-valuemax={SUNSET}
       aria-valuenow={Number(t.toFixed(2))}
       aria-valuetext={formatHour(t)}
       data-egg="drag-sun"
@@ -369,17 +367,11 @@ function InkBody({ track, night }: { track: BodyTrack; night: boolean }) {
     >
       <circle cx={x} cy={y} r={BODY_HIT_RADIUS} fill="transparent" />
       <g fill="none" style={{ stroke: 'var(--ink-line)' }} strokeLinecap="round">
-        <circle cx={x} cy={y} r={r + 22} className="engraving-body-wash" style={{ fill: 'var(--wash-sun)' }} stroke="none" opacity={night ? 0.12 : 0.3} />
-        {!night && <path d={rays} strokeWidth={1.4} />}
+        <circle cx={x} cy={y} r={r + 22} className="engraving-body-wash" style={{ fill: 'var(--wash-sun)' }} stroke="none" opacity={0.3} />
+        <path d={rays} strokeWidth={1.4} />
         <circle cx={x} cy={y} r={r} style={{ fill: 'var(--ink-paper)' }} strokeWidth={1.8} />
-        <circle cx={x} cy={y} r={r} className="engraving-body-wash" style={{ fill: 'var(--wash-sun)' }} stroke="none" opacity={night ? 0.35 : 0.85} />
+        <circle cx={x} cy={y} r={r} className="engraving-body-wash" style={{ fill: 'var(--wash-sun)' }} stroke="none" opacity={0.85} />
         <path d={hatch} strokeWidth={0.9} />
-        {night && (
-          <path
-            d={`M${x - 9} ${y - 8}a4 3 0 1 0 0.1 0M${x + 6} ${y - 12}a2.5 2 0 1 0 0.1 0M${x - 2} ${y + 2}a3 2.4 0 1 0 0.1 0`}
-            strokeWidth={1}
-          />
-        )}
       </g>
     </g>
   )

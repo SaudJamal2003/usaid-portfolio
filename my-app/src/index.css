@@ -175,7 +175,8 @@
   --scrim: color-mix(in srgb, var(--bg) 72%, transparent);
 }
 
-/* Night: deep ink blue-black, never pure black. */
+/* The dark tone's base, for the default dark mode (which sets most of it
+   again below, :root[data-mode="dark"]). Sketch is paper by day only. */
 :root[data-theme="dark"] {
   color-scheme: dark;
 
@@ -190,36 +191,7 @@
   --ink-2: #a9b0c2;
   --ink-3: #8a92a8;
 
-  /* At night the engraving's lines are pale blue chalk on deep ink. */
-  --ink-line: #b3c4ec;
   --ink-line-pale: #dbe4fa;
-  --paper-grain: 0.09;
-  --kite-marigold: #e9b04a;
-  --blackout: #04060c;
-  --blackout-veil: 0.5;
-
-  --accent-ink-style: #a9bdf0;
-  --on-accent-ink-style: #0e1424;
-  --accent-text-ink-style: #a9bdf0;
-  --accent-colour-style: #f6bd45;
-  --on-accent-colour-style: #1a1a1a;
-  --accent-text-colour-style: #f6c25a;
-
-  --wash-sky: #2a3d73;
-  --wash-roof: #3b3a55;
-  --wash-roof-2: #4a3d52;
-  --wash-tree: #234642;
-  --wash-stone: #4b4863;
-  --wash-sun: #dfe6ff;
-  --wash-window: #f6c45e;
-  --wc-kite: #e9b04a;
-  --wc-kite-2: #a8695a;
-  --wc-chai: #a87542;
-  --wc-metal: #3a4560;
-  --wc-shirt: #a8604e;
-  --wc-wood: #8f6d45;
-  --wc-rickshaw: #3e6b4c;
-  --wc-note: #d9d3c4;
   --accent-tint: color-mix(in oklab, var(--accent) 18%, transparent);
 
   --positive: #4cc38a;
@@ -535,10 +507,6 @@
   background-image: url("./scene/layers/grain.svg");
   background-size: 160px 160px;
   opacity: 0.09;
-}
-
-.scene[data-night="true"] .scene-grain {
-  opacity: 0.12;
 }
 
 /* ---- The Karachi street's colours (src/scene/layers, --k-*) -----------
@@ -991,9 +959,9 @@ html:not(.js) img[data-pending] {
    clip-path animated from script); out of sketch, the sketch's snapshot is
    wiped off the same way, in reverse. Both snapshots are held still while
    that runs. Only the whole page moves: sketch mode's own named parts (the
-   scene, the dock) are folded into it for the switch. Light and dark, and
+   scene, the header) are folded into it for the switch. Light and dark, and
    every switch under reduced motion, cross-fade. Specific enough to beat
-   sketch.css's own rules for its day and night fade. */
+   sketch.css's own rules for its scene fade. */
 :root[data-mode-transition] body,
 :root[data-mode-transition] body * {
   view-transition-name: none !important;

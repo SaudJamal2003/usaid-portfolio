@@ -60,8 +60,8 @@
     <!-- Mode before first paint (src/mode/mode.ts has the same rule): a
          ?mode= in the URL (saved as a choice), else the saved choice, else
          the system's light or dark. Sketch is never picked for a visitor.
-         In sketch, data-theme is sketch mode's own day or night
-         (src/theme/ThemeProvider.tsx), and the pre-rendered default page
+         Sketch is paper, by day (data-theme light), and the pre-rendered
+         default page
          stays hidden until the sketch has rendered over it (main.tsx), with
          a cap so a failed load can never leave the page blank. -->
     <script>
@@ -78,15 +78,9 @@
             localStorage.setItem('usaid:mode', JSON.stringify({ mode: asked }))
           } else if (valid[saved]) mode = saved
         } catch (e) {}
-        var theme = mode
+        // Sketch is one look: paper, by day.
+        var theme = mode === 'sketch' ? 'light' : mode
         if (mode === 'sketch') {
-          // Sketch takes the site's tone: saved with it, or the old sketch
-          // day/night, or the system.
-          var tone = ''
-          try {
-            tone = (JSON.parse(localStorage.getItem('usaid:mode')) || {}).tone || (JSON.parse(localStorage.getItem('usaid:theme')) || {}).mode || ''
-          } catch (e) {}
-          theme = tone === 'dark' || tone === 'light' ? tone : system
           d.dataset.sketchPending = ''
           setTimeout(function () {
             delete d.dataset.sketchPending
