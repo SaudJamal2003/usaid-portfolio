@@ -111,12 +111,10 @@ export const hero = {
   ],
   intro:
     "I'm a product designer at ByteCorp in Karachi. I led QuickPass, now used in 500+ societies with 28,000+ downloads.",
-  /** The hero, the same in every mode (shared/HeroCopy.tsx): a small
-      greeting, the headline with its last word in the accent, then one
-      sentence built from the intro's facts. Phrases between ** are bold. */
-  hello: "Hi, I'm Usaid",
-  headline: 'Design is my favorite thing to',
-  accentWord: 'Overthink',
+  /** The hero, the same in every mode (shared/HeroCopy.tsx): the greeting
+      as the headline, then one sentence built from the intro's facts.
+      Phrases between ** are set in bold. */
+  greeting: "Hi, I'm Usaid.",
   sentence:
     "I'm a **product designer** at ByteCorp in Karachi, where I led **QuickPass**, now used in **500+ societies** with 28,000+ downloads.",
   /** The handwritten note when the portrait is clicked. Until Usaid writes
@@ -124,6 +122,10 @@ export const hero = {
   portraitNote: todo("the portrait's click note (default: Yes, that's me)") as string | Todo,
   workedWith: ['ByteCorp', 'Codefied', 'Techtree.io', 'Improdata'],
 }
+
+/** The footer's quiet closing line (every mode), its last word in the
+    accent. Also the site's meta description (index.html). */
+export const closingLine = { text: 'Design is my favorite thing to', accent: 'Overthink' }
 
 export const audiences: {
   recruiters: Record<'title' | 'years' | 'domains' | 'openTo' | 'topCaseStudies', Slot>

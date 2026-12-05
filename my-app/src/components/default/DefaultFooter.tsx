@@ -1,5 +1,5 @@
 import type { MouseEvent } from 'react'
-import { contact, filled, person } from '../../content/site'
+import { closingLine, contact, filled, person } from '../../content/site'
 import { handleLinkClick } from '../../router'
 import { useMode } from '../../mode/context'
 import { sketchTried } from '../../mode/mode'
@@ -9,6 +9,8 @@ import { useClientState } from '../../lib/hydration'
    target on every page. Resume and LinkedIn show once their links are real
    (TODO(usaid) in site.ts). Sketch mode keeps the chai table instead
    (components/layout/SiteFooter.tsx).
+
+   It closes with a quiet line, the one the hero used to carry.
 
    Until sketch mode has been tried, a handwritten line here is the second
    way in (the first is the note by the pencil in the header). */
@@ -82,7 +84,10 @@ export function DefaultFooter() {
           </p>
         )}
 
-        <p className="mt-10 text-[14px] leading-5 text-ink-3">
+        <p className="mt-10 text-[16px] leading-6 text-ink-2">
+          {closingLine.text} <span className="text-accent-text">{closingLine.accent}</span>.
+        </p>
+        <p className="mt-2 text-[14px] leading-5 text-ink-3">
           {person.name}, {person.city}. Last updated {BUILT_LABEL}.
         </p>
       </div>

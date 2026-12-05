@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { contact, eggs as eggContent, filled, person } from '../../content/site'
+import { closingLine, contact, eggs as eggContent, filled, person } from '../../content/site'
 import { handleLinkClick } from '../../router'
 import { useEggs } from '../../eggs/context'
 import { karachiTime } from '../dock/karachi'
@@ -243,7 +243,10 @@ export function SiteFooter() {
           })}
         </ul>
 
-        <p className="mt-6 text-[14px] leading-5 text-ink-3 tabular-nums">
+        <p className="mt-8 text-[16px] leading-6 text-ink-2">
+          {closingLine.text} <span className="text-accent-text">{closingLine.accent}</span>.
+        </p>
+        <p className="mt-2 text-[14px] leading-5 text-ink-3 tabular-nums">
           Last updated {BUILT_LABEL}.{' '}
           <span className={time ? undefined : 'invisible'}>{time || '00:00 am'} in Karachi.</span>
         </p>
