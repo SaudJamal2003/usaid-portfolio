@@ -1,7 +1,7 @@
-/* The 15 easter eggs of the engraved hero, in the brief's order. Names stay
-   hidden in the tracker until found; hints are what "Show me a hint"
-   reveals, one at a time. Thirteen count on touch screens: inspect and
-   critique need a keyboard. */
+/* The 13 easter eggs of the engraved hero (sketch mode only), in the
+   brief's order. Names stay hidden in the tracker until found; hints are
+   what "Show me a hint" reveals, one at a time. Inspect and Critique were
+   eggs 13 and 14; they are the dock's tools in every mode now. */
 
 export type EggId =
   | 'drag-sun'
@@ -16,8 +16,6 @@ export type EggId =
   | 'clock'
   | 'palm'
   | 'tank'
-  | 'inspect'
-  | 'critique'
   | 'stars'
 
 export type Egg = {
@@ -41,7 +39,5 @@ export const EGGS: Egg[] = [
   { id: 'clock', name: 'Clock tower', hint: 'What time is it in Karachi?' },
   { id: 'palm', name: 'Shake the palm', hint: 'Something is stuck in the palm tree.' },
   { id: 'tank', name: 'Water tank', hint: 'One water tank is too full.' },
-  { id: 'inspect', name: 'Inspect mode', hint: 'Designers press I.', desktopOnly: true },
-  { id: 'critique', name: 'Critique mode', hint: 'Press C to leave feedback.', desktopOnly: true },
   { id: 'stars', name: "Hick's law", hint: 'At night, the stars have something to say.' },
 ]

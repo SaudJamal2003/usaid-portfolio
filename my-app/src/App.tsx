@@ -7,6 +7,7 @@ import { ShukarHai } from "./pages/ShukarHai";
 import { WorkIndex } from "./pages/WorkIndex";
 import { usePathname, useHash } from "./router";
 import { ModeProvider } from "./mode/ModeProvider";
+import { ToolsProvider } from "./tools/ToolsProvider";
 import { useMode } from "./mode/context";
 import { sketchModule } from "./mode/sketchLoader";
 
@@ -91,7 +92,9 @@ function Site() {
 function App() {
   return (
     <ModeProvider>
-      <Site />
+      <ToolsProvider>
+        <Site />
+      </ToolsProvider>
     </ModeProvider>
   );
 }

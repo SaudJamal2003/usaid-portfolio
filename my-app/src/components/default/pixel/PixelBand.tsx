@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { addFrameTask } from '../../../lib/frameLoop'
 import { useMode } from '../../../mode/context'
+import { useTools } from '../../../tools/context'
 import { COLS, ROWS, SCENES, scene, type Grid } from './scenes'
+import { weatherOver } from './weather'
 
 /* The pixel scenery across the top of the default home: one canvas, the
    scene's cells drawn as 5px square tiles with a hairline of page between
@@ -22,6 +24,9 @@ import { COLS, ROWS, SCENES, scene, type Grid } from './scenes'
    (lib/frameLoop.ts), so nothing runs between steps, and only the cells
    that changed are painted. It stops while the tab is hidden or the band
    is off screen. With reduced motion, one still scene and no cycling.
+
+   The dock's weather (monsoon, haze) is drawn over every frame in cells
+   (./weather.ts).
 
    ?scene=seafront (meadow, seafront, rooftops, monsoon) picks the first
    scene. */
@@ -142,6 +147,7 @@ function sceneFromUrl(): number {
 
 export function PixelBand() {
   const { mode } = useMode()
+  const { weather } = useTools()
   const night = mode === 'dark'
   const ref = useRef<HTMLCanvasElement>(null)
   /** The scene on show, kept when the theme changes. */
@@ -161,16 +167,23 @@ export function PixelBand() {
     /** Steps into the hold, and milliseconds into the change (-1: holding). */
     let t = 0
     let change = -1
+    /** Every step, for the weather's motion. */
+    let step = 0
 
     const get = (k: number) => scene(SCENES[k % SCENES.length], night, paint.width < NARROW)
     const show = () => {
-      if (change < 0) paint.draw(get(index).frame(t))
+      let grid: Grid
+      if (change < 0) grid = get(index).frame(t)
       else {
         speckle(get(index).frame(t), get(index + 1).frame(0), change / CHANGE, out, speck, amount)
-        paint.draw(out)
+        grid = out
       }
+      // The frame's grid is rebuilt every call, so the weather can go on it.
+      weatherOver(grid, weather, night, step)
+      paint.draw(grid)
     }
     const advance = () => {
+      step++
       if (change < 0) {
         t++
         // Halfway through the hold, build the next scene, so the change
@@ -237,7 +250,7 @@ export function PixelBand() {
       document.removeEventListener('visibilitychange', update)
       reduce.removeEventListener('change', update)
     }
-  }, [night])
+  }, [night, weather])
 
   return (
     <div aria-hidden="true" className="pixel-band">

@@ -1,88 +1,209 @@
-import { useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type RefObject } from 'react'
-import photo192 from '../../assets/portrait/portrait-192.webp'
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { CloudFog, CloudRain, CloudSun, Highlighter, Keyboard, Ruler, type LucideIcon } from 'lucide-react'
 import { useClientState } from '../../lib/hydration'
-import { handleLinkClick, usePathname } from '../../router'
 import { ChromeContext } from '../../mode/chromeContext'
 import { useMode } from '../../mode/context'
 import { sketchTried } from '../../mode/mode'
-import { ModeSwitch } from '../../mode/ModeSwitch'
+import { SketchSwitch, ToneSwitch } from '../../mode/ModeSwitch'
+import { WEATHERS, WEATHER_LABEL, type Weather } from '../../theme/weather'
+import { useTools } from '../../tools/context'
+import { DockButton, DockDivider, DOCK_ITEM } from './DockButton'
 
-/* The dock: one floating bar at the bottom of the screen, the same in every
-   mode. Same size, place, order, spacing and hit areas; only its look
-   changes, through tokens (index.css, --chrome-*): a white pill with a soft
-   shadow and orange accents in light and dark, a paper pill with an ink
-   hairline in sketch.
+/* The dock: controls and tools only, one floating bar at the bottom of the
+   screen, the same in every mode. Same size, place, order and hit areas;
+   only its look changes, through the --chrome-* tokens (index.css) it
+   shares with the header: a white pill with a soft shadow in light and
+   dark, a paper pill with an ink hairline in sketch.
 
-   In order: the avatar (home), Work, About, the mode switch (sun, moon,
-   pencil, the current one pressed), then Contact as a button. A mode that
-   has controls of its own adds them after a divider (sketch: the weather,
-   its day and night, Inspect), passed in by its shell (ChromeContext,
-   DockExtras); a mode without them shows nothing there.
+   In order: the two switches (sun and moon for light or dark, in every
+   mode; the pencil for sketch on or off), then the tools (the weather,
+   Inspect, Critique, and the keyboard shortcuts with their off switch).
+   A mode with something of its own adds it after a divider (sketch: the egg
+   tracker), passed in by its shell (ChromeContext, DockExtras).
 
    Always on screen, centred, 12px above the bottom edge and the home
-   indicator. Phones keep one line at 390px: Contact goes (the hero and the
-   footer carry it), and the items close up a little. Until sketch mode has
-   been tried, a handwritten note to the right of the dock points at the
-   pencil (wide screens only, where there is room beside the dock, so it
-   never covers the page). */
+   indicator. Until sketch mode has been tried, a handwritten note to the
+   right of the dock points at the pencil (wide screens only, where there
+   is room beside the dock, so it never covers the page). */
 
-/** One dock item: 44px tall, 40px on phones. Exported for the modes' extras. */
-export const DOCK_ITEM =
-  'relative inline-flex h-10 min-w-10 items-center justify-center gap-2 whitespace-nowrap rounded-full px-2 text-[15px] font-medium text-ink-2 ' +
-  'transition-colors duration-[var(--duration-hover)] hover:text-ink aria-pressed:bg-raised aria-pressed:text-ink aria-[current=page]:text-ink sm:h-11 sm:min-w-11 sm:px-3'
-
-export function DockDivider() {
-  return <span aria-hidden="true" className="mx-0.5 h-6 w-px shrink-0 bg-hairline-strong sm:mx-1" />
+const WEATHER_ICON: Record<Weather, LucideIcon> = {
+  clear: CloudSun,
+  monsoon: CloudRain,
+  haze: CloudFog,
 }
 
-const LINKS = [
-  { href: '/work', label: 'Work', current: (path: string) => path === '/work' || path.startsWith('/work/') },
-  { href: '/about', label: 'About', current: (path: string) => path === '/about' },
+const KEYS = [
+  { key: 'N', what: 'Light or dark' },
+  { key: 'W', what: 'Weather' },
+  { key: 'I', what: 'Inspect' },
+  { key: 'C', what: 'Critique' },
 ]
 
-const go = (href: string) => (e: MouseEvent<HTMLElement>) => handleLinkClick(e, href)
+/** A small menu over the dock. Escape or a press outside closes it. */
+function Popover({ open, onClose, label, children }: { open: boolean; onClose: () => void; label: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!open) return
+    ref.current?.querySelector<HTMLElement>('button, a')?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      onClose()
+      ref.current?.parentElement?.querySelector<HTMLElement>(':scope > button')?.focus()
+    }
+    const onDown = (e: PointerEvent) => {
+      if (!ref.current?.parentElement?.contains(e.target as Node)) onClose()
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onDown)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onDown)
+    }
+  }, [open, onClose])
+  if (!open) return null
+  return (
+    <div
+      ref={ref}
+      role="group"
+      aria-label={label}
+      className="absolute bottom-[calc(100%+14px)] left-1/2 z-[var(--z-tracker)] flex min-w-[220px] -translate-x-1/2 flex-col gap-1 rounded-[20px] border border-[var(--chrome-line)] bg-surface p-2 text-ink shadow-[var(--chrome-shadow)]"
+    >
+      {children}
+    </div>
+  )
+}
+
+export function WeatherMenu() {
+  const { weather, setWeather } = useTools()
+  const [open, setOpen] = useState(false)
+  const Icon = WEATHER_ICON[weather]
+  return (
+    <div className="relative">
+      <DockButton
+        label={`Weather: ${WEATHER_LABEL[weather]}`}
+        shortcut="W"
+        aria-expanded={open}
+        data-dock="weather"
+        onClick={() => setOpen((o) => !o)}
+      >
+        <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+        <span aria-hidden="true">{WEATHER_LABEL[weather]}</span>
+      </DockButton>
+      <Popover open={open} onClose={() => setOpen(false)} label="Weather">
+        {WEATHERS.map((option) => {
+          const OptionIcon = WEATHER_ICON[option]
+          return (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={weather === option}
+              className={`${DOCK_ITEM} justify-start`}
+              onClick={() => {
+                setWeather(option)
+                setOpen(false)
+              }}
+            >
+              <OptionIcon size={18} strokeWidth={1.75} aria-hidden="true" />
+              {WEATHER_LABEL[option]}
+            </button>
+          )
+        })}
+      </Popover>
+    </div>
+  )
+}
+
+export function InspectButton() {
+  const { tool, setTool } = useTools()
+  const on = tool === 'inspect'
+  return (
+    <DockButton label="Inspect" shortcut="I" aria-pressed={on} onClick={() => setTool(on ? null : 'inspect')}>
+      <Ruler size={18} strokeWidth={1.75} aria-hidden="true" />
+    </DockButton>
+  )
+}
+
+export function CritiqueButton() {
+  const { tool, setTool } = useTools()
+  const on = tool === 'critique'
+  return (
+    <DockButton label="Critique" shortcut="C" aria-pressed={on} onClick={() => setTool(on ? null : 'critique')}>
+      <Highlighter size={18} strokeWidth={1.75} aria-hidden="true" />
+    </DockButton>
+  )
+}
+
+/** The single-key shortcuts: what they are, and their off switch. */
+export function ShortcutsMenu() {
+  const { shortcuts, setShortcuts } = useTools()
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="relative">
+      <DockButton label="Keyboard shortcuts" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <Keyboard size={18} strokeWidth={1.75} aria-hidden="true" />
+      </DockButton>
+      <Popover open={open} onClose={() => setOpen(false)} label="Keyboard shortcuts">
+        <div className="flex items-center justify-between gap-4 px-2 pt-1">
+          <p id="dock-shortcuts" className="text-[15px] font-medium leading-6">
+            Single-key shortcuts
+          </p>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={shortcuts}
+            aria-labelledby="dock-shortcuts"
+            onClick={() => setShortcuts(!shortcuts)}
+            className="inline-flex h-11 min-w-14 items-center justify-center rounded-full border border-hairline-strong px-3 text-[15px] font-medium transition-colors duration-[var(--duration-hover)] hover:bg-raised"
+          >
+            {shortcuts ? 'On' : 'Off'}
+          </button>
+        </div>
+        <dl className={`flex flex-col gap-1 px-2 pb-1 text-[15px] leading-6 ${shortcuts ? 'text-ink-2' : 'text-ink-3'}`}>
+          {KEYS.map((k) => (
+            <div key={k.key} className="flex items-baseline gap-3">
+              <dt>
+                <kbd className="inline-grid h-6 min-w-6 place-items-center rounded-[6px] border border-hairline-strong px-1.5 font-sans text-[13px] font-semibold text-ink">
+                  {k.key}
+                </kbd>
+              </dt>
+              <dd>{k.what}</dd>
+            </div>
+          ))}
+        </dl>
+      </Popover>
+    </div>
+  )
+}
 
 export function SiteDock() {
   const { DockExtras } = useContext(ChromeContext)
-  const path = usePathname().replace(/(.)\/$/, '$1')
   const bar = useRef<HTMLDivElement>(null)
 
   return (
-    <nav
-      aria-label="Main"
+    <aside
+      aria-label="Display and tools"
       className="pointer-events-none fixed inset-x-0 bottom-[calc(12px+env(safe-area-inset-bottom))] z-[var(--z-dock)] flex justify-center px-3 [view-transition-name:dock]"
     >
       <div
         ref={bar}
-        className="pointer-events-auto relative flex h-[54px] max-w-full items-center gap-0.5 rounded-full border border-[var(--chrome-line)] bg-surface p-1.5 shadow-[var(--chrome-shadow)] sm:h-[58px] sm:gap-1"
+        className="pointer-events-auto relative flex h-[58px] max-w-full items-center gap-1 rounded-full border border-[var(--chrome-line)] bg-surface p-1.5 shadow-[var(--chrome-shadow)]"
       >
-        <a href="/" onClick={go('/')} aria-label="Home" aria-current={path === '/' ? 'page' : undefined} className={`${DOCK_ITEM} !px-0`}>
-          <img src={photo192} alt="" width={32} height={32} className="size-8 rounded-full bg-raised object-cover object-top" />
-        </a>
-
-        {LINKS.map((link) => {
-          const current = link.current(path)
-          return (
-            <a key={link.href} href={link.href} onClick={go(link.href)} aria-current={current ? 'page' : undefined} className={DOCK_ITEM}>
-              {link.label}
-              {current && <span aria-hidden="true" className="absolute bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-[var(--chrome-mark)]" />}
-            </a>
-          )
-        })}
-
+        <ToneSwitch />
+        <SketchSwitch />
         <DockDivider />
-        <ModeSwitch />
-
+        <WeatherMenu />
+        <InspectButton />
+        <CritiqueButton />
+        <ShortcutsMenu />
         {DockExtras && (
           <>
             <DockDivider />
             <DockExtras />
           </>
         )}
-
         <SketchHint bar={bar} />
       </div>
-    </nav>
+    </aside>
   )
 }
 

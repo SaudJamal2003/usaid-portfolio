@@ -80,11 +80,13 @@
         } catch (e) {}
         var theme = mode
         if (mode === 'sketch') {
-          var sketchTheme = 'auto'
+          // Sketch takes the site's tone: saved with it, or the old sketch
+          // day/night, or the system.
+          var tone = ''
           try {
-            sketchTheme = (JSON.parse(localStorage.getItem('usaid:theme')) || {}).mode || 'auto'
+            tone = (JSON.parse(localStorage.getItem('usaid:mode')) || {}).tone || (JSON.parse(localStorage.getItem('usaid:theme')) || {}).mode || ''
           } catch (e) {}
-          theme = sketchTheme === 'dark' || (sketchTheme !== 'light' && system === 'dark') ? 'dark' : 'light'
+          theme = tone === 'dark' || tone === 'light' ? tone : system
           d.dataset.sketchPending = ''
           setTimeout(function () {
             delete d.dataset.sketchPending

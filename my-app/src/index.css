@@ -891,6 +891,63 @@ html:not(.js) img[data-pending] {
 /* The pixel portrait (pixel/PixelPortrait.tsx): the photo fades out as its
    pixels take over and back in when they are home. A crossfade, so it
    stays with reduced motion. */
+/* The dock's tooltips (shared/DockButton.tsx): the control's name and its
+   key, above it, on hover and on keyboard focus. Not on touch screens. */
+.dock-tip {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-hover) ease-out;
+}
+
+.dock-tip kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 4px;
+  border: 1px solid color-mix(in oklab, var(--bg) 40%, transparent);
+  font: inherit;
+  font-size: 12px;
+}
+
+.dock-tool:hover > .dock-tip,
+.dock-tool:focus-visible > .dock-tip {
+  opacity: 1;
+}
+
+/* An open menu covers its button's tooltip. */
+.dock-tool[aria-expanded='true'] > .dock-tip {
+  opacity: 0;
+}
+
+@media (hover: none) {
+  .dock-tip {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dock-tip {
+    transition: none;
+  }
+}
+
 /* The header pill closes up after a little scrolling (layout/SiteHeader). */
 .site-header {
   transition-property: max-width, padding;

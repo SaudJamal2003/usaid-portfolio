@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react'
-import { useEggs } from './context'
+import { useTools } from './context'
 
 /* A single-key shortcut on the whole page, such as N for day and night.
 
    Ignored while typing (inputs, text areas, editable text, select menus),
    with any modifier held, on key repeat, and whenever the visitor has turned
-   shortcuts off in the tracker. */
+   shortcuts off (the dock's keyboard menu; WCAG 2.1.4). */
 function isTyping(target: EventTarget | null) {
   const el = target as HTMLElement | null
   if (!el) return false
@@ -13,7 +13,7 @@ function isTyping(target: EventTarget | null) {
 }
 
 export function useKeyShortcut(key: string, run: () => void) {
-  const { shortcuts } = useEggs()
+  const { shortcuts } = useTools()
   const runRef = useRef(run)
   useEffect(() => {
     runRef.current = run
