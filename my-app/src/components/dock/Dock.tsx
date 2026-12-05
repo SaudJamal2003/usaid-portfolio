@@ -1,25 +1,21 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { crossFadeScene } from '../../theme/transition'
-import { CloudFog, CloudRain, Menu, Palette, MessageCircle, SunMoon, Ruler, Sun, type LucideIcon } from 'lucide-react'
-import portraitFallback from '../../assets/figma/hero-portrait.png'
-import { useContent } from '../../content/context'
-import { optimisedSources } from '../../content/media'
-import { contact, filled } from '../../content/site'
-import { handleLinkClick, usePathname } from '../../router'
+import { CloudFog, CloudRain, Palette, SlidersHorizontal, SunMoon, Ruler, Sun, type LucideIcon } from 'lucide-react'
+import { usePathname } from '../../router'
 import { useEggs } from '../../eggs/context'
 import { useKeyShortcut } from '../../eggs/useKeyShortcut'
 import { COLOUR_STYLE_ENABLED, useTheme } from '../../theme/context'
 import { WEATHERS, WEATHER_LABEL, type Weather } from '../../theme/weather'
+import { DOCK_ITEM as ITEM } from '../shared/SiteDock'
 
-/* The floating dock, on every page. It replaces most of the top nav.
-
-   Left: avatar (home), WhatsApp once the number exists.
-   Middle: all work (/work) and About.
-   Right: the weather (clear, monsoon, haze: each visibly redraws the
-   scene, so it only shows on the home page, where the scene is), the
-   day/night switch, and the inspect toggle (egg 13). Weather and day/night
-   are ambience, not eggs. The Karachi clock lives in the footer.
-   Phones: avatar, a menu, the weather (home only) and the theme switch. */
+/* Sketch mode's own controls in the dock (shared/SiteDock.tsx), after its
+   divider: the weather (clear, monsoon, haze: each visibly redraws the
+   scene, so only on the home page, where the scene is), the scene's day
+   and night (sketch's own, apart from the site's light and dark), and the
+   inspect toggle (egg 13, wide screens with a fine pointer). Weather and
+   day/night are ambience, not eggs. The Karachi clock lives in the footer.
+   Phones have room for one more item: the weather and day/night share a
+   menu there. */
 
 const ICON = { size: 18, strokeWidth: 1.5, 'aria-hidden': true } as const
 
@@ -28,10 +24,6 @@ const WEATHER_ICON: Record<Weather, LucideIcon> = {
   monsoon: CloudRain,
   haze: CloudFog,
 }
-
-const ITEM =
-  'inline-flex h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded-[12px] px-3 text-[15px] font-medium text-ink-2 ' +
-  'transition-colors duration-[var(--duration-hover)] hover:bg-raised hover:text-ink aria-pressed:bg-raised aria-pressed:text-ink'
 
 function Popover({ open, onClose, label, children }: { open: boolean; onClose: () => void; label: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -103,7 +95,7 @@ function WeatherMenu({ compact = false }: { compact?: boolean }) {
   )
 }
 
-function ThemeSwitch() {
+function ThemeSwitch({ label = false }: { label?: boolean }) {
   const { resolved, setMode } = useTheme()
   const dark = resolved === 'dark'
   return (
@@ -111,12 +103,13 @@ function ThemeSwitch() {
       type="button"
       role="switch"
       aria-checked={dark}
-      aria-label="Night mode"
-      className={ITEM}
+      aria-label={label ? undefined : 'Night scene'}
+      className={label ? `${ITEM} justify-start` : ITEM}
       onClick={() => crossFadeScene(() => setMode(dark ? 'light' : 'dark'))}
     >
       {/* One icon for the switch, distinct from the weather's sun. */}
       <SunMoon {...ICON} />
+      {label && 'Night scene'}
     </button>
   )
 }
@@ -177,26 +170,6 @@ function InspectToggle() {
   )
 }
 
-function Avatar() {
-  const content = useContent()
-  const src = content?.hero?.portrait?.url ?? portraitFallback
-  const sources = optimisedSources(src)
-  return (
-    <a href="/" onClick={(e) => handleLinkClick(e, '/')} aria-label="Home" className={`${ITEM} px-1.5`}>
-      <picture>
-        {/* The hero portrait's own files: already loaded, not a second copy. */}
-        {sources && <source srcSet={sources.avif} type="image/avif" />}
-        {sources && <source srcSet={sources.webp} type="image/webp" />}
-        <img src={src} alt="" width={32} height={32} className="size-8 rounded-full bg-surface object-cover object-top" />
-      </picture>
-    </a>
-  )
-}
-
-function Divider() {
-  return <span aria-hidden="true" className="mx-1 h-6 w-px bg-hairline-strong" />
-}
-
 /* N switches day and night from anywhere. */
 function useDayNightShortcut() {
   const { resolved, setMode } = useTheme()
@@ -214,63 +187,62 @@ function useWeatherShortcut() {
   })
 }
 
-export function Dock() {
+/* Phones: the weather and the scene's day and night in one menu. */
+function SceneMenu() {
+  const { weather, setWeather } = useTheme()
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="relative">
+      <button type="button" className={ITEM} aria-expanded={open} aria-label="Scene" onClick={() => setOpen((o) => !o)} data-dock="weather">
+        <SlidersHorizontal {...ICON} />
+      </button>
+      <Popover open={open} onClose={() => setOpen(false)} label="Scene">
+        {WEATHERS.map((option) => {
+          const OptionIcon = WEATHER_ICON[option]
+          return (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={weather === option}
+              className={`${ITEM} justify-start`}
+              onClick={() => {
+                crossFadeScene(() => setWeather(option))
+                setOpen(false)
+              }}
+            >
+              <OptionIcon {...ICON} />
+              {WEATHER_LABEL[option]}
+            </button>
+          )
+        })}
+        <ThemeSwitch label />
+      </Popover>
+    </div>
+  )
+}
+
+export function SketchDockExtras() {
   useDayNightShortcut()
   useWeatherShortcut()
-  const whatsapp = filled(contact.whatsapp)
-  const [menuOpen, setMenuOpen] = useState(false)
   // The weather only redraws the home page's scene; elsewhere it would do
   // nothing visible, so the dock leaves it out.
   const home = usePathname().replace(/(.)\/$/, '$1') === '/'
 
-  const links = (
-    <>
-      <a href="/work" onClick={(e) => handleLinkClick(e, '/work')} className={ITEM}>
-        All work
-      </a>
-      <a href="/about" onClick={(e) => handleLinkClick(e, '/about')} className={ITEM}>
-        About
-      </a>
-    </>
-  )
-
   return (
-    <nav
-      aria-label="Dock"
-      className="fixed bottom-4 left-1/2 z-[var(--z-dock)] flex [view-transition-name:dock] max-w-[calc(100%-32px)] -translate-x-1/2 items-center gap-1 rounded-[20px] border border-hairline bg-surface p-1.5 shadow-card"
-    >
-      <Avatar />
-      {whatsapp && (
-        <a href={`https://wa.me/${whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" aria-label="WhatsApp" className={ITEM}>
-          <MessageCircle {...ICON} />
-        </a>
-      )}
-
-      {/* Desktop */}
+    <>
+      {/* Wide screens */}
       <div className="hidden items-center gap-1 lg:flex">
-        <Divider />
-        {links}
-        <Divider />
         {home && <WeatherMenu />}
         <ThemeSwitch />
         {COLOUR_STYLE_ENABLED && <StyleToggle />}
         <InspectToggle />
       </div>
 
-      {/* Phones */}
-      <div className="flex items-center gap-1 lg:hidden">
-        <div className="relative">
-          <button type="button" className={ITEM} aria-expanded={menuOpen} aria-label="Menu" onClick={() => setMenuOpen((o) => !o)}>
-            <Menu {...ICON} />
-          </button>
-          <Popover open={menuOpen} onClose={() => setMenuOpen(false)} label="Menu">
-            {links}
-          </Popover>
-        </div>
-        {home && <WeatherMenu compact />}
-        <ThemeSwitch />
+      {/* Phones and tablets */}
+      <div className="flex items-center lg:hidden">
+        {home ? <SceneMenu /> : <ThemeSwitch />}
         {COLOUR_STYLE_ENABLED && <StyleToggle compact />}
       </div>
-    </nav>
+    </>
   )
 }

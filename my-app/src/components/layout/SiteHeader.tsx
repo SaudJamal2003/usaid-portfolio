@@ -1,10 +1,10 @@
 import { handleLinkClick } from "../../router";
 import { SignatureMark } from "./SignatureMark";
 import { EggTracker } from "../../eggs/EggTracker";
-import { ModeSwitch } from "../../mode/ModeSwitch";
 
-/* The slim top bar. The floating dock carries the navigation now; up here
-   is only the signature (home) and a way to get in touch.
+/* The slim top bar. The floating dock carries the navigation and the mode
+   switch (shared/SiteDock.tsx); up here are only the signature (home), the
+   egg tracker and a way to get in touch.
 
    On the home page it sits over the sky (`overScene`), takes the sky's ink
    colour, and scrolls away with the page. Elsewhere it is a plain row at the
@@ -34,11 +34,6 @@ export function SiteHeader({ overScene = false }: SiteHeaderProps) {
             only its controls take them. */}
         <div className="pointer-events-auto flex items-center gap-1">
           <EggTracker />
-          {/* The way back to the default site, on its own paper chip so it
-              reads on any sky. */}
-          <div className="rounded-full bg-surface p-0.5 text-ink shadow-card">
-            <ModeSwitch />
-          </div>
           <a href="#contact" onClick={(e) => handleLinkClick(e, "#contact")} className={LINK}>
             Contact
           </a>
