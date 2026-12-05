@@ -111,24 +111,18 @@ export const hero = {
   ],
   intro:
     "I'm a product designer at ByteCorp in Karachi. I led QuickPass, now used in 500+ societies with 28,000+ downloads.",
-  /** The redesigned hero: a greeting, then one sentence built from the
-      intro's facts. Phrases between ** are set in bold. */
-  greeting: "Hi, I'm Usaid.",
+  /** The hero, the same in every mode (shared/HeroCopy.tsx): a small
+      greeting, the headline with its last word in the accent, then one
+      sentence built from the intro's facts. Phrases between ** are bold. */
+  hello: "Hi, I'm Usaid",
+  headline: 'Design is my favorite thing to',
+  accentWord: 'Overthink',
   sentence:
     "I'm a **product designer** at ByteCorp in Karachi, where I led **QuickPass**, now used in **500+ societies** with 28,000+ downloads.",
   /** The handwritten note when the portrait is clicked. Until Usaid writes
       his own, the page shows the default below. */
   portraitNote: todo("the portrait's click note (default: Yes, that's me)") as string | Todo,
   workedWith: ['ByteCorp', 'Codefied', 'Techtree.io', 'Improdata'],
-}
-
-/** The default site's hero (light and dark modes): the greeting, then the
-    headline with its last word in the accent. The sentence under it is
-    hero.sentence, shared with sketch mode. */
-export const defaultHero = {
-  hello: "Hi, I'm Usaid",
-  headline: 'Design is my favorite thing to',
-  accentWord: 'Overthink',
 }
 
 export const audiences: {
