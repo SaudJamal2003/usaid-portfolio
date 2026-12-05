@@ -258,6 +258,8 @@
   --card-radius: 20px;
   --card-lines: 0;
   --shadow-soft: 0 1px 2px rgb(16 16 16 / 0.04), 0 12px 32px -8px rgb(16 16 16 / 0.12);
+  /* The case study frames: barely lifted off the page. Dark: the hairline only. */
+  --shadow-frame: 0 1px 2px color-mix(in oklab, var(--ink) 4%, transparent), 0 8px 24px -12px color-mix(in oklab, var(--ink) 10%, transparent);
   /* The header bar: a white pill, a soft shadow, an orange dot and
      the orange Contact button with its black outline. */
   --chrome-line: var(--hairline);
@@ -288,6 +290,7 @@
   --accent-display: #ff9a6e;
   --sky-ink: #f4f4f5;
   --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -8px rgb(0 0 0 / 0.6);
+  --shadow-frame: none;
 }
 
 @font-face {

@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { jitter } from './inkPen'
 
-/* Sketch mode's case study slot: a hand-drawn hairline round it in the
-   engraving's ink, the corners rounded as the slot's, every side a little
-   bowed and the pen running past where it started. Drawn to the slot's
-   own size (measured), so the corners never stretch. In the sketch chunk
-   only; the grid itself is shared (shared/CaseGrid.tsx). */
+/* Sketch mode's case study cards: the frame a hand-drawn hairline in the
+   engraving's ink on the paper, its corners rounded as the default
+   frame's, every side a little bowed and the pen running past where it
+   started; drawn to the card's own size (measured), so the corners never
+   stretch. The name chip outlined in ink, the tags filled with it, both
+   in the sketch serif. In the sketch chunk only; the masonry itself is
+   shared (shared/WorkMasonry.tsx). */
 
-const R = 12
+const R = 14
 
 function wobblyRound(w: number, h: number, seed: number) {
   const j = (k: number, a = 0.9) => jitter(seed + k, a)
