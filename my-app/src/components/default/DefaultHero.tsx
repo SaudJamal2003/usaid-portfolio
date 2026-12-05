@@ -1,12 +1,12 @@
-import photo192 from '../../assets/portrait/portrait-192.webp'
-import photo384 from '../../assets/portrait/portrait-384.webp'
 import { defaultHero, hero } from '../../content/site'
 import { ActionLink } from '../shared/ActionLink'
 import { PixelBand } from './pixel/PixelBand'
+import { PixelPortrait } from './pixel/PixelPortrait'
 
 /* The default home's hero. The pixel scenery runs across the very top of
    the page and fades into it; the black-and-white portrait (a transparent
-   cutout) stands over the fade, centred; under it the greeting, the
+   cutout, which turns into pixels under the cursor: pixel/PixelPortrait)
+   stands over the fade, centred; under it the greeting, the
    headline with its last word in the accent, the one-sentence intro and
    two buttons. All of it fits the first screen at 1280 x 800, above the
    dock, and the section fills that screen. Same copy as sketch mode (content/site.ts). */
@@ -30,17 +30,7 @@ export function DefaultHero() {
     <section className="relative min-h-svh">
       <PixelBand />
       <div className="relative mx-auto flex max-w-page flex-col items-center px-6 text-center lg:px-8">
-        <img
-          src={photo384}
-          srcSet={`${photo192} 192w, ${photo384} 384w`}
-          sizes="(min-width: 1024px) 192px, 144px"
-          width={384}
-          height={384}
-          alt="Usaid Ahmed"
-          fetchPriority="high"
-          decoding="async"
-          className="portrait-fade relative z-10 -mt-[72px] size-36 object-contain lg:-mt-24 lg:size-48"
-        />
+        <PixelPortrait className="relative z-10 -mt-[72px] size-36 lg:-mt-24 lg:size-48" />
         <p className="mt-3 text-[18px] font-semibold leading-7 text-ink sm:text-[20px]">{defaultHero.hello}</p>
         <h1 className="mt-1 max-w-[11.5em] text-balance font-display text-[clamp(40px,4.4vw,60px)] font-normal leading-[1.05] tracking-[-0.05em] text-ink">
           {defaultHero.headline} <span className="text-accent-display">{defaultHero.accentWord}</span>

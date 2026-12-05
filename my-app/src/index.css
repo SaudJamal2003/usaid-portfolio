@@ -869,6 +869,17 @@ html:not(.js) img[data-pending] {
   mask-image: linear-gradient(to bottom, var(--ink) 0 78%, transparent 100%);
 }
 
+/* The pixel portrait (pixel/PixelPortrait.tsx): the photo fades out as its
+   pixels take over and back in when they are home. A crossfade, so it
+   stays with reduced motion. */
+.pixel-portrait-photo {
+  transition: opacity 180ms ease-out;
+}
+
+.pixel-portrait[data-pixels='on'] .pixel-portrait-photo {
+  opacity: 0;
+}
+
 .pixel-band canvas {
   opacity: 0;
   transition: opacity var(--duration-enter) var(--ease-settle);
