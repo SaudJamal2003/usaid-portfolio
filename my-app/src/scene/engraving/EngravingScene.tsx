@@ -5,6 +5,7 @@ import { useTheme } from '../../theme/context'
 import { bodyPosition, formatHour, hourAtX, BODY_HIT_RADIUS, SUNRISE, SUNSET, type BodyTrack } from '../../theme/timeOfDay'
 import type { Weather } from '../../theme/weather'
 import { BODY_TRACK_NARROW, BODY_TRACK_WIDE, CLOCK_FACES, COMPACT_QUERY, EGG_IDS, PALM, pivot, SCENE_H, SCENE_W, WASH_AREAS } from './config'
+import { below, ClearanceContext, useClearance, useMeasuredClearance, type Clearance } from './clearance'
 import { EggButton } from './EggButton'
 import { Blackout, InkEggs } from './InkEggs'
 import { SKYLINE_PATH } from './skyline.gen'
@@ -38,7 +39,10 @@ export function EngravingScene({ className = '' }: { className?: string }) {
   const compact = useMediaQuery(COMPACT_QUERY)
   const track = compact ? BODY_TRACK_NARROW : BODY_TRACK_WIDE
   const ref = useRef<HTMLDivElement>(null)
+  const frame = useRef<HTMLDivElement>(null)
   const [free, setFree] = useState(false)
+  // Where the header bar covers the scene: the sky's eggs keep out of it.
+  const clearance = useMeasuredClearance(frame, compact)
 
   // Phones: open centred on the tower (the snap does that before any
   // script), then release the snap so the band scrolls freely.
@@ -51,19 +55,21 @@ export function EngravingScene({ className = '' }: { className?: string }) {
 
   return (
     <div ref={ref} className={`engraving ${className}`} data-style={style} data-weather={weather} data-pan={free ? 'free' : undefined} role="presentation">
-      <div className="engraving-frame">
+      <div ref={frame} className="engraving-frame">
         <span aria-hidden="true" className="engraving-snap" />
         <Washes />
         <div aria-hidden="true" className="engraving-ink absolute inset-0" />
         <PalmCrown />
         <div aria-hidden="true" className="engraving-haze pointer-events-none absolute inset-0" />
         <svg viewBox={VIEWBOX} className="absolute inset-0 size-full overflow-visible" aria-label="Rooftops around the clock tower">
-          <WeatherInk weather={weather} />
-          <Clock />
-          <Palm />
-          <InkEggs compact={compact} />
-          <Blackout />
-          <InkBody track={track} />
+          <ClearanceContext.Provider value={clearance}>
+            <WeatherInk weather={weather} />
+            <Clock />
+            <Palm />
+            <InkEggs compact={compact} />
+            <Blackout />
+            <InkBody track={track} />
+          </ClearanceContext.Provider>
         </svg>
         <div aria-hidden="true" className="engraving-rain pointer-events-none absolute inset-x-0" />
         <div aria-hidden="true" className="engraving-grain pointer-events-none absolute inset-0" />
@@ -303,8 +309,17 @@ function Palm() {
 
 /* ---- The sun (egg 1: drag it) ------------------------------------------ */
 
-function InkBody({ track }: { track: BodyTrack }) {
+/** The sun's track, lowered (never raised) so the whole grab area stays
+    clear of the header bar; the horizon goes down with it if it must. */
+function fitTrack(track: BodyTrack, c: Clearance): BodyTrack {
+  const r = BODY_HIT_RADIUS
+  const zenith = track.zenith + Math.max(0, below(c, track.x0 - r, track.x1 + r, track.zenith - r))
+  return { ...track, zenith, horizon: Math.max(track.horizon, zenith + 60) }
+}
+
+function InkBody({ track: drawn }: { track: BodyTrack }) {
   const { t, setHour } = useTheme()
+  const track = fitTrack(drawn, useClearance())
   const { markFound } = useEggs()
   const ref = useRef<SVGGElement>(null)
   const dragging = useRef(false)

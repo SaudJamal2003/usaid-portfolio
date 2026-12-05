@@ -1,6 +1,7 @@
 import { useState, type MouseEvent } from 'react'
 import { eggs as eggSlots, filled } from '../../content/site'
 import { handleLinkClick } from '../../router'
+import { below, useClearance } from './clearance'
 import { EggButton } from './EggButton'
 import { COMPACT_SPOTS, EGG_IDS, EGG_SPOTS, POLE_TOP, WINDOWS, pivot, wireY, type Spot } from './config'
 
@@ -66,8 +67,13 @@ function KiteBody({ at: { x, y }, s, fill, hatchRight = false }: { at: Spot; s: 
 /* My kite (marigold) and a rival. Clicked: the rival swoops in, the
    strings cross, the rival is cut and tumbles away; "Bo kata!" */
 function KiteFight({ compact }: { compact: boolean }) {
-  const me = compact ? COMPACT_SPOTS.kite : EGG_SPOTS.kite
-  const rival = compact ? COMPACT_SPOTS.rivalKite : EGG_SPOTS.rivalKite
+  const clear = useClearance()
+  const mine = compact ? COMPACT_SPOTS.kite : EGG_SPOTS.kite
+  const theirs = compact ? COMPACT_SPOTS.rivalKite : EGG_SPOTS.rivalKite
+  // Lower in the sky where the header bar covers it: mine with its note
+  // ("Bo kata!" to its left) and its hit area, the rival with its tips.
+  const me = { x: mine.x, y: mine.y + below(clear, mine.x - 150, mine.x + 30, mine.y - 36) }
+  const rival = { x: theirs.x, y: theirs.y + below(clear, theirs.x - 17, theirs.x + 17, theirs.y - 22) }
   return (
     <EggButton id={EGG_IDS.kite} label="Kite fight" hit={[me.x - 30, me.y - 36, 60, 130]} ms={6000}>
       <g className="ie-rival">
@@ -151,8 +157,17 @@ function Crow({ x, y, flip = false }: { x: number; y: number; flip?: boolean }) 
 
 /* Three crows on the wires take off and fly out of the frame, then are back
    on the wire a moment later. */
+/** The crows' perch: their own place, or further along the wires (where
+    they hang lower) until the three of them clear the header bar. */
+function perch(from: number, clear: ReturnType<typeof useClearance>) {
+  const top = (x: number) => Math.min(wireY('upper', x), wireY('lower', x + 58), wireY('upper', x + 122)) - 28
+  let x = from
+  while (x < 900 && below(clear, x - 24, x + 146, top(x)) > 0) x += 4
+  return x
+}
+
 function Crows({ compact }: { compact: boolean }) {
-  const x = compact ? COMPACT_SPOTS.crowsX : EGG_SPOTS.crows.x
+  const x = perch(compact ? COMPACT_SPOTS.crowsX : EGG_SPOTS.crows.x, useClearance())
   const birds = [
     { x, y: wireY('upper', x) },
     { x: x + 58, y: wireY('lower', x + 58), flip: true },
@@ -225,7 +240,9 @@ function sparkRays(x: number, y: number, r0: number, r1: number, n = 8, turn = 0
    this egg's data-playing. */
 function LoadShedding({ compact }: { compact: boolean }) {
   const { x, y } = EGG_SPOTS.pole
-  const top = compact ? POLE_TOP.compact : POLE_TOP.wide
+  const drawnTop = compact ? POLE_TOP.compact : POLE_TOP.wide
+  // Shorter where the header bar reaches the scene's left edge.
+  const top = drawnTop + below(useClearance(), x - 36, x + 56, drawnTop - 8)
   const a = { x: x + 22, y: top + 130 }
   const b = { x: x + 40, y: top + 130 }
   return (
