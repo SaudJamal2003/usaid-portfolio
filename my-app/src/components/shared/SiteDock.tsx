@@ -9,7 +9,7 @@ import { ModeSwitch } from '../../mode/ModeSwitch'
 
 /* The dock: one floating bar at the bottom of the screen, the same in every
    mode. Same size, place, order, spacing and hit areas; only its look
-   changes, through tokens (index.css, --dock-*): a white pill with a soft
+   changes, through tokens (index.css, --chrome-*): a white pill with a soft
    shadow and orange accents in light and dark, a paper pill with an ink
    hairline in sketch.
 
@@ -54,7 +54,7 @@ export function SiteDock() {
     >
       <div
         ref={bar}
-        className="pointer-events-auto relative flex h-[54px] max-w-full items-center gap-0.5 rounded-full border border-[var(--dock-line)] bg-surface p-1.5 shadow-[var(--dock-shadow)] sm:h-[58px] sm:gap-1"
+        className="pointer-events-auto relative flex h-[54px] max-w-full items-center gap-0.5 rounded-full border border-[var(--chrome-line)] bg-surface p-1.5 shadow-[var(--chrome-shadow)] sm:h-[58px] sm:gap-1"
       >
         <a href="/" onClick={go('/')} aria-label="Home" aria-current={path === '/' ? 'page' : undefined} className={`${DOCK_ITEM} !px-0`}>
           <img src={photo192} alt="" width={32} height={32} className="size-8 rounded-full bg-raised object-cover object-top" />
@@ -65,7 +65,7 @@ export function SiteDock() {
           return (
             <a key={link.href} href={link.href} onClick={go(link.href)} aria-current={current ? 'page' : undefined} className={DOCK_ITEM}>
               {link.label}
-              {current && <span aria-hidden="true" className="absolute bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-[var(--dock-mark)]" />}
+              {current && <span aria-hidden="true" className="absolute bottom-1 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-[var(--chrome-mark)]" />}
             </a>
           )
         })}
@@ -79,14 +79,6 @@ export function SiteDock() {
             <DockExtras />
           </>
         )}
-
-        <a
-          href="#contact"
-          onClick={go('#contact')}
-          className="ms-1 hidden h-11 shrink-0 items-center rounded-full border-[length:var(--dock-cta-border)] border-ink bg-[var(--dock-cta)] px-5 text-[16px] font-semibold text-[var(--dock-cta-text)] transition-colors duration-[var(--duration-hover)] hover:bg-[var(--dock-cta-hover)] sm:inline-flex"
-        >
-          Contact
-        </a>
 
         <SketchHint bar={bar} />
       </div>

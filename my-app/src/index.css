@@ -32,15 +32,16 @@
   --card-lines: 1;
   --shadow-soft: none;
   --accent-display: var(--accent-text);
-  /* The dock (shared/SiteDock.tsx), per mode: here sketch's paper pill with
-     an ink hairline and an ink Contact button; the default site's below. */
-  --dock-line: var(--ink-line);
-  --dock-shadow: var(--shadow-card);
-  --dock-mark: var(--ink-line);
-  --dock-cta: var(--ink);
-  --dock-cta-text: var(--bg);
-  --dock-cta-hover: color-mix(in oklab, var(--ink) 84%, var(--bg));
-  --dock-cta-border: 1px;
+  /* The header and the dock (layout/SiteHeader.tsx, shared/SiteDock.tsx),
+     per mode: here sketch's paper pills with an ink hairline, an ink dot
+     and an ink Contact button; the default site's below. */
+  --chrome-line: var(--ink-line);
+  --chrome-shadow: var(--shadow-card);
+  --chrome-mark: var(--ink-line);
+  --chrome-cta: var(--ink);
+  --chrome-cta-text: var(--bg);
+  --chrome-cta-hover: color-mix(in oklab, var(--ink) 84%, var(--bg));
+  --chrome-cta-border: 1px;
   color-scheme: light;
 
   /* Surfaces: the engraving's cream paper. The hero's scene sits on --bg
@@ -283,15 +284,15 @@
   --card-radius: 20px;
   --card-lines: 0;
   --shadow-soft: 0 1px 2px rgb(16 16 16 / 0.04), 0 12px 32px -8px rgb(16 16 16 / 0.12);
-  /* The dock: a white pill, a soft shadow, the orange Contact button with
-     its black outline. */
-  --dock-line: var(--hairline);
-  --dock-shadow: var(--shadow-soft);
-  --dock-mark: var(--accent);
-  --dock-cta: var(--accent);
-  --dock-cta-text: var(--on-accent);
-  --dock-cta-hover: var(--accent-hover);
-  --dock-cta-border: 3px;
+  /* The header and the dock: white pills, a soft shadow, an orange dot and
+     the orange Contact button with its black outline. */
+  --chrome-line: var(--hairline);
+  --chrome-shadow: var(--shadow-soft);
+  --chrome-mark: var(--accent);
+  --chrome-cta: var(--accent);
+  --chrome-cta-text: var(--on-accent);
+  --chrome-cta-hover: var(--accent-hover);
+  --chrome-cta-border: 3px;
 }
 
 :root[data-mode="dark"] {
@@ -890,6 +891,19 @@ html:not(.js) img[data-pending] {
 /* The pixel portrait (pixel/PixelPortrait.tsx): the photo fades out as its
    pixels take over and back in when they are home. A crossfade, so it
    stays with reduced motion. */
+/* The header pill closes up after a little scrolling (layout/SiteHeader). */
+.site-header {
+  transition-property: max-width, padding;
+  transition-duration: var(--duration-settle);
+  transition-timing-function: var(--ease-settle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header {
+    transition: none;
+  }
+}
+
 .pixel-portrait-photo {
   transition: opacity 180ms ease-out;
 }
