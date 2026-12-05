@@ -7,6 +7,10 @@
    Anything a phone must see sits near the centre column (C); `narrow`
    moves the sun or moon in there too.
 
+   Each scene is a still base (cached) and a frame(t) that draws its small
+   moving parts over a copy of it, t counting steps of the band's stepped
+   frame rate from the start of the scene's hold.
+
    Fills come from short ramps of colours with ordered dithering between
    steps, and every cell varies a little in brightness, so gradients read
    as mosaic tiles, not as smooth paint. Every scene has a day version
@@ -36,6 +40,16 @@ export const SCENES = ['meadow', 'seafront', 'rooftops', 'monsoon'] as const
 export type SceneId = (typeof SCENES)[number]
 
 type Options = { night: boolean; narrow: boolean }
+
+/** A scene ready to play: frame(t) returns the grid at step t. The grid is
+    reused, so it is only good until the next call. */
+export type Scene = { frame(t: number): Grid }
+
+/** Layers a cell can belong to: moving things are drawn behind or in front
+    of what is already there by comparing them. */
+const SKY = 0
+const LAND = 1
+const FRONT = 2
 
 /* --------------------------------------------------------------- helpers */
 
@@ -79,13 +93,20 @@ function peaks(x: number, list: [centre: number, height: number][], slope: numbe
 }
 
 /** The grid plus small drawing tools. Writes outside the grid are dropped. */
-function canvas() {
-  const g: Grid = new Int32Array(COLS * ROWS).fill(-1)
+function canvas(g: Grid = new Int32Array(COLS * ROWS).fill(-1), depth = new Uint8Array(COLS * ROWS)) {
+  /** The layer that set() writes as: SKY, LAND or FRONT. */
+  let layer = SKY
+  /** The deepest layer set() may paint over; FRONT paints over anything. */
+  let over = FRONT
   const set = (x: number, y: number, rgb: number) => {
     x = Math.round(x)
     y = Math.round(y)
     y += TOP
-    if (x >= 0 && x < COLS && y >= 0 && y < ROWS) g[y * COLS + x] = rgb
+    if (x < 0 || x >= COLS || y < 0 || y >= ROWS) return
+    const i = y * COLS + x
+    if (depth[i] > over) return
+    g[i] = rgb
+    depth[i] = Math.max(depth[i], layer)
   }
   const get = (x: number, y: number) => {
     x = Math.round(x)
@@ -120,7 +141,23 @@ function canvas() {
       for (let y = Math.max(0, t0); y < bottom; y++) set(x, y, jitter(ramp(colours, (y - t0) / Math.max(1, bottom - t0), x, y), x, y, 0.03))
     }
   }
-  return { g, set, get, rect, disc, sky, ridge }
+  return {
+    g,
+    depth,
+    set,
+    get,
+    rect,
+    disc,
+    sky,
+    ridge,
+    /** Write as `as`, only over cells no deeper than `onto`. */
+    paint(as: number, onto = FRONT) {
+      layer = as
+      over = onto
+    },
+    /** Places stars() put, for the frames to twinkle. */
+    stars: [] as number[],
+  }
 }
 
 type Canvas = ReturnType<typeof canvas>
@@ -129,7 +166,10 @@ type Canvas = ReturnType<typeof canvas>
 function stars(cv: Canvas, until: number, colours: number[], density = 0.016) {
   for (let y = -TOP; y < until; y++) {
     for (let x = 0; x < COLS; x++) {
-      if (hash(x, y + TOP, 11) < density * Math.min(1, 1 - y / until)) cv.set(x, y, colours[hash(x, y, 12) > 0.7 ? 0 : 1])
+      if (hash(x, y + TOP, 11) < density * Math.min(1, 1 - y / until)) {
+        cv.set(x, y, colours[hash(x, y, 12) > 0.7 ? 0 : 1])
+        cv.stars.push(x, y)
+      }
     }
   }
 }
@@ -167,9 +207,56 @@ const KITE = [
 ]
 
 /** A diamond kite with a ragged tail. */
-function kite(cv: Canvas, cx: number, cy: number, body: number, tail: number) {
+function kite(cv: Canvas, cx: number, cy: number, body: number, tail: number, t = 0) {
   for (const [dx, dy] of KITE) cv.set(cx + dx, cy + dy, body)
-  for (let k = 1; k <= 5; k++) cv.set(cx + Math.round(Math.sin(k * 1.3)), cy + 2 + k, tail)
+  for (let k = 1; k <= 5; k++) cv.set(cx + Math.round(Math.sin(k * 1.3 + Math.floor(t / 2) * 0.9)), cy + 2 + k, tail)
+}
+
+/** A scene from its still base and the moving parts drawn over it. */
+function animated(base: Canvas, draw: (cv: Canvas, t: number) => void, starColours?: number[]): Scene {
+  const cv = canvas(new Int32Array(COLS * ROWS), new Uint8Array(COLS * ROWS))
+  cv.stars = base.stars
+  return {
+    frame(t) {
+      cv.g.set(base.g)
+      cv.depth.set(base.depth)
+      if (starColours) twinkle(cv, t, starColours)
+      cv.paint(FRONT)
+      draw(cv, t)
+      cv.paint(FRONT)
+      return cv.g
+    },
+  }
+}
+
+/** Stars blink: a few at a time swap to the other star colour. */
+function twinkle(cv: Canvas, t: number, colours: number[]) {
+  const list = cv.stars
+  const tick = Math.floor(t / 2)
+  cv.paint(SKY, SKY)
+  for (let k = 0; k < list.length; k += 2) {
+    if (hash(k, tick, 15) > 0.88) {
+      const x = list[k]
+      const y = list[k + 1]
+      cv.set(x, y, cv.get(x, y) === colours[0] ? colours[1] : colours[0])
+    }
+  }
+}
+
+/** Clouds drifting right, one cell every `every` steps, behind everything
+    but the sky; they wrap round the width. */
+function drift(cv: Canvas, t: number, list: number[][], top: number, under: number, every = 12) {
+  cv.paint(SKY, SKY)
+  const shift = Math.floor(t / every)
+  for (const [x, y, w] of list) cloud(cv, ((x + shift + 40) % (COLS + 40)) - 40, y, w, top, under)
+  cv.paint(FRONT)
+}
+
+/** A bird: a small V whose wings go up and down. */
+function bird(cv: Canvas, x: number, y: number, up: boolean, rgb: number) {
+  cv.set(x + 1, y, rgb)
+  cv.set(x, y + (up ? -1 : 0), rgb)
+  cv.set(x + 2, y + (up ? -1 : 0), rgb)
 }
 
 /* ----------------------------------------- scene 1: meadow and mountains */
@@ -205,7 +292,7 @@ const MEADOW = {
   },
 }
 
-function meadow({ night, narrow }: Options) {
+function meadow({ night, narrow }: Options): Scene {
   const p = night ? MEADOW.night : MEADOW.day
   const cv = canvas()
   const HORIZON = 47
@@ -213,15 +300,14 @@ function meadow({ night, narrow }: Options) {
   if (night) stars(cv, 34, hexes(p.lights.slice(1)))
   const [sx, sy] = narrow ? [C + 20, 25] : [C - 95, 15]
   sun(cv, sx, sy, 5.5, hex(p.sun[0]), hex(p.sun[night ? 0 : 1]), hex(p.sun[2]), night ? hex(p.sun[1]) : undefined)
-  for (const [x, y, w] of [
+  const clouds = [
     [C - 50, 12, 22],
     [C + 50, 19, 30],
     [C + 110, 10, 18],
     [C - 125, 22, 26],
     [C + 180, 15, 24],
-  ]) {
-    cloud(cv, x, y, w, hex(p.cloud[0]), hex(p.cloud[1]))
-  }
+  ]
+  cv.paint(LAND)
   const far = (x: number) =>
     Math.max(
       12,
@@ -251,13 +337,50 @@ function meadow({ night, narrow }: Options) {
       for (let k = 1; k <= tall; k++) cv.set(x, HORIZON - k, hex(p.trees[k === tall ? 1 : 0]))
     }
   }
-  // Night: fireflies over the grass.
-  if (night) for (let k = 0; k < 60; k++) cv.set(hash(k, 1, 13) * COLS, HORIZON + 2 + hash(k, 2, 13) * 12, hex(p.lights[0]))
   // A small orange tent by the trees: warm by day, lit from inside at night.
+  cv.paint(FRONT)
   const tx = C + 26
   for (let k = 0; k < 4; k++) cv.rect(tx - k, HORIZON - 4 + k, 1 + k * 2, 1, hex(p.tent[0]))
   cv.rect(tx, HORIZON - 2, 1, 2, hex(p.tent[1]))
-  return cv.g
+
+  const base = cv.g
+  return animated(
+    cv,
+    (f, t) => {
+      drift(f, t, clouds, hex(p.cloud[0]), hex(p.cloud[1]))
+      // Wind across the meadow: a band of grass leaning one cell over,
+      // travelling right.
+      f.paint(LAND, LAND)
+      for (let y = HORIZON; y < H; y++) {
+        for (let x = 1; x < COLS; x++) {
+          if ((((x + y * 3 - t * 4) % 150) + 150) % 150 < 7) {
+            const from = base[(y + TOP) * COLS + x - 1]
+            if (from >= 0) f.set(x, y, from)
+          }
+        }
+      }
+      f.paint(FRONT)
+      if (night) {
+        // Fireflies wander a little and blink.
+        for (let k = 0; k < 60; k++) {
+          if (hash(k, Math.floor(t / 3), 14) < 0.35) continue
+          const x = hash(k, 1, 13) * COLS + Math.round(Math.sin(t * 0.12 + k) * 2)
+          const y = HORIZON + 2 + hash(k, 2, 13) * 12 + Math.round(Math.sin(t * 0.09 + k * 2))
+          f.set(x, y, hex(p.lights[0]))
+        }
+      } else {
+        // Two birds crossing the sky.
+        f.paint(SKY, SKY)
+        for (const [x0, y0, k] of [
+          [C - 150, 20, 0],
+          [C - 142, 23, 1],
+        ]) {
+          bird(f, x0 + Math.floor(t * 0.8), y0 + Math.round(Math.sin(t * 0.2 + k)), (t + k) % 4 < 2, hex(p.near[3]))
+        }
+      }
+    },
+    night ? hexes(p.lights.slice(1)) : undefined,
+  )
 }
 
 /* ------------------------------------- scene 2: the seafront at dusk */
@@ -303,7 +426,7 @@ const SEAFRONT = {
 
 type SeaPalette = typeof SEAFRONT.day
 
-function palm(cv: Canvas, x0: number, base: number, height: number, lean: number, p: SeaPalette) {
+function palm(cv: Canvas, x0: number, base: number, height: number, lean: number, p: SeaPalette, sway = 0) {
   // A trunk two cells wide, curving with its lean, ringed every few cells.
   let x = x0
   for (let k = 0; k < height; k++) {
@@ -326,7 +449,7 @@ function palm(cv: Canvas, x0: number, base: number, height: number, lean: number
     [244, 4],
     [296, 4],
   ]) {
-    const a = (deg * Math.PI) / 180
+    const a = ((deg + sway * 7) * Math.PI) / 180
     for (let s = 1; s <= len; s++) {
       const fx = cx + Math.cos(a) * s
       const fy = cy + Math.sin(a) * s + 0.045 * s * s
@@ -351,20 +474,18 @@ function camel(cv: Canvas, x0: number, base: number, p: SeaPalette) {
   cv.rect(x0 + 3, base - 7, 5, 1, hex(p.camel[2]))
 }
 
-function seafront({ night, narrow }: Options) {
+function seafront({ night, narrow }: Options): Scene {
   const p = night ? SEAFRONT.night : SEAFRONT.day
   const cv = canvas()
   const HORIZON = 38
   const SHORE = 47
   cv.sky(hexes(p.sky), HORIZON, 0.015)
   if (night) stars(cv, 30, hexes(p.stars))
-  for (const [x, y, w] of [
+  const clouds = [
     [C - 110, 14, 30],
     [C - 10, 10, 24],
     [C + 120, 18, 34],
-  ]) {
-    cloud(cv, x, y, w, hex(p.cloud[0]), hex(p.cloud[1]))
-  }
+  ]
 
   // Dusk: the sun sits on the sea. Night: the moon is up.
   const sx = narrow ? C + 18 : C + 64
@@ -372,6 +493,7 @@ function seafront({ night, narrow }: Options) {
   else sun(cv, sx, HORIZON - 1, 7, hex(p.sun[0]), hex(p.sun[1]), hex(p.sun[2]))
 
   // The city along the far shore, low on the left.
+  cv.paint(LAND)
   for (let x = 0; x < C - 50; x++) {
     const h = 2 + Math.floor(hash(Math.floor(x / 6), 3, 21) * 6)
     for (let k = 1; k <= h; k++) {
@@ -380,59 +502,79 @@ function seafront({ night, narrow }: Options) {
     }
   }
 
-  // The sea, with a path of light under the sun or moon.
+  // The sea, with a path of light under the sun or moon: short glints,
+  // thinning toward the shore, that flicker as the frames step.
   const sea = hexes(p.sea)
-  for (let y = HORIZON; y < SHORE; y++) {
-    for (let x = 0; x < COLS; x++) {
-      let rgb = jitter(ramp(sea, (y - HORIZON) / (SHORE - HORIZON), x, y), x, y, 0.03)
-      const spread = 2 + (y - HORIZON) * 0.9
-      // Short horizontal glints, thinning toward the shore.
-      if (Math.abs(x - sx) < spread && hash(Math.floor(x / 3), y, 31) > 0.5 + (y - HORIZON) * 0.035) rgb = hex(p.glint[hash(x, y, 32) > 0.6 ? 1 : 0])
-      else if (hash(Math.floor(x / 4), y, 33) > 0.93) rgb = mix(rgb, hex(p.foam[1]), 0.35)
-      cv.set(x, y, rgb)
-    }
+  const water = (x: number, y: number, t: number) => {
+    const rgb = jitter(ramp(sea, Math.min(1, (y - HORIZON) / (SHORE - HORIZON)), x, y), x, y, 0.03)
+    const spread = 2 + (y - HORIZON) * 0.9
+    const tick = Math.floor(t / 2)
+    if (Math.abs(x - sx) < spread && hash(Math.floor((x + tick) / 3), y, 31 + tick) > 0.5 + (y - HORIZON) * 0.035)
+      return hex(p.glint[hash(x, y, 32) > 0.6 ? 1 : 0])
+    if (hash(Math.floor((x - Math.floor(t / 6)) / 4), y, 33) > 0.93) return mix(rgb, hex(p.foam[1]), 0.35)
+    return rgb
   }
-  // A ship on the horizon.
-  const shx = C + 94
-  cv.rect(shx, HORIZON - 2, 14, 2, hex(p.ship))
-  cv.rect(shx + 4, HORIZON - 4, 6, 2, hex(p.ship))
-  cv.rect(shx + 6, HORIZON - 6, 2, 2, hex(p.ship))
-  if (night) cv.set(shx + 8, HORIZON - 4, hex(p.window))
+  for (let y = HORIZON; y < SHORE; y++) for (let x = 0; x < COLS; x++) cv.set(x, y, water(x, y, 0))
 
-  // Foam, wet sand, dry sand.
+  // Foam, wet sand, dry sand; the waves come and go along the line.
   const sand = hexes(p.sand)
-  for (let x = 0; x < COLS; x++) {
-    const wave = SHORE + Math.round(Math.sin(x * 0.07) * 0.8 + Math.sin(x * 0.19))
-    for (let y = SHORE - 1; y < H; y++) {
-      if (y < wave) continue
-      let rgb: number
-      if (y === wave) rgb = hex(p.foam[hash(x, y, 41) > 0.3 ? 0 : 1])
-      else if (y <= wave + 2) rgb = hex(p.wet)
-      else rgb = ramp(sand, (y - wave) / (H - wave), x, y)
-      cv.set(x, y, jitter(rgb, x, y, 0.04))
-    }
+  const shoreline = (x: number, t: number) =>
+    SHORE + Math.round(Math.sin(x * 0.07 + t * 0.22) * 0.8 + Math.sin(x * 0.19 - t * 0.11))
+  const beach = (x: number, y: number, t: number) => {
+    const wave = shoreline(x, t)
+    if (y < wave) return water(x, y, t)
+    let rgb: number
+    if (y === wave) rgb = hex(p.foam[hash(x, y, 41) > 0.3 ? 0 : 1])
+    else if (y <= wave + 2) rgb = hex(p.wet)
+    else rgb = ramp(sand, (y - wave) / (H - wave), x, y)
+    return jitter(rgb, x, y, 0.04)
   }
+  for (let x = 0; x < COLS; x++) for (let y = SHORE - 1; y < H; y++) cv.set(x, y, beach(x, y, 0))
   // Footprints in the sand.
   for (let k = 0; k < 40; k++) cv.set(hash(k, 1, 51) * COLS, SHORE + 5 + hash(k, 2, 51) * 10, hex(p.wet))
 
-  palm(cv, C - 112, 58, 30, -1, p)
-  palm(cv, C - 34, 59, 24, 1.2, p)
-  palm(cv, C + 110, 58, 32, 1.4, p)
-  palm(cv, C + 200, 59, 27, -1.2, p)
-  palm(cv, C - 210, 59, 28, 1, p)
-  camel(cv, C - 82, 56, p)
-
-  // Kites over the beach, a Karachi evening.
   const kites = hexes(p.kites)
-  for (const [i, x, y] of [
-    [0, C - 70, 11],
-    [1, C + 8, 22],
-    [2, C + 100, 8],
-    [3, C - 150, 16],
-  ]) {
-    if (!night || i === 1) kite(cv, x, y, kites[i], hex(p.tail))
-  }
-  return cv.g
+  return animated(
+    cv,
+    (f, t) => {
+      drift(f, t, clouds, hex(p.cloud[0]), hex(p.cloud[1]))
+      // The glints and the waves.
+      f.paint(LAND, LAND)
+      for (let y = HORIZON; y < SHORE - 2; y++) {
+        const spread = 4 + (y - HORIZON)
+        for (let x = Math.floor(sx - spread); x <= sx + spread; x++) f.set(x, y, water(x, y, t))
+      }
+      for (let y = SHORE - 2; y <= SHORE + 4; y++) for (let x = 0; x < COLS; x++) f.set(x, y, beach(x, y, t))
+      // A ship on the horizon, inching along.
+      const shx = C + 94 + Math.floor(t / 20)
+      f.rect(shx, HORIZON - 2, 14, 2, hex(p.ship))
+      f.rect(shx + 4, HORIZON - 4, 6, 2, hex(p.ship))
+      f.rect(shx + 6, HORIZON - 6, 2, 2, hex(p.ship))
+      if (night) f.set(shx + 8, HORIZON - 4, hex(p.window))
+
+      // The palms sway, each to its own beat; the camel waits.
+      f.paint(FRONT)
+      const sway = (k: number) => Math.round(Math.sin(t * 0.3 + k * 1.9))
+      palm(f, C - 112, 58, 30, -1, p, sway(0))
+      palm(f, C - 34, 59, 24, 1.2, p, sway(1))
+      palm(f, C + 110, 58, 32, 1.4, p, sway(2))
+      palm(f, C + 200, 59, 27, -1.2, p, sway(3))
+      palm(f, C - 210, 59, 28, 1, p, sway(4))
+      camel(f, C - 82, 56, p)
+
+      // Kites over the beach, a Karachi evening, bobbing on the wind.
+      for (const [i, x, y] of [
+        [0, C - 70, 11],
+        [1, C + 8, 22],
+        [2, C + 100, 8],
+        [3, C - 150, 16],
+      ]) {
+        if (night && i !== 1) continue
+        kite(f, x + Math.round(Math.sin(t * 0.17 + i) * 1.4), y + Math.round(Math.sin(t * 0.33 + i * 2)), kites[i], hex(p.tail), t + i * 3)
+      }
+    },
+    night ? hexes(p.stars) : undefined,
+  )
 }
 
 /* --------------------- scene 3: rooftops, the clock tower, water tanks */
@@ -474,23 +616,24 @@ const ROOFTOPS = {
   },
 }
 
-function rooftops({ night, narrow }: Options) {
+function rooftops({ night, narrow }: Options): Scene {
   const p = night ? ROOFTOPS.night : ROOFTOPS.day
   const cv = canvas()
   cv.sky(hexes(p.sky), H)
   if (night) stars(cv, 30, hexes(p.stars))
   const [sx, sy] = narrow ? [C + 26, 24] : [C + 96, 14]
   sun(cv, sx, sy, 4.5, hex(p.sun[0]), hex(p.sun[night ? 0 : 1]), hex(p.sun[2]), night ? hex(p.sun[1]) : undefined)
-  for (const [x, y, w] of [
+  const clouds = [
     [C - 110, 14, 30],
     [C - 50, 9, 22],
     [C + 40, 19, 26],
     [C + 170, 12, 24],
-  ]) {
-    cloud(cv, x, y, w, hex(p.cloud[0]), hex(p.cloud[1]))
-  }
+  ]
+  /** The washing: x, y and colour of each piece, drawn by the frames. */
+  const washing: number[] = []
 
   // A far row of buildings, flat and pale.
+  cv.paint(LAND)
   for (let x = 0; x < COLS; x++) {
     const h = 30 + Math.floor(hash(Math.floor(x / 9), 1, 61) * 7)
     for (let y = h; y < H; y++) cv.set(x, y, jitter(hex(p.far[y % 7 === 0 ? 1 : 0]), x, y, 0.02))
@@ -540,7 +683,7 @@ function rooftops({ night, narrow }: Options) {
       // Washing on a line.
       for (let k = 1; k < w - 1; k++) {
         cv.set(x + k, top - 4, hex(p.dish))
-        if (k % 3 === 1) cv.rect(x + k, top - 3, 2, 2, hex(p.line[(k + i) % p.line.length]))
+        if (k % 3 === 1) washing.push(x + k, top - 3, hex(p.line[(k + i) % p.line.length]))
       }
     }
     x += w + (hash(i, 8, 62) > 0.7 ? 2 : 0)
@@ -557,28 +700,59 @@ function rooftops({ night, narrow }: Options) {
   // Arched windows down the shaft and along the base.
   for (const wy of [33, 36]) for (const wx of [C - 4, C + 2]) cv.rect(wx, wy, 2, 2, hex(night ? p.lit : p.window))
   for (const wx of [C - 8, C - 3, C + 2, C + 6]) cv.rect(wx, 44, 3, 4, hex(night ? p.lit : p.window))
-  // The clock.
+  // The clock face; its hands are drawn by the frames.
   cv.disc(C - 0.5, 25.5, 3.2, hex(p.face[0]))
-  cv.rect(C - 1, 23, 1, 3, hex(p.face[1]))
-  cv.rect(C - 1, 25, 3, 1, hex(p.face[1]))
   // Dome and finial.
   for (let k = 0; k < 6; k++) cv.rect(C - 6 + k, 21 - k, 12 - k * 2, 1, stone[k > 3 ? 2 : 1])
   cv.rect(C - 1, 13, 1, 3, stone[2])
 
-  // Birds over the roofs by day.
-  if (!night) {
-    for (const [bx, by] of [
-      [C - 40, 22],
-      [C - 34, 20],
-      [C + 44, 27],
-      [C + 110, 24],
-    ]) {
-      cv.set(bx, by, hex(p.bird))
-      cv.set(bx + 1, by + 1, hex(p.bird))
-      cv.set(bx + 2, by, hex(p.bird))
-    }
-  }
-  return cv.g
+  /** The minute hand's tip, round the clock in eight steps. */
+  const HAND = [
+    [0, -2],
+    [1, -1],
+    [2, 0],
+    [1, 1],
+    [0, 2],
+    [-1, 1],
+    [-2, 0],
+    [-1, -1],
+  ]
+  return animated(
+    cv,
+    (f, t) => {
+      drift(f, t, clouds, hex(p.cloud[0]), hex(p.cloud[1]), 14)
+      // The washing: each piece now and then lifts on the wind.
+      f.paint(LAND, LAND)
+      for (let k = 0; k < washing.length; k += 3) {
+        const [x, y, rgb] = [washing[k], washing[k + 1], washing[k + 2]]
+        const lift = hash(k, Math.floor(t / 3), 64) > 0.6
+        f.rect(x, y, 2, 1, rgb)
+        f.set(lift ? x + 1 : x, y + 1, rgb)
+        f.set(lift ? x + 2 : x + 1, y + 1, rgb)
+      }
+      // The clock: the hour hand still, the minute hand going round.
+      f.paint(FRONT)
+      const ink = hex(p.face[1])
+      f.rect(C - 1, 25, 2, 1, ink)
+      const [dx, dy] = HAND[Math.floor(t / 7) % 8]
+      f.set(C - 1, 25, ink)
+      f.set(C - 1 + Math.sign(dx), 25 + Math.sign(dy), ink)
+      f.set(C - 1 + dx, 25 + dy, ink)
+      // A few birds cross over the roofs by day.
+      if (!night) {
+        f.paint(SKY, SKY)
+        for (const [x0, y0, k] of [
+          [C - 60, 22, 0],
+          [C - 54, 20, 1],
+          [C - 66, 19, 2],
+          [C + 30, 27, 3],
+        ]) {
+          bird(f, x0 + Math.floor(t * 0.9), y0 + Math.round(Math.sin(t * 0.25 + k)), (t + k) % 4 < 2, hex(p.bird))
+        }
+      }
+    },
+    night ? hexes(p.stars) : undefined,
+  )
 }
 
 /* ------------------------------------------- scene 4: a monsoon street */
@@ -620,11 +794,12 @@ const MONSOON = {
   },
 }
 
-function monsoon({ night }: Options) {
+function monsoon({ night }: Options): Scene {
   const p = night ? MONSOON.night : MONSOON.day
   const cv = canvas()
   const KERB = 48
   cv.sky(hexes(p.sky), H, 0.02)
+  cv.paint(LAND)
   // Heavy, low cloud.
   for (let x = 0; x < COLS; x++) {
     const h = Math.round(9 + 3 * Math.sin(x * 0.05) + 2 * Math.sin(x * 0.13 + 1))
@@ -699,39 +874,55 @@ function monsoon({ night }: Options) {
   for (const wx of [rx + 4, rx + 15]) cv.disc(wx, 52, 1.6, tyre)
   if (night) cv.set(rx + 1, 47, hex(p.lamp[1]))
 
-  // Someone crossing under an orange umbrella.
-  const ux = C + 26
   const [canopy, rim, figure] = hexes(p.umbrella)
-  for (let k = 0; k < 4; k++) cv.rect(ux - 3 + k, 40 - k, 7 - k * 2, 1, canopy)
-  cv.rect(ux - 4, 40, 9, 1, rim)
-  cv.rect(ux, 41, 1, 2, figure)
-  cv.rect(ux - 1, 43, 3, 6, figure)
-  cv.rect(ux - 1, 49, 1, 3, figure)
-  cv.rect(ux + 1, 49, 1, 3, figure)
+  const rain = hex(p.rain)
+  return animated(cv, (f, t) => {
+    // Someone crossing under an orange umbrella, a step at a time.
+    const ux = C + 26 - Math.floor(t / 5)
+    const stride = Math.floor(t / 3) % 2
+    for (let k = 0; k < 4; k++) f.rect(ux - 3 + k, 40 - k, 7 - k * 2, 1, canopy)
+    f.rect(ux - 4, 40, 9, 1, rim)
+    f.rect(ux, 41, 1, 2, figure)
+    f.rect(ux - 1, 43, 3, 6, figure)
+    f.rect(ux - 1 - stride, 49, 1, 3, figure)
+    f.rect(ux + 1 + stride - 1, 49, 1, 3, figure)
 
-  // Rain: short slanted streaks over everything.
-  for (let k = 0; k < 300; k++) {
-    const rx0 = hash(k, 1, 81) * COLS
-    const ry0 = hash(k, 2, 81) * (H + TOP) - TOP
-    for (let s = 0; s < 3; s++) {
-      const under = cv.get(rx0 - s * 0.5, ry0 + s)
-      if (under >= 0) cv.set(rx0 - s * 0.5, ry0 + s, mix(under, hex(p.rain), 0.45))
+    // Rain: short slanted streaks falling over everything.
+    const span = H + TOP
+    for (let k = 0; k < 300; k++) {
+      const rx0 = (((hash(k, 1, 81) * COLS - t * 1.5) % COLS) + COLS) % COLS
+      const ry0 = ((hash(k, 2, 81) * span + t * 3) % span) - TOP
+      for (let s = 0; s < 3; s++) {
+        const under = f.get(rx0 - s * 0.5, ry0 + s)
+        if (under >= 0) f.set(rx0 - s * 0.5, ry0 + s, mix(under, rain, 0.45))
+      }
     }
-  }
-  return cv.g
+    // Drops landing in the street.
+    for (let k = 0; k < 18; k++) {
+      const x = hash(k, t, 82) * COLS
+      const y = KERB + 2 + hash(k, t, 83) * (H - KERB - 2)
+      const under = f.get(x, y)
+      if (under >= 0) {
+        f.set(x, y, mix(under, rain, 0.6))
+        f.set(x + 1, y, mix(f.get(x + 1, y), rain, 0.3))
+        f.set(x - 1, y, mix(f.get(x - 1, y), rain, 0.3))
+      }
+    }
+  })
 }
 
 /* ----------------------------------------------------------------- cache */
 
-const DRAW: Record<SceneId, (options: Options) => Grid> = { meadow, seafront, rooftops, monsoon }
-const cache = new Map<string, Grid>()
+const DRAW: Record<SceneId, (options: Options) => Scene> = { meadow, seafront, rooftops, monsoon }
+const cache = new Map<string, Scene>()
 
-export function sceneGrid(id: SceneId, night: boolean, narrow: boolean): Grid {
+/** A scene, built the first time it is asked for. */
+export function scene(id: SceneId, night: boolean, narrow: boolean): Scene {
   const key = `${id}:${night}:${narrow}`
-  let grid = cache.get(key)
-  if (!grid) {
-    grid = DRAW[id]({ night, narrow })
-    cache.set(key, grid)
+  let made = cache.get(key)
+  if (!made) {
+    made = DRAW[id]({ night, narrow })
+    cache.set(key, made)
   }
-  return grid
+  return made
 }
