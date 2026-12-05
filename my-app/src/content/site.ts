@@ -157,7 +157,10 @@ export const contact: { email: string } & Record<'resumeUrl' | 'whatsapp' | 'pho
 
 /* ------------------------------------------------------- work (ph. 1 to 3) */
 
-export const work: { ndaSlugs: string[]; ndaNote: Slot; filters: Slot; showWithoutCaseStudy: boolean } = {
+export const work: { layout: 'grid' | 'carousel'; ndaSlugs: string[]; ndaNote: Slot; filters: Slot; showWithoutCaseStudy: boolean } = {
+  /** The home page's case studies: the static grid of cards (caseStudies,
+      below), or the WebGL carousel, parked until its animation is redone. */
+  layout: 'grid',
   /** Project slugs to show as NDA cards (blurred cover, email for details). */
   ndaSlugs: [],
   /** /work cards with no case study yet ("Case study coming soon"): shown
@@ -169,6 +172,55 @@ export const work: { ndaSlugs: string[]; ndaNote: Slot; filters: Slot; showWitho
   // Karo Car's line is a TODO there.
   filters: todo('which projects count as client work, motion and play'),
 }
+
+/* ------------------------------------------------- case study cards (grid) */
+
+/* The home page's case study grid (components/shared/CaseGrid.tsx), in
+   this order. No one-liners, metrics or dates: the cover and the name.
+
+   - status: "coming-soon" is a plain card, not a link; "live" with an href
+     makes the whole card a link.
+   - layout: the slot's shape. Leave it out and the card takes the next
+     shape in the grid's rhythm ([wide, tall], [tall, wide], [banner],
+     [std, std, std], [half, half], then again), so a new case study needs
+     only one entry here.
+   - cover: optional. Without it the slot shows a placeholder with its
+     ratio; with it the image fills the slot (cropped, never stretched),
+     with no change to the layout.
+
+   Covers live in public/work/<slug>/cover.webp. Export them at:
+     wide    1600 x 1000  (16:10)
+     tall     800 x 1000  (4:5)
+     banner  2400 x 1030  (21:9)
+     std      800 x 600   (4:3)
+     half    1200 x 800   (3:2)
+   Smaller screens crop the same image to 4:3 (tall: 4:3 on tablets,
+   4:5 on phones), so keep the subject near the middle. */
+
+export type CaseLayout = 'wide' | 'tall' | 'banner' | 'std' | 'half'
+
+export type CaseStudyCard = {
+  slug: string
+  title: string
+  /** The type tag, like "Website". */
+  type: string
+  status: 'coming-soon' | 'live'
+  layout?: CaseLayout
+  cover?: { src: string; alt: string; width: number; height: number }
+  /** Only used when status is "live". */
+  href?: string
+}
+
+export const caseStudies: CaseStudyCard[] = [
+  { slug: 'dayframe', title: 'Dayframe', type: 'Product build', status: 'coming-soon', layout: 'wide' },
+  { slug: 'oro-patient', title: 'Oro patient', type: 'Healthcare app', status: 'coming-soon', layout: 'tall' },
+  { slug: 'talent-forge', title: 'Talent Forge', type: 'Portal web app', status: 'coming-soon', layout: 'banner' },
+  { slug: 'shukar-hai', title: 'Shukar Hai', type: 'Website', status: 'coming-soon', layout: 'std' },
+  { slug: 'bytecorp', title: 'ByteCorp', type: 'Website', status: 'coming-soon', layout: 'std' },
+  { slug: 'physics-with-talha', title: 'Physics with Talha', type: 'Website', status: 'coming-soon', layout: 'std' },
+  { slug: 'cricpr', title: 'CricPR', type: 'App', status: 'coming-soon', layout: 'half' },
+  { slug: 'karocar', title: 'Karocar', type: 'Portal web app', status: 'coming-soon', layout: 'half' },
+]
 
 /* -------------------------------------------------------- testimonials (5) */
 
