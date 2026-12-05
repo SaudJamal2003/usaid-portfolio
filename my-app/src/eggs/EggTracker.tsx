@@ -2,15 +2,15 @@ import { useEffect, useRef, useState } from 'react'
 import { EggBadge, EggShape } from './EggShape'
 import { useEggs } from './context'
 
-/* The egg tracker, in sketch mode's dock: "0/13", opening a list of the
-   eggs above it. Unfound names are blurred (and hidden from screen readers, which
+/* The egg tracker, in sketch mode's header: "0/13", opening a list of the
+   eggs under it (in the phone sheet, in the sheet's own flow: `inline`). Unfound names are blurred (and hidden from screen readers, which
    hear "Not found yet"), so the list hints at how many there are without
    giving them away. "Show me a hint" reveals one unfound egg's hint at a
    time, in order. A switch for the hint wiggle (unfound eggs in the scene
-   wiggle one at a time); the single-key shortcuts' switch is the dock's.
+   wiggle one at a time); the single-key shortcuts' switch is the header's.
    "Reset progress" forgets every find. */
 
-export function EggTracker() {
+export function EggTracker({ inline = false }: { inline?: boolean }) {
   const { eggs, found, resetFound, hints, setHints } = useEggs()
   const [confirmReset, setConfirmReset] = useState(false)
   const [open, setOpen] = useState(false)
@@ -57,7 +57,7 @@ export function EggTracker() {
         <div
           role="dialog"
           aria-label="Easter eggs"
-          className="absolute bottom-[calc(100%+14px)] right-0 z-[var(--z-tracker)] [view-transition-name:egg-list] max-h-[calc(100svh-96px)] w-[300px] overflow-y-auto overscroll-contain rounded-[20px] border border-hairline bg-surface p-5 text-ink shadow-card"
+          className={inline ? 'mt-2 rounded-[20px] border border-hairline bg-surface p-5 text-ink' : 'absolute right-0 top-[calc(100%+12px)] z-[var(--z-tracker)] [view-transition-name:egg-list] max-h-[calc(100svh-120px)] w-[300px] overflow-y-auto overscroll-contain rounded-[20px] border border-hairline bg-surface p-5 text-ink shadow-card'}
         >
           <p className="text-[16px] font-semibold leading-6">
             {count} of {eggs.length} found
@@ -88,7 +88,7 @@ export function EggTracker() {
               <button
                 type="button"
                 onClick={nextHint}
-                className="inline-flex h-10 items-center rounded-[10px] border border-hairline-strong px-3 text-[15px] font-medium text-ink transition-colors duration-[var(--duration-hover)] hover:bg-raised"
+                className="inline-flex h-11 items-center rounded-[10px] border border-hairline-strong px-3 text-[15px] font-medium text-ink transition-colors duration-[var(--duration-hover)] hover:bg-raised"
               >
                 {hinted ? 'Another hint' : 'Show me a hint'}
               </button>
@@ -114,7 +114,7 @@ export function EggTracker() {
               aria-checked={hints}
               aria-labelledby="egg-hints"
               onClick={() => setHints(!hints)}
-              className="inline-flex h-10 items-center rounded-[10px] border border-hairline-strong px-3 text-[15px] font-medium text-ink transition-colors duration-[var(--duration-hover)] hover:bg-raised"
+              className="inline-flex h-11 items-center rounded-[10px] border border-hairline-strong px-3 text-[15px] font-medium text-ink transition-colors duration-[var(--duration-hover)] hover:bg-raised"
             >
               {hints ? 'On' : 'Off'}
             </button>
@@ -131,7 +131,7 @@ export function EggTracker() {
                   setConfirmReset(false)
                 }}
                 onBlur={() => setConfirmReset(false)}
-                className="inline-flex h-10 items-center rounded-[10px] border border-hairline-strong px-3 text-[15px] font-medium text-ink transition-colors duration-[var(--duration-hover)] hover:bg-raised"
+                className="inline-flex h-11 items-center rounded-[10px] border border-hairline-strong px-3 text-[15px] font-medium text-ink transition-colors duration-[var(--duration-hover)] hover:bg-raised"
               >
                 {confirmReset ? 'Yes, reset' : 'Reset progress'}
               </button>

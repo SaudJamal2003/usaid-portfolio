@@ -176,7 +176,7 @@ export function EggsProvider({ children }: { children: ReactNode }) {
       {message && (
         <p
           role="status"
-          className="fixed bottom-24 left-1/2 z-[var(--z-overlay)] -translate-x-1/2 whitespace-nowrap rounded-[12px] bg-ink px-4 py-2 text-[15px] font-medium text-bg shadow-card"
+          className="fixed bottom-[calc(32px+env(safe-area-inset-bottom))] left-1/2 z-[var(--z-overlay)] -translate-x-1/2 whitespace-nowrap rounded-[12px] bg-ink px-4 py-2 text-[15px] font-medium text-bg shadow-card"
         >
           {message}
         </p>

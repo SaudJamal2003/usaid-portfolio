@@ -9,7 +9,7 @@ export type EggsState = {
   markFound: (id: EggId, anchor?: Element | DOMRect | null) => void
   /** Forget every find (the tracker's "Reset progress"). */
   resetFound: () => void
-  /** A short message above the dock, read out to screen readers too. */
+  /** A short message at the foot of the screen, read out to screen readers too. */
   toast: (message: string) => void
   /** The hint wiggle for unfound eggs (a switch in the tracker). */
   hints: boolean

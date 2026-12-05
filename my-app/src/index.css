@@ -32,7 +32,7 @@
   --card-lines: 1;
   --shadow-soft: none;
   --accent-display: var(--accent-text);
-  /* The header and the dock (layout/SiteHeader.tsx, shared/SiteDock.tsx),
+  /* The header bar (layout/SiteHeader.tsx),
      per mode: here sketch's paper pills with an ink hairline, an ink dot
      and an ink Contact button; the default site's below. */
   --chrome-line: var(--ink-line);
@@ -286,7 +286,7 @@
   --card-radius: 20px;
   --card-lines: 0;
   --shadow-soft: 0 1px 2px rgb(16 16 16 / 0.04), 0 12px 32px -8px rgb(16 16 16 / 0.12);
-  /* The header and the dock: white pills, a soft shadow, an orange dot and
+  /* The header bar: a white pill, a soft shadow, an orange dot and
      the orange Contact button with its black outline. */
   --chrome-line: var(--hairline);
   --chrome-shadow: var(--shadow-soft);
@@ -690,11 +690,11 @@
 }
 
 .case-carousel__stage {
-  --nav: 24px; /* breathing room above the cards; the header scrolls away */
-  --dock: 88px; /* the floating dock at the bottom of the screen */
+  --nav: 88px; /* the fixed header bar at the top of the screen */
+  --dock: 24px; /* breathing room under the cards */
   /* 56.4% of the width all the way up: on wide screens a narrower card would
      leave the screen edges empty mid-scroll. Capped by height so card,
-     caption and indicator fit between the top and the dock. */
+     caption and indicator fit between the header and the bottom. */
   --cw: min(56.4cqw, 1100px, calc((100svh - var(--nav) - var(--dock) - 330px) * 2));
   --ch: calc(var(--cw) / 2);
   /* Room above the cards for the side cards' taller edges (+11%). */
@@ -893,11 +893,11 @@ html:not(.js) img[data-pending] {
 /* The pixel portrait (pixel/PixelPortrait.tsx): the photo fades out as its
    pixels take over and back in when they are home. A crossfade, so it
    stays with reduced motion. */
-/* The dock's tooltips (shared/DockButton.tsx): the control's name and its
-   key, above it, on hover and on keyboard focus. Not on touch screens. */
-.dock-tip {
+/* The header's tooltips (layout/ChromeButton.tsx): the control's name and
+   its key, under it, on hover and on keyboard focus. Not on touch screens. */
+.chrome-tip {
   position: absolute;
-  bottom: calc(100% + 12px);
+  top: calc(100% + 10px);
   left: 50%;
   translate: -50% 0;
   display: flex;
@@ -916,7 +916,7 @@ html:not(.js) img[data-pending] {
   transition: opacity var(--duration-hover) ease-out;
 }
 
-.dock-tip kbd {
+.chrome-tip kbd {
   display: inline-grid;
   place-items: center;
   min-width: 18px;
@@ -928,24 +928,24 @@ html:not(.js) img[data-pending] {
   font-size: 12px;
 }
 
-.dock-tool:hover > .dock-tip,
-.dock-tool:focus-visible > .dock-tip {
+.chrome-tool:hover > .chrome-tip,
+.chrome-tool:focus-visible > .chrome-tip {
   opacity: 1;
 }
 
 /* An open menu covers its button's tooltip. */
-.dock-tool[aria-expanded='true'] > .dock-tip {
+.chrome-tool[aria-expanded='true'] > .chrome-tip {
   opacity: 0;
 }
 
 @media (hover: none) {
-  .dock-tip {
+  .chrome-tip {
     display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dock-tip {
+  .chrome-tip {
     transition: none;
   }
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 
-/* Critique (C, or the marker in the dock), a tool in every mode: a marker
+/* Critique (C, or the marker in the header), a tool in every mode: a marker
    in the mode's accent over the whole page. Scribble on
    anything; the marks scroll with the page. Clear wipes them, C or Esc
    leaves, and nothing is saved anywhere.

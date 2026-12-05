@@ -7,9 +7,9 @@ import { PageFooter, PageHeader } from '../mode/chrome'
 
 /* The default site's home page (light and dark). Sketch mode has its own
    (pages/Home.tsx, in the sketch chunk). Nothing here may import sketch
-   code: the engraving, the WebGL portrait, the eggs, the dock.
+   code: the engraving, the WebGL portrait, the eggs.
 
-   The navigation is the floating dock (overScene: no room kept at the
+   The header bar floats over the scene (overScene: no room kept at the
    top), so the hero's scenery starts at the very top edge. */
 
 const COLUMN = 'mx-auto w-full max-w-[1440px] overflow-x-clip'

@@ -12,9 +12,9 @@ export type HeaderProps = {
 export type Chrome = {
   Header: ComponentType<HeaderProps>
   Footer: ComponentType
-  /** The mode's own controls, after the dock's core items (sketch: the
-      weather, its day and night, Inspect); none in light and dark. */
-  DockExtras?: ComponentType
+  /** The mode's own item in the header, after the tools (sketch: the egg
+      tracker); none in light and dark. `inline` in the phone sheet. */
+  HeaderExtras?: ComponentType<{ inline?: boolean }>
 }
 
 export const ChromeContext = createContext<Chrome>({ Header: DefaultNav, Footer: DefaultFooter })

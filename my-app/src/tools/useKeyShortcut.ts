@@ -5,7 +5,7 @@ import { useTools } from './context'
 
    Ignored while typing (inputs, text areas, editable text, select menus),
    with any modifier held, on key repeat, and whenever the visitor has turned
-   shortcuts off (the dock's keyboard menu; WCAG 2.1.4). */
+   shortcuts off (the header's keyboard menu; WCAG 2.1.4). */
 function isTyping(target: EventTarget | null) {
   const el = target as HTMLElement | null
   if (!el) return false

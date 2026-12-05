@@ -13,7 +13,7 @@ import { isWeather } from './weather'
      the tone is the only thing that picks the scene.
    - t is only where the sun or the moon sits: a fixed morning sun by day
      and a late moon by night, unless someone drags it (manual).
-   - Weather (clear, monsoon, haze) is the dock's tool (tools/), one choice
+   - Weather (clear, monsoon, haze) is the header's tool (tools/), one choice
      for every mode and both tones.
    The style persists in localStorage (if it's there).
    Text over the sky uses --sky-ink, one fixed value per theme (index.css). */

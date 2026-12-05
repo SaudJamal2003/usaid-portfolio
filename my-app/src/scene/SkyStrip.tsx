@@ -1,4 +1,4 @@
-/* Case study pages get the dock and a thin strip of the same sky, never the
+/* Case study pages get a thin strip of the same sky, never the
    full scene: the work stays in front. The colours follow the theme. */
 export function SkyStrip() {
   return (

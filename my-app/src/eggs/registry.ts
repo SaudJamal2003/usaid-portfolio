@@ -1,7 +1,7 @@
 /* The 13 easter eggs of the engraved hero (sketch mode only), in the
    brief's order. Names stay hidden in the tracker until found; hints are
    what "Show me a hint" reveals, one at a time. Inspect and Critique were
-   eggs 13 and 14; they are the dock's tools in every mode now. */
+   eggs 13 and 14; they are the header's tools in every mode now. */
 
 export type EggId =
   | 'drag-sun'

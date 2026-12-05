@@ -6,7 +6,7 @@ import { ActionLink } from './ActionLink'
    modes never moves it: under each mode's band (the same height in all,
    clamp(260px, 30vw, 480px)), the portrait overlapping the band by half its
    size, then the greeting as the headline, large and on one line, the
-   sentence, and the two actions. At 1280 x 800 the actions clear the dock
+   sentence, and the two actions. At 1280 x 800 the actions sit inside the fold
    by 16px or more.
 
    Only the look differs, through tokens: the headline's face (.font-serif:

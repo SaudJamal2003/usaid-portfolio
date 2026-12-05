@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-/* Inspect (I, or the ruler in the dock), a tool in every mode: the page's real
+/* Inspect (I, or the ruler in the header), a tool in every mode: the page's real
    layout, read from the live DOM rather than drawn from memory.
 
    - Columns: the grid of the section in view ([data-grid], from its computed

@@ -25,7 +25,7 @@ import { weatherOver } from './weather'
    that changed are painted. It stops while the tab is hidden or the band
    is off screen. With reduced motion, one still scene and no cycling.
 
-   The dock's weather (monsoon, haze) is drawn over every frame in cells
+   The header's weather (monsoon, haze) is drawn over every frame in cells
    (./weather.ts).
 
    ?scene=seafront (meadow, seafront, rooftops, monsoon) picks the first

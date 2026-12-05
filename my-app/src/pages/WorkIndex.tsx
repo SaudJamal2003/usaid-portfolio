@@ -217,7 +217,7 @@ export function WorkIndex() {
           </div>
         </main>
       </div>
-      {/* The WebGL plates (desktop with motion only), under the header and dock. */}
+      {/* The WebGL plates (desktop with motion only), under the header. */}
       <div ref={canvasRef} data-work-canvas aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1]" />
       <PageFooter />
     </>

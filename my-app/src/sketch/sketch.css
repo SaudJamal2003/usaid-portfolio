@@ -45,17 +45,17 @@
   animation-timing-function: var(--ease-scrub);
 }
 
-/* The page, and the floating controls that sit over the band (the dock,
+/* The page, and the floating controls that sit over the band (the header,
    the scene preview, the egg list), switch at once and stay on top. */
 ::view-transition-old(root),
-::view-transition-old(dock),
+::view-transition-old(site-header),
 ::view-transition-old(scene-preview),
 ::view-transition-old(egg-list) {
   display: none;
 }
 
 ::view-transition-new(root),
-::view-transition-new(dock),
+::view-transition-new(site-header),
 ::view-transition-new(scene-preview),
 ::view-transition-new(egg-list) {
   animation: none;

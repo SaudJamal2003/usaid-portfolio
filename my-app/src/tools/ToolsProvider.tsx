@@ -5,7 +5,7 @@ import { isWeather, type Weather } from '../theme/weather'
 import { ToolsContext, type Tool } from './context'
 import { useKeyShortcut } from './useKeyShortcut'
 
-/* The dock's tools, the same in every mode:
+/* The header's tools, the same in every mode:
 
    - Weather: clear, monsoon or haze, one choice for every mode and both
      tones. The pixel scenes draw it in cells (rain streaks, a pale haze),
@@ -13,7 +13,7 @@ import { useKeyShortcut } from './useKeyShortcut'
    - Inspect (I): the page's real layout, read from the live DOM.
    - Critique (C): a marker in the mode's accent over the whole page.
    - Single-key shortcuts: N (light or dark), W (weather), I and C. They can
-     be turned off in the dock, for speech input and anyone who types by
+     be turned off in the header, for speech input and anyone who types by
      accident (WCAG 2.1.4); the choice is saved.
 
    Inspect and Critique load on first use, not with the page. The weather
@@ -60,7 +60,7 @@ function Shortcuts({ tool, setTool }: { tool: Tool; setTool: (t: Tool) => void }
   useKeyShortcut('n', () => void setTone(tone === 'dark' ? 'light' : 'dark'))
   useKeyShortcut('i', () => setTool(tool === 'inspect' ? null : 'inspect'))
   useKeyShortcut('c', () => setTool(tool === 'critique' ? null : 'critique'))
-  // W opens (or closes) the weather menu on whichever dock is on screen.
+  // W opens (or closes) the weather menu (or the Tools menu), whichever is on screen.
   useKeyShortcut('w', () => {
     const shown = [...document.querySelectorAll<HTMLElement>('[data-dock="weather"]')].find((el) => el.getClientRects().length > 0)
     shown?.click()

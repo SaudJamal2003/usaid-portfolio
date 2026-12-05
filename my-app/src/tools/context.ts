@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { Weather } from '../theme/weather'
 
-/* The dock's tools, in every mode (ToolsProvider has the doc). */
+/* The header's tools, in every mode (ToolsProvider has the doc). */
 
 export type Tool = 'inspect' | 'critique' | null
 

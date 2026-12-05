@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from 'react'
 
-/* What the phone sheets (the header's menu, the dock's tools) share while
+/* What the phone sheets (the header's menu on phones) share while
    open: focus moves into the sheet, Tab stays inside it, Escape closes it,
    the page behind does not scroll, and on closing focus goes back to the
    button that opened it. */
