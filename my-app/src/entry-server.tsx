@@ -2,11 +2,15 @@ import { StrictMode } from 'react'
 import { renderToString } from 'react-dom/server'
 import App from './App.tsx'
 import { setServerPath } from './router'
-import { casePages } from './content/caseStudies'
+import { casePages } from './content/caseStudies/registry'
+import { CaseRoute } from './components/casePage/CaseRoute'
+import { setEagerCaseRoute } from './components/casePage/lazyRoute'
 import { pageTitle } from './components/casePage/head'
 
 /* Build-time render for scripts/prerender.mjs: the markup of one route,
    before any browser state (clock, storage, screen) is known. */
+setEagerCaseRoute(CaseRoute)
+
 export function render(path: string) {
   setServerPath(path)
   return renderToString(

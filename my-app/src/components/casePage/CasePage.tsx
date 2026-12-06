@@ -1,6 +1,6 @@
 import { useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { caseStudies } from '../../content/site'
-import { findCasePage } from '../../content/caseStudies'
+import { findCasePage } from '../../content/caseStudies/registry'
 import type { CaseMedia, CaseStudyPage } from '../../content/caseStudies/types'
 import { ChromeContext } from '../../mode/chromeContext'
 import { PageFooter, PageHeader } from '../../mode/chrome'

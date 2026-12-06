@@ -8,7 +8,7 @@ import type { CaseStudyPage } from './types'
 
 const SIZE = { width: 1600, height: 1000 }
 
-export const dayframe: CaseStudyPage = {
+const dayframe: CaseStudyPage = {
   slug: 'dayframe',
   name: 'Dayframe',
   title: 'Dayframe: replacing the workload sheet my design team kept forgetting',
@@ -34,7 +34,7 @@ export const dayframe: CaseStudyPage = {
     { rule: 'Logging must take seconds.', why: 'Time is free entry, so nobody has to fit a format.' },
     { rule: "Remind, don't nag.", why: 'Prompts arrive where people already work: Slack and Google Calendar.' },
     { rule: "Everyone can see everyone's log.", why: 'It matches how the sheet already works, so there is no new privacy rule to learn.' },
-    { rule: 'It should be pleasant enough to return to:', why: 'streaks and a daily puzzle make the habit light.' },
+    { rule: 'It should be pleasant enough to return to.', why: 'Streaks and a daily puzzle make the habit light.' },
   ],
   solutions: [
     { id: 'log', title: 'Log a task', decision: 'Pick a project, add the task, time and status.', images: [{ description: 'logging a task', ...SIZE }] },
@@ -64,3 +64,5 @@ export const dayframe: CaseStudyPage = {
   next: [],
   published: false,
 }
+
+export default dayframe

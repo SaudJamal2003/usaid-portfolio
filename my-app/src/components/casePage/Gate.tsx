@@ -25,6 +25,8 @@ const key = (slug: string) => `usaid:gate:${slug}`
 
 type Props = { slug: string; gate: { enabled: boolean; message: string; hash: string } | undefined; children: ReactNode }
 
+/* Not protection for confidential work: the content still ships in the
+   bundle. Only a "please ask first" gate. */
 export function Gate({ slug, gate, children }: Props) {
   const [open, setOpen] = useState(() => !gate?.enabled || (typeof window !== 'undefined' && sessionStorage.getItem(key(slug)) === gate.hash))
   const [wrong, setWrong] = useState(false)

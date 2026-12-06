@@ -6,6 +6,8 @@ import { person } from './content/site'
 import { setHydrating } from './lib/hydration'
 import { loadSketch } from './mode/sketchLoader'
 import { saveMode, systemTone } from './mode/mode'
+import { isCasePage } from './content/caseStudies'
+import { preloadCaseRoute } from './components/casePage/lazyRoute'
 
 /* Lets CSS keep script-only states (hidden-until-hovered UI and the like)
    behind `.js`, so the page reads fully with scripting off. (The inline
@@ -18,6 +20,12 @@ console.log(
   'font-weight: 600',
   'font-weight: 400',
 )
+
+/* A case study's template is its own chunk (components/casePage/lazyRoute.ts):
+   on its URL, fetch it now, and start the app once it's here. Failing that,
+   the app starts anyway and the template loads lazily. */
+const caseSlug = window.location.pathname.match(/^\/work\/([^/]+)\/?$/)?.[1]
+const caseReady: Promise<unknown> = caseSlug && isCasePage(caseSlug) ? preloadCaseRoute().catch(() => undefined) : Promise.resolve()
 
 const container = document.getElementById('root')!
 const prerendered = container.firstElementChild !== null
@@ -75,7 +83,7 @@ function firstPaint() {
    site is shown instead. */
 function bootSketch() {
   const root = document.documentElement
-  loadSketch().then(
+  Promise.all([loadSketch(), caseReady]).then(
     () => createRoot(container).render(app),
     () => {
       const tone = systemTone()
@@ -104,7 +112,9 @@ if (document.documentElement.dataset.mode === 'sketch') {
     })
   const painted = Promise.all([firstPaint(), decoded, ...masks])
   const cap = new Promise((resolve) => setTimeout(resolve, 1500))
-  void Promise.race([painted, cap]).then(() => requestAnimationFrame(() => setTimeout(mount)))
+  void Promise.race([painted, cap])
+    .then(() => caseReady)
+    .then(() => requestAnimationFrame(() => setTimeout(mount)))
 } else {
-  mount()
+  void caseReady.then(mount)
 }

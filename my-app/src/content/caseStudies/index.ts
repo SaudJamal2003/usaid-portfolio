@@ -1,15 +1,19 @@
-import { dayframe } from './dayframe'
-import type { CaseStudyPage } from './types'
+/* Which slugs have a page on the typed case study template: one file per
+   project in this folder, <slug>.ts, with the page as its default export.
+   Add a project by adding its file, plus one rewrite in vercel.json:
+     { "source": "/work/<slug>", "destination": "/work/<slug>/index.html" }
+   (JSON takes no comments, so the reason lives here: without it, the
+   catch-all rewrite would serve the empty spa.html instead of the page's
+   pre-rendered file. Exact path, no wildcard.)
 
-/* Every case study page built on the typed template, by slug. Add a
-   project: write <slug>.ts in this folder and list it here. The route is
-   /work/<slug>; the older pages (Shukar Hai's hand-built one, the block
+   Only the file names reach the main bundle (from the build-time glob).
+   The pages themselves, and the template, load as their own chunk when a
+   case study is opened (components/casePage/lazyRoute.ts); their registry
+   is registry.ts. The older pages (Shukar Hai's hand-built one, the block
    pages from snapshot/caseStudies.json) keep their routes. */
 
-const PAGES: CaseStudyPage[] = [dayframe]
+const files = import.meta.glob(['./*.ts', '!./index.ts', '!./types.ts', '!./registry.ts'])
 
-export function findCasePage(slug: string): CaseStudyPage | null {
-  return PAGES.find((page) => page.slug === slug) ?? null
-}
+export const CASE_PAGE_SLUGS: readonly string[] = Object.keys(files).map((file) => file.slice(2, -3))
 
-export const casePages = (): readonly CaseStudyPage[] => PAGES
+export const isCasePage = (slug: string) => CASE_PAGE_SLUGS.includes(slug)

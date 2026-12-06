@@ -3,8 +3,8 @@ import { setHydrating } from "./lib/hydration";
 import { About } from "./pages/About";
 import { DefaultHome } from "./pages/DefaultHome";
 import { CaseStudy } from "./pages/CaseStudy";
-import { CasePage } from "./components/casePage/CasePage";
-import { findCasePage } from "./content/caseStudies";
+import { CaseRouteSlot } from "./components/casePage/lazyRoute";
+import { isCasePage } from "./content/caseStudies";
 import { ShukarHai } from "./pages/ShukarHai";
 import { WorkIndex } from "./pages/WorkIndex";
 import { usePathname, useHash } from "./router";
@@ -47,7 +47,7 @@ function Site() {
     return pathname.slice("/work/".length).replace(/\/$/, "") || null;
   })();
 
-  const casePage = caseStudySlug ? findCasePage(caseStudySlug) : null;
+  const casePage = caseStudySlug !== null && isCasePage(caseStudySlug);
 
   // An anchor clicked from another page lands before its section is mounted,
   // so the browser's own fragment scroll finds nothing. Redo it here, before
@@ -81,7 +81,11 @@ function Site() {
   const page = isShukarHai ? (
     <ShukarHai />
   ) : caseStudySlug ? (
-    casePage ? <CasePage page={casePage} /> : <CaseStudy slug={caseStudySlug} />
+    casePage ? (
+      <CaseRouteSlot slug={caseStudySlug} />
+    ) : (
+      <CaseStudy slug={caseStudySlug} />
+    )
   ) : isAbout ? (
     <About />
   ) : isWork ? (
