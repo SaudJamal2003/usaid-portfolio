@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import { SECTION_LABEL, type SectionId } from './sections'
+import { letter, SECTION_LABEL, type SectionId } from './sections'
 
-/* A case study's sections, numbered. From 1280px: a list held at the left
-   while the page scrolls, the section in view marked in the accent
-   (scroll-spy; the colour changes at once, nothing moves). Narrower: a
-   "Jump to" menu at the top of the content. Both are plain anchor links,
-   so they work before (and without) the script. */
+/* A case study's sections, numbered, with the solution's parts under "The
+   solution", lettered as on the page (a, b, c ...). From 1280px: a list
+   held at the left while the page scrolls, the section in view marked in
+   the accent (scroll-spy; the colour changes at once, nothing moves).
+   Narrower: a "Jump to" menu at the top of the content. Both are plain
+   anchor links, so they work before (and without) the script. */
 
 const number = (i: number) => String(i + 1).padStart(2, '0')
+
+type Part = { id: string; title: string }
 
 function useCurrent(ids: SectionId[]) {
   const [current, setCurrent] = useState<SectionId | null>(null)
@@ -35,7 +38,7 @@ function useCurrent(ids: SectionId[]) {
   return current
 }
 
-export function SectionNav({ ids }: { ids: SectionId[] }) {
+export function SectionNav({ ids, solutions = [] }: { ids: SectionId[]; solutions?: Part[] }) {
   const current = useCurrent(ids)
   return (
     <nav aria-label="Sections" className="sticky top-28 hidden xl:block">
@@ -50,6 +53,20 @@ export function SectionNav({ ids }: { ids: SectionId[] }) {
               <span className="tabular-nums">{number(i)}</span>
               <span>{SECTION_LABEL[id]}</span>
             </a>
+            {id === 'solution' && solutions.length > 0 && (
+              <ol className="mb-1 ms-[29px] flex flex-col">
+                {solutions.map((s, k) => (
+                  <li key={s.id}>
+                    <a href={`#solution-${s.id}`} className="flex gap-2 rounded-[8px] py-1 text-[13px] leading-5 text-ink-2 hover:text-ink">
+                      <span aria-hidden="true" className="w-3 shrink-0 text-accent-text">
+                        {letter(k)}
+                      </span>
+                      <span>{s.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            )}
           </li>
         ))}
       </ol>
@@ -57,8 +74,11 @@ export function SectionNav({ ids }: { ids: SectionId[] }) {
   )
 }
 
-export function JumpMenu({ ids }: { ids: SectionId[] }) {
+export function JumpMenu({ ids, solutions = [] }: { ids: SectionId[]; solutions?: Part[] }) {
   const menu = useRef<HTMLDetailsElement>(null)
+  const close = () => {
+    if (menu.current) menu.current.open = false
+  }
   return (
     <details ref={menu} className="cs-jump group mb-12 xl:hidden">
       <summary className="cs-button inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-[12px] border border-ink bg-surface px-4 text-[14px] font-medium text-ink [&::-webkit-details-marker]:hidden">
@@ -71,16 +91,24 @@ export function JumpMenu({ ids }: { ids: SectionId[] }) {
         <ol className="mt-3 flex flex-col rounded-[12px] border border-hairline bg-surface p-2">
           {ids.map((id, i) => (
             <li key={id}>
-              <a
-                href={`#${id}`}
-                onClick={() => {
-                  if (menu.current) menu.current.open = false
-                }}
-                className="flex min-h-11 items-center gap-3 rounded-[8px] px-3 text-[15px] text-ink hover:bg-raised"
-              >
+              <a href={`#${id}`} onClick={close} className="flex min-h-11 items-center gap-3 rounded-[8px] px-3 text-[15px] text-ink hover:bg-raised">
                 <span className="tabular-nums text-ink-2">{number(i)}</span>
                 {SECTION_LABEL[id]}
               </a>
+              {id === 'solution' && solutions.length > 0 && (
+                <ol className="ms-[34px] flex flex-col">
+                  {solutions.map((s, k) => (
+                    <li key={s.id}>
+                      <a href={`#solution-${s.id}`} onClick={close} className="flex min-h-11 items-center gap-2 rounded-[8px] px-3 text-[14px] text-ink hover:bg-raised">
+                        <span aria-hidden="true" className="w-3 shrink-0 text-accent-text">
+                          {letter(k)}
+                        </span>
+                        {s.title}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              )}
             </li>
           ))}
         </ol>

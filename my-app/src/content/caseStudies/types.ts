@@ -39,8 +39,17 @@ export type CaseStudyPage = {
   facts: { role?: string; team?: string; timeline?: string; tools?: string; status?: string }
   inAMinute: { problem?: string; designed?: string; owned: string[]; outcome?: string }
   before: { text?: string; image?: CaseMedia }
-  problem: { text?: string; quote?: { text: string; cite?: string } }
-  /** Three to five. The first sentence is the rule, the rest explains it. */
+  problem: {
+    /** The lead-in, before the list. */
+    text?: string
+    /** Where it breaks down, as a numbered list. */
+    points?: string[]
+    /** One line after the list. */
+    closing?: string
+    quote?: { text: string; cite?: string }
+  }
+  /** Three to five. `rule` is the bold lead sentence, `why` the plain
+      text after it. */
   rules: { rule: string; why?: string }[]
   solutions: {
     id: string

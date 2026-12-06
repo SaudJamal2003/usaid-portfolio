@@ -210,7 +210,7 @@ export const caseStudies: CaseStudyCard[] = [
     title: 'Dayframe',
     tags: ['Product build'],
     status: 'coming-soon',
-    cover: { src: '/work/dayframe/cover.webp', alt: "Dayframe's My Work week view with the November streak calendar in front of it", width: 1600, height: 1000 },
+    cover: { src: '/work/dayframe/cover.webp', alt: "Dayframe's My Sheet for week 3 of November, with the lead dashboard in front of it", width: 1600, height: 1000 },
     mockRatio: [16, 13],
   },
   { slug: 'oro-patient', title: 'Oro patient', tags: ['Healthcare app'], status: 'coming-soon', mockRatio: [4, 5] },

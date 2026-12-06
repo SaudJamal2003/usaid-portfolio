@@ -220,10 +220,10 @@ export function CasePage({ page }: { page: CaseStudyPage }) {
             <Gate slug={page.slug} gate={page.gate}>
               <div className="mt-16 xl:grid xl:grid-cols-[200px_minmax(0,1fr)] xl:gap-16">
                 <div>
-                  <SectionNav ids={sections} />
+                  <SectionNav ids={sections} solutions={solutions} />
                 </div>
                 <div className="min-w-0">
-                  <JumpMenu ids={sections} />
+                  <JumpMenu ids={sections} solutions={solutions} />
                   <div className="flex flex-col gap-20">
                     {show('in-a-minute') && (
                       <Section id="in-a-minute" n={n('in-a-minute')}>
@@ -276,6 +276,16 @@ export function CasePage({ page }: { page: CaseStudyPage }) {
                     {show('problem') && (
                       <Section id="problem" n={n('problem')}>
                         <Prose text={page.problem.text} missing="The problem: text" />
+                        {(page.problem.points ?? []).some(has) && (
+                          <ol className={`flex max-w-[760px] list-decimal flex-col gap-2 ps-6 ${P} marker:tabular-nums marker:text-accent-text`}>
+                            {(page.problem.points ?? []).filter(has).map((point) => (
+                              <li key={point} className="ps-1">
+                                {point}
+                              </li>
+                            ))}
+                          </ol>
+                        )}
+                        <Prose text={page.problem.closing} />
                         {page.problem.quote && has(page.problem.quote.text) ? (
                           <figure className="max-w-[760px] border-l-2 border-accent-text ps-5">
                             <blockquote className="font-serif text-[24px] leading-[1.35] text-ink">{page.problem.quote.text}</blockquote>
@@ -297,7 +307,7 @@ export function CasePage({ page }: { page: CaseStudyPage }) {
                                   {i + 1}.
                                 </span>
                                 <p className={P}>
-                                  <span className="font-medium text-ink">{r.rule}</span>
+                                  <strong className="font-semibold text-ink">{r.rule}</strong>
                                   {r.why && <> {r.why}</>}
                                 </p>
                               </li>

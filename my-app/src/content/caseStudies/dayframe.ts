@@ -1,130 +1,196 @@
 import type { CaseStudyPage } from './types'
 
-/* Dayframe: confirmed text only. Everything left empty stays off the
-   public page until Usaid supplies it (the draft view, ?draft=1 in
-   development, lists it). The image descriptions are only labels for the
-   draft view's placeholders.
+/* Dayframe: the final copy, from Usaid's Dayframe plan and rules files.
+   Fields with no copy stay empty (facts.team, next); the draft view
+   (?draft=1 in development) lists them.
 
-   The images are composed from captures of the real Dayframe prototype
-   (its own demo data). Teammates' names and two client project names in
-   that data are shown as neutral labels ("Designer A", "Client A"). The
-   old shared sheet is not in the Dayframe project, so "before" has no
-   image yet. */
+   The images are composed from 2x captures of the real Dayframe prototype
+   and its own demo data, shown as it is: teammates' names and client
+   project names appear unchanged, pending Usaid's decision on blurring.
+   The team's real sheet (design-refs/sample-sheet.xlsx) is not in the
+   Dayframe project, so "before" has no image yet. The import preview reads
+   the app's import-demo workbook, which is laid out like the team's sheet
+   but is not the real one. */
 
-const SIZE = { width: 1600, height: 1000 }
 const DIR = '/work/dayframe'
 
 const dayframe: CaseStudyPage = {
   slug: 'dayframe',
   name: 'Dayframe',
   title: 'Dayframe: replacing the workload sheet my design team kept forgetting',
-  summary: "A daily work log for ByteCorp's design team, designed and built as a working prototype.",
-  tags: ['Product build'],
+  summary: "A daily work log for ByteCorp's design team, designed to take under 60 seconds and built as a working prototype.",
+  tags: ['Product build', 'Interaction design', 'Design system'],
   cover: {
-    description: 'the Dayframe dashboard',
+    description: 'My Sheet, with the lead dashboard',
     src: `${DIR}/cover.webp`,
-    alt: "Dayframe's My Work week view, with total hours, days logged and hours per day, and the November streak calendar in front of it",
+    alt: "Dayframe's My Sheet for week 3, 16 to 20 November, with today's first two rows logged, and the lead dashboard in front of it showing team hours, working days logged and workload per person",
     width: 1600,
     height: 1000,
   },
   facts: {
-    role: 'Designer and prototype builder',
+    role: 'Product designer and prototype builder',
     timeline: 'Started November 2026',
-    tools: 'React, Tailwind, HeroUI, Claude Code',
+    tools: 'React, TypeScript, Tailwind, HeroUI, Claude Code',
+    status: 'Working demo; backend to follow',
   },
   inAMinute: {
-    problem: 'Our design team logs daily work in a monthly shared sheet that leads and PMs review. People forget to fill it, then backfill it weeks later from memory.',
+    problem:
+      'Every day, each designer on our team logs their work in a shared monthly Google Sheet. People forget, then rebuild a week or two from memory. Leads and PMs still use that sheet as proof of workload.',
     designed:
-      'A portal where you pick a project, log the task, time and status in a few seconds, and get reminders, weekly and monthly summaries, and per-project analytics. It fills standups and meetings from Slack and Google Calendar.',
-    owned: [],
+      "A portal that makes logging a day take under a minute. It pre-fills what it can from the calendar, yesterday's open work and recurring tasks, reads time however you type it, and exports in the same layout as the current sheet. In the prototype the integrations are simulated with realistic data.",
+    owned: [
+      'The product: scope, roles, rules and flows.',
+      'The interface and its design system.',
+      'The working prototype, built as a front end with a mock data layer.',
+      'The pitch story for the team.',
+    ],
+    outcome: "A working demo of the whole flow, from logging a task to the lead's export. The backend and real integrations come next.",
   },
-  before: { image: { description: 'the monthly shared workload sheet', ...SIZE } },
+  before: {
+    text: 'The team logs work in one shared Google Sheet. Weeks sit side by side and people stack down the page. Each person gets a table per weekday with task, time taken, delivery time, status and comment. Holidays are merged cells.',
+    image: { description: "the team's real sheet, names and tasks blurred (design-refs/sample-sheet.xlsx is not in the Dayframe project yet)", width: 1600, height: 1000 },
+  },
   problem: {
-    text: 'The sheet fails for a simple reason: logging is a chore at the end of the day, so it slips, and slipped entries get reconstructed later. That makes the data weakest exactly when leads and PMs rely on it.',
+    text: 'The sheet breaks down in five places:',
+    points: [
+      'People forget, then backfill one or two weeks later from memory.',
+      'Time arrives in every shape: "0.3", "7 min", "1 hour", "1.75".',
+      'Recurring work, such as standups and UX flashcards, is retyped every day.',
+      'Meetings already on Google Calendar are typed in by hand.',
+      'Holidays live in merged cells, not as real days off.',
+    ],
+    closing: 'Leads and PMs rely on this sheet as proof of workload, so the data is weakest exactly where it matters.',
   },
   rules: [
-    { rule: 'Logging must take seconds.', why: 'Time is free entry, so nobody has to fit a format.' },
-    { rule: "Remind, don't nag.", why: 'Prompts arrive where people already work: Slack and Google Calendar.' },
-    { rule: "Everyone can see everyone's log.", why: 'It matches how the sheet already works, so there is no new privacy rule to learn.' },
-    { rule: 'It should be pleasant enough to return to.', why: 'Streaks and a daily puzzle make the habit light.' },
+    { rule: 'Under a minute a day.', why: 'The system pre-fills; people confirm.' },
+    { rule: 'Type it your way.', why: 'Time is free entry, and the field shows how it was read ("= 1h 30m") so a person can correct it.' },
+    { rule: 'Familiar before clever.', why: 'People are moving from a spreadsheet, so the home screen is a spreadsheet.' },
+    { rule: 'Light, never guilty.', why: 'Streaks and a daily puzzle make the habit pleasant. A missed day is never shamed, and weekends, holidays and leave never break a streak.' },
+    { rule: 'Count the work, not the people.', why: 'Hours are never ranked. Leaderboards rank streaks and puzzles only.' },
   ],
   solutions: [
     {
-      id: 'log',
-      title: 'Log a task',
-      decision: 'Pick a project, add the task, time and status.',
+      id: 'log-a-day',
+      title: 'Log a day in a minute',
+      decision:
+        'The home screen, My Sheet, behaves like the spreadsheet it replaces: week tabs, day blocks, arrow-key movement, type to edit, and paste rows straight from Excel or Google Sheets. It saves per cell, and every day ends with one empty row ready to type into. Status colours match the old sheet, so nothing needs relearning.',
+      tradeoff:
+        'Free-entry time makes a bare "8" ambiguous. A bare number up to 12 is read as hours and anything above as minutes. The field shows its reading, and a day over 12 hours triggers a warning, not a block.',
       images: [
         {
-          description: 'logging a task',
-          src: `${DIR}/log.webp`,
-          alt: 'The Log time dialog filled in with project Talent Forge, a task, a duration of 1h 30m and the status In Progress, with the project list open beside it',
-          caption: 'Log a task, with project, time and status',
+          description: 'My Sheet, week view',
+          src: `${DIR}/my-sheet.webp`,
+          alt: 'My Sheet for week 3, 16 to 20 November: Monday has two logged rows, a Talent Forge standup and a design team sync, both completed, and every day from Monday to Friday ends with an empty row; week tabs run along the bottom',
+          caption: 'My Sheet, week 3. Each day ends with an empty row. Demo data.',
           width: 1600,
-          height: 1120,
+          height: 1060,
         },
       ],
     },
     {
-      id: 'reminders',
-      title: 'Reminders and streaks',
+      id: 'pre-fill',
+      title: 'Pre-fill the day',
+      decision:
+        'Suggestions appear as faded rows inside each day: calendar events, yesterday\'s work that is still in progress or awaiting feedback, recurring tasks and Figma activity. One click adds a row, and "Add all" adds the lot. A chip on each day shows how many are waiting.',
+      tradeoff: 'Calendar and Figma are simulated in the prototype, so the sheet shows how the pre-fill would feel without touching anyone\'s real accounts.',
       images: [
         {
-          description: 'a reminder and the logging streak',
-          src: `${DIR}/reminders.webp`,
-          alt: 'Reminder settings for a daily 6:30 PM nudge by Slack DM with a preview of the message, beside the November calendar showing a 7-day streak',
-          caption: 'The daily reminder and its Slack DM preview, with the streak calendar',
+          description: 'a close crop of the suggestion rows on My Sheet',
+          src: `${DIR}/suggestions.webp`,
+          alt: 'Monday on My Sheet with two logged rows, then seven faded suggestion rows, each with an add button: a client call from Calendar, two tasks continued from yesterday, a recurring UX Flashcards task and two tasks from Figma, above an empty row',
+          caption: 'Faded rows are suggestions from the calendar, yesterday\'s work, recurring tasks and Figma (simulated).',
           width: 1600,
-          height: 1120,
+          height: 1000,
         },
       ],
     },
     {
-      id: 'summaries',
-      title: 'Summaries and project analytics',
-      decision: 'Weekly and monthly views, and per-project analytics, in a soft bento dashboard.',
+      id: 'catch-up',
+      title: 'Catch up and keep the habit',
+      decision:
+        'Backfill lists each unlogged working day, oldest first, with the same sheet, the same suggestions and a progress bar. A cleared day collapses to a one-line summary, and clearing them all ends in a small celebration. A streak counts any day with at least one entry. A daily puzzle unlocks once you have logged today, and the team list shows finish times, never hours.',
+      tradeoff:
+        'A backfilled day restores the streak only within two working days. After that the day still counts as logged, but the streak stays broken, so the number stays honest.',
       images: [
         {
-          description: 'the weekly and monthly summaries and project analytics',
-          src: `${DIR}/summaries.webp`,
-          alt: 'My Work for November 2026 with total hours, days logged, hours per day and hours by project, beside the written monthly summary with Copy summary and Export month buttons',
-          caption: 'The month view and its written summary',
+          description: 'Backfill, all caught up',
+          src: `${DIR}/backfill.webp`,
+          alt: 'The Backfill page with a trophy, "All caught up. 8-day streak." and a note that there is nothing to backfill from older weeks, because this week and last week live on My Sheet',
+          caption: 'Backfill, all caught up. Demo data.',
           width: 1600,
-          height: 1120,
+          height: 1060,
+        },
+        {
+          description: 'the daily puzzle result',
+          src: `${DIR}/puzzle.webp`,
+          alt: 'Daily puzzle number 46, a hex match, solved on the first try in 3 seconds, with the result card, its share string and a Copy result button, and the team list ordered by finish time',
+          caption: 'The daily puzzle result, with a shareable string. Demo data.',
+          width: 1600,
+          height: 1060,
         },
       ],
     },
     {
-      id: 'integrations',
-      title: 'Slack and Google Calendar',
-      decision: 'Standups and meetings fill in automatically so people confirm instead of type.',
+      id: 'lead-proof',
+      title: 'Proof for leads, without ranking people',
+      decision:
+        'The lead dashboard shows team hours, days logged, active projects and items awaiting feedback. Workload per person is drawn against an 8-hour-a-day capacity and sorted A to Z, and a consistency grid shows who has filled which day. Export produces a real .xlsx in the current sheet\'s layout.',
+      tradeoff: 'It is a capacity view, not a leaderboard. It answers "is someone overloaded?", not "who worked most?".',
       images: [
         {
-          description: 'a standup and meetings filled from Slack and Google Calendar',
-          src: `${DIR}/integrations.webp`,
-          alt: "My Sheet for Monday 16 November with eight suggested rows, from Calendar, yesterday's work, a recurring task and Figma, each ready to add or dismiss",
-          caption: "Calendar meetings, yesterday's work, recurring tasks and Figma files arrive as suggestions",
+          description: 'the lead dashboard',
+          src: `${DIR}/dashboard.webp`,
+          alt: 'The lead dashboard for 9 to 13 November: team hours, working days logged, active projects and awaiting feedback tiles; workload per person against capacity, sorted A to Z; hours by project; a logging consistency grid by day; and the awaiting-feedback list',
+          caption: 'Lead dashboard, one week. Demo data.',
           width: 1600,
-          height: 1200,
+          height: 1380,
+        },
+      ],
+    },
+    {
+      id: 'import',
+      title: 'Bring the old sheet along',
+      decision:
+        'Import reads the team\'s real sheet layout, with weeks side by side and people stacked, from an .xlsx, a .csv or pasted cells. A preview lets you fix dates, times, statuses and projects before anything is saved. The old sheet has no project column, so projects are guessed from the task text and highlighted when unsure.',
+      tradeoff: 'Imported days count as logged for history but never restore a past streak.',
+      images: [
+        {
+          description: 'the import preview',
+          src: `${DIR}/import.webp`,
+          alt: 'The Import your old sheet dialog at step 3, Preview and fix: 38 rows over 3 weeks, rows grouped by day with the time as typed and how it was read, a status and a guessed project for each, and an Import 34 rows button',
+          caption: 'Import preview, before anything is saved.',
+          width: 1600,
+          height: 1196,
         },
       ],
     },
   ],
   system: {
-    text: 'Built on HeroUI components, icons and fonts, with a soft bento layout and a sparing 3D touch used only where it adds meaning.',
+    text: [
+      'The look is a soft bento dashboard: white cards on a cool grey canvas, one violet accent, and a black pill for the active menu item. Status colours mirror the old sheet. Work screens stay calm and chart-free; charts live only on My Work, Projects, Team and Dashboard.',
+      '3D appears only in moments: the streak flame, the puzzle tile, celebration and empty states, and the login. Never more than one per card, and about three on a screen.',
+      "Colours, radii and shadows are defined once as CSS variables on top of HeroUI's theme. Light is the default, dark is supported, and the target is 4.5:1 text contrast in both.",
+    ].join('\n\n'),
     image: {
       description: 'the tokens and components board',
       src: `${DIR}/system.webp`,
-      alt: "Dayframe's colour, type, radius and spacing tokens, beside components captured from the app: a bento tile, status chips, the active nav item, the Log button and the reminder preview",
-      caption: 'Tokens and components from the app',
+      alt: "Dayframe's colour tokens, chart colours, type scale in Inter, and radius and spacing values, beside components captured from the app: a bento tile, status chips, the active nav item, the Log button and the Slack reminder preview",
+      caption: "Tokens and components, built from the app's real values.",
       width: 1600,
-      height: 1398,
+      height: 1380,
     },
   },
   build: {
-    text: 'I designed the screens, then built the working UI phase by phase from a written plan with Claude Code, so the pitch could show a real flow, not static frames. Developers build the backend after the pitch.',
+    text: 'The product spec and the design rules live in two documents, and I built the prototype one phase at a time with Claude Code, reviewing each phase before starting the next. It is front end only: a mock data layer sits behind async services, integrations are simulated, and data persists in the browser. The types are the contract for the backend, so developers can replace the services with real APIs. Duration parsing, streaks and summaries have unit tests.',
   },
-  outcome: { stats: [] },
-  reflection: [],
+  outcome: {
+    stats: [],
+    text: "A working demo of the whole flow, from logging a task to the lead's export. The backend and real integrations come next.",
+  },
+  reflection: [
+    "The demo proves the flow, not the habit. What it can't show yet is whether a real team keeps using it. The next step is a short trial with teammates: time how long a day takes to log, and check whether the reminder is still needed once suggestions do most of the work.",
+    'The rule I would defend hardest is not ranking people by hours. A log that feels like a scoreboard gets gamed.',
+  ],
   next: [],
   published: false,
 }

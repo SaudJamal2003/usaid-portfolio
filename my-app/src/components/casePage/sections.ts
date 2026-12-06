@@ -27,7 +27,7 @@ export function filledSections(p: CaseStudyPage): SectionId[] {
   const filled: Record<SectionId, boolean> = {
     'in-a-minute': has(p.inAMinute.problem) || has(p.inAMinute.designed) || p.inAMinute.owned.length > 0 || has(p.inAMinute.outcome),
     before: has(p.before.text) || hasMedia(p.before.image),
-    problem: has(p.problem.text) || has(p.problem.quote?.text),
+    problem: has(p.problem.text) || (p.problem.points ?? []).some(has) || has(p.problem.closing) || has(p.problem.quote?.text),
     rules: p.rules.length > 0,
     solution: p.solutions.some(solutionShows),
     system: has(p.system.text) || hasMedia(p.system.image),
