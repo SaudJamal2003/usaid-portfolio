@@ -25,3 +25,8 @@ dist-baseline
 *.sln
 *.sw?
 .env.local
+
+# Review screenshots for Usaid, local only.
+review/
+# Raw captures of the Dayframe app, local only.
+dayframe-captures/
