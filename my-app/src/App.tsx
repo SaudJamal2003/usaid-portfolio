@@ -7,7 +7,7 @@ import { CaseRouteSlot } from "./components/casePage/lazyRoute";
 import { isCasePage } from "./content/caseStudies";
 import { ShukarHai } from "./pages/ShukarHai";
 import { WorkIndex } from "./pages/WorkIndex";
-import { usePathname, useHash } from "./router";
+import { usePathname, useHash, type EntryState } from "./router";
 import { ModeProvider } from "./mode/ModeProvider";
 import { ToolsProvider } from "./tools/ToolsProvider";
 import { useMode } from "./mode/context";
@@ -67,8 +67,10 @@ function Site() {
     const first = firstMount.current;
     firstMount.current = false;
     if (first && !target) return;
+    // Back or forward to a page left through navigate(): where it was.
+    const saved = (history.state as EntryState)?.scrollY;
     window.scrollTo({
-      top: target ? target.getBoundingClientRect().top + window.scrollY : 0,
+      top: typeof saved === "number" ? saved : target ? target.getBoundingClientRect().top + window.scrollY : 0,
     });
   }, [pathname, hash]);
 

@@ -203,6 +203,12 @@ export type CaseStudyCard = {
   cover?: { src: string; alt: string; width: number; height: number; srcSet?: { src: string; width: number }[] }
   /** The placeholder's shape until a cover arrives, width to height. */
   mockRatio?: [number, number]
+  /** A case page that is written but not published: in development, or
+      with ?preview=1 in the URL, a "coming soon" card becomes a link to
+      it with a "Preview" pill. The production build never links it (the
+      pre-rendered home has no href). tags: the case page's chips, for the
+      link's accessible name. */
+  preview?: { href: string; tags: string[] }
 }
 
 export const caseStudies: CaseStudyCard[] = [
@@ -211,6 +217,7 @@ export const caseStudies: CaseStudyCard[] = [
     title: 'Dayframe',
     tags: ['Product build'],
     status: 'coming-soon',
+    preview: { href: '/work/dayframe', tags: ['Product build', 'Interaction design', 'Design system'] },
     cover: {
       src: '/work/dayframe/cover-1200.webp',
       alt: "Dayframe in its dark theme: My Sheet for week 3 of November, with the lead dashboard in front of it",

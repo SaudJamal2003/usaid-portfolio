@@ -47,10 +47,16 @@ export function useHash() {
 /** Programmatic navigation without a full page reload. `pushState` alone does
  *  not fire `popstate`, so every route hook would miss it — dispatch the same
  *  event back/forward already delivers natively. */
+/** What navigate() keeps in each history entry: where the page was
+ *  scrolled when it was left (so Back returns there, see App.tsx) and the
+ *  path it was reached from. */
+export type EntryState = { scrollY?: number; from?: string } | null
+
 export function navigate(href: string) {
   const current = window.location.pathname + window.location.search + window.location.hash
   if (href === current) return
-  history.pushState(null, '', href)
+  history.replaceState({ ...(history.state as EntryState), scrollY: window.scrollY }, '')
+  history.pushState({ from: window.location.pathname } satisfies EntryState, '', href)
   window.dispatchEvent(new PopStateEvent('popstate'))
 }
 

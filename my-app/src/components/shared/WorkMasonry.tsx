@@ -1,4 +1,4 @@
-import type { CSSProperties, MouseEvent } from 'react'
+import { useSyncExternalStore, type CSSProperties, type MouseEvent } from 'react'
 import { caseStudies, type CaseStudyCard } from '../../content/site'
 import { handleLinkClick } from '../../router'
 import { DEFAULT_LOOK, type MasonryLook } from './masonryLook'
@@ -20,11 +20,17 @@ import { CARD_SIZES, srcSetOf } from './srcSet'
    with the focus ring.
 
    Reading order on desktop runs down the left column, then the right
-   (1, 3, 5, 7, then 2, 4, 6, 8), because each column is its own list.
-   While every card is "coming soon" nothing takes focus, so that is only
-   what a screen reader walks. When cards become links, revisit the tab
-   order: either accept column order, or keep one list in sequence and
-   place it into columns some other way.
+   (1, 3, 5, 7, then 2, 4, 6, 8), because each column is its own list, and
+   tab order follows it. Accepted for now: each card says its number ("Project
+   3 of 8"), so the sequence survives. Revisit when more cards are links:
+   keep one list in sequence and place it into columns some other way.
+
+   Preview (development, or ?preview=1): a "coming soon" card with a
+   written case page becomes a link to it, with a "Preview" pill and the
+   page's tags in its name. The pre-rendered home never has it: the server
+   snapshot below is false, so the built HTML has no href, and the browser
+   turns it on after hydration. Hover zooms the image slightly inside its
+   frame (no layout shift; none with reduced motion).
 
    The same cards in every mode. Sketch swaps the frame for an ink outline
    and the chips for ink ones in the serif (home/InkCaseFrame.tsx, in the
@@ -32,14 +38,32 @@ import { CARD_SIZES, srcSetOf } from './srcSet'
 
 const CHIP = 'rounded-[7px] px-2 py-[3px] text-[12px] font-medium leading-4'
 
-const label = (card: CaseStudyCard, index: number) =>
-  `Project ${index + 1} of ${caseStudies.length}: ` + [card.title, ...card.tags, card.status === 'live' ? '' : 'coming soon'].filter(Boolean).join(', ')
+const label = (card: CaseStudyCard, index: number, preview: boolean) =>
+  `Project ${index + 1} of ${caseStudies.length}: ` +
+  (preview && card.preview
+    ? [card.title, ...card.preview.tags.map((t) => t.toLowerCase()), 'preview']
+    : [card.title, ...card.tags, card.status === 'live' ? '' : 'coming soon']
+  )
+    .filter(Boolean)
+    .join(', ')
 
-function Card({ card, index, look }: { card: CaseStudyCard; index: number; look: MasonryLook }) {
+const noSubscribe = () => () => {}
+/** Development, or ?preview=1 in the URL; always false while pre-rendering
+    and hydrating. */
+function usePreview() {
+  return useSyncExternalStore(
+    noSubscribe,
+    () => import.meta.env.DEV || new URLSearchParams(window.location.search).get('preview') === '1',
+    () => false,
+  )
+}
+
+function Card({ card, index, look, previewOn }: { card: CaseStudyCard; index: number; look: MasonryLook; previewOn: boolean }) {
+  const preview = previewOn && card.status === 'coming-soon' && !!card.preview
   const [w, h] = card.mockRatio ?? [16, 11]
   const body = (
     <>
-      <span className="sr-only">{label(card, index)}</span>
+      <span className="sr-only">{label(card, index, preview)}</span>
       <span aria-hidden="true" className={`relative block p-1.5 ${look.frameClass}`}>
         {look.frame?.(index)}
         <span className="relative block overflow-hidden rounded-[10px]">
@@ -53,14 +77,16 @@ function Card({ card, index, look }: { card: CaseStudyCard; index: number; look:
               height={card.cover.height}
               loading="lazy"
               decoding="async"
-              className="block h-auto w-full object-cover"
+              className={`block h-auto w-full object-cover ${preview ? 'transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100' : ''}`}
             />
           ) : (
             <span className="flex w-full items-center justify-center bg-raised text-[13px] leading-4 text-ink-2" style={{ aspectRatio: `${w} / ${h}` }}>
               Mockup image
             </span>
           )}
-          {card.status === 'coming-soon' && (
+          {preview ? (
+            <span className="absolute left-2 top-2 rounded-full border border-hairline bg-surface px-2 py-[3px] text-[11px] leading-[14px] text-ink-2">Preview</span>
+          ) : card.status === 'coming-soon' && (
             <span className="absolute left-2 top-2 rounded-full border border-hairline bg-surface px-2 py-[3px] text-[11px] leading-[14px] text-ink-2">Coming soon</span>
           )}
           <span className="absolute inset-x-2 bottom-2 flex flex-wrap items-end gap-1">
@@ -75,13 +101,13 @@ function Card({ card, index, look }: { card: CaseStudyCard; index: number; look:
       </span>
     </>
   )
-  const href = card.status === 'live' ? card.href : undefined
+  const href = card.status === 'live' ? card.href : preview ? card.preview?.href : undefined
   // Narrow screens: one column, back in reading order.
   const order: CSSProperties = { order: index }
   return (
     <li style={order}>
       {href ? (
-        <a href={href} onClick={(e: MouseEvent<HTMLElement>) => handleLinkClick(e, href)} className="block rounded-[14px]">
+        <a href={href} onClick={(e: MouseEvent<HTMLElement>) => handleLinkClick(e, href)} className="group block rounded-[14px]">
           {body}
         </a>
       ) : (
@@ -93,12 +119,13 @@ function Card({ card, index, look }: { card: CaseStudyCard; index: number; look:
 
 export function WorkMasonry({ look = DEFAULT_LOOK }: { look?: MasonryLook }) {
   const cards = caseStudies.map((card, index) => ({ card, index }))
+  const previewOn = usePreview()
   const column = (side: 0 | 1) => (
     <ul role="list" className="contents lg:flex lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-3">
       {cards
         .filter(({ index }) => index % 2 === side)
         .map(({ card, index }) => (
-          <Card key={card.slug} card={card} index={index} look={look} />
+          <Card key={card.slug} card={card} index={index} look={look} previewOn={previewOn} />
         ))}
     </ul>
   )

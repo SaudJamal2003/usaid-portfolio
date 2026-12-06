@@ -5,7 +5,13 @@
    the Dayframe project: npx vite --port 5180), ffmpeg on the PATH, and
    this project's Playwright and sharp. Run it from this project's root.
 
-     node scripts/dayframe-reel.mjs [--out public/work/dayframe] [--preview <dir>]
+     node scripts/dayframe-reel.mjs [--out public/work/dayframe] [--preview <dir>] [--small-only]
+
+   --small-only records the reel again for the 800-wide files only, with a
+   larger caption chip: on a 390px phone the video shows about 328px wide,
+   so the chip's text is set at 70px on the 1600px stage to read at 14px or
+   more there. It sits in the open sky right of the top-left chip zone.
+   The 1600 files and the covers are left as they are.
 
    Writes to --out:
      reel.webm (VP9) and reel.mp4 (H.264), 1600x1000, 24 fps, about 25 s, no audio
@@ -65,6 +71,7 @@ const arg = (name, fallback) => {
 }
 const OUT = resolve(arg('out', 'public/work/dayframe'))
 const PREVIEW = arg('preview') && resolve(arg('preview'))
+const SMALL_ONLY = process.argv.includes('--small-only')
 const APP = 'http://localhost:5180'
 const DASH_APP = 'http://[::1]:5180'
 const W = 1600
@@ -132,7 +139,7 @@ body{background:url(data:image/png;base64,${png.toString('base64')}) 0 0/${W}px 
 #cursor{position:absolute;left:0;top:0;z-index:10;pointer-events:none;transform-origin:2px 2px;transition:scale 90ms,opacity 300ms;opacity:0}
 #cursor.on{opacity:1}
 #cursor.down{scale:.86}
-#caption{position:absolute;top:52px;left:50%;translate:-50% 0;z-index:9;font:500 22px/1 Figtree,sans-serif;color:${CHIP.ink};background:${CHIP.bg};box-shadow:${CHIP.shadow};border-radius:999px;padding:12px 22px 13px;white-space:nowrap;opacity:0;transition:opacity 260ms ease}
+#caption{position:absolute;top:${SMALL_ONLY ? 18 : 52}px;left:${SMALL_ONLY ? 1040 : W / 2}px;translate:-50% 0;z-index:9;font:500 ${SMALL_ONLY ? 70 : 22}px/1 Figtree,sans-serif;color:${CHIP.ink};background:${CHIP.bg};box-shadow:${CHIP.shadow};border-radius:999px;padding:${SMALL_ONLY ? '16px 36px 18px' : '12px 22px 13px'};white-space:nowrap;opacity:0;transition:opacity 260ms ease}
 #caption.on{opacity:1}
 </style></head><body>
 <div id="stage"><div class="win" id="sheet"><iframe src="${APP}/" title="My Sheet"></iframe></div>
@@ -497,11 +504,11 @@ async function main() {
       }
     }
   }
-  encode('reel', W, 1.5 * 1024 * 1024)
+  if (!SMALL_ONLY) encode('reel', W, 1.5 * 1024 * 1024)
   encode('reel-800', 800, 600 * 1024)
 
   // The cover at three widths. The smallest has the tightest budget.
-  for (const [file, width, quality] of [
+  for (const [file, width, quality] of SMALL_ONLY ? [] : [
     ['cover.webp', 1600, 85],
     ['cover-1200.webp', 1200, 85],
     ['cover-800.webp', 800, 80],

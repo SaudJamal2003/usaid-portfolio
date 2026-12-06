@@ -1,10 +1,10 @@
-import { useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { useContext, useEffect, useMemo, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react'
 import { caseStudies } from '../../content/site'
 import { findCasePage } from '../../content/caseStudies/registry'
 import type { CaseMedia, CaseStudyPage } from '../../content/caseStudies/types'
 import { ChromeContext } from '../../mode/chromeContext'
 import { PageFooter, PageHeader } from '../../mode/chrome'
-import { handleLinkClick } from '../../router'
+import { handleLinkClick, type EntryState } from '../../router'
 import { DRAFT } from './draft'
 import { Gate } from './Gate'
 import { applyHead, pageTitle } from './head'
@@ -175,6 +175,18 @@ function Checklist({ page }: { page: CaseStudyPage }) {
   )
 }
 
+/* "Back to work": from the home page, it goes back in history, so the grid
+   is where it was left (App.tsx restores the scroll); from anywhere else
+   (a shared link), to the home page's work section. */
+function backToWork(event: MouseEvent<HTMLAnchorElement>) {
+  if ((history.state as EntryState)?.from === '/' && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
+    event.preventDefault()
+    history.back()
+    return
+  }
+  handleLinkClick(event, '/#work')
+}
+
 export function CasePage({ page }: { page: CaseStudyPage }) {
   const sections = useMemo(() => (DRAFT ? ALL_SECTIONS : filledSections(page)), [page])
   const images = useMemo(() => pageImages(page), [page])
@@ -202,11 +214,11 @@ export function CasePage({ page }: { page: CaseStudyPage }) {
             {DRAFT && <Checklist page={page} />}
 
             <div className="max-w-[920px]">
-              <a href="/#work" onClick={(e) => handleLinkClick(e, '/#work')} className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-accent-text underline-offset-4 hover:underline">
+              <a href="/#work" onClick={backToWork} className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-accent-text underline-offset-4 hover:underline">
                 <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
                   <path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                Work
+                Back to work
               </a>
               <h1 className="mt-4 font-serif text-[clamp(36px,4.6vw,60px)] leading-[1.05] text-ink text-balance">{page.title}</h1>
               {has(page.summary) ? <p className="mt-5 max-w-[760px] text-[19px] leading-8 text-ink-2">{page.summary}</p> : DRAFT && <Missing label="Summary" className="mt-5" />}
