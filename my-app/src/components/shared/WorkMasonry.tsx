@@ -14,8 +14,16 @@ import { DEFAULT_LOOK, type MasonryLook } from './masonryLook'
    supplied the image is a tinted block at the card's mockRatio.
 
    A "coming soon" card is not a link and takes no focus or hover; a
-   screen reader hears "Title, tags, coming soon". A live card with an
-   href is one link, with the focus ring.
+   screen reader hears "Project 3 of 8: Title, tags, coming soon", so the
+   sequence survives the columns. A live card with an href is one link,
+   with the focus ring.
+
+   Reading order on desktop runs down the left column, then the right
+   (1, 3, 5, 7, then 2, 4, 6, 8), because each column is its own list.
+   While every card is "coming soon" nothing takes focus, so that is only
+   what a screen reader walks. When cards become links, revisit the tab
+   order: either accept column order, or keep one list in sequence and
+   place it into columns some other way.
 
    The same cards in every mode. Sketch swaps the frame for an ink outline
    and the chips for ink ones in the serif (home/InkCaseFrame.tsx, in the
@@ -23,13 +31,14 @@ import { DEFAULT_LOOK, type MasonryLook } from './masonryLook'
 
 const CHIP = 'rounded-[7px] px-2 py-[3px] text-[12px] font-medium leading-4'
 
-const label = (card: CaseStudyCard) => [card.title, ...card.tags, card.status === 'live' ? '' : 'coming soon'].filter(Boolean).join(', ')
+const label = (card: CaseStudyCard, index: number) =>
+  `Project ${index + 1} of ${caseStudies.length}: ` + [card.title, ...card.tags, card.status === 'live' ? '' : 'coming soon'].filter(Boolean).join(', ')
 
 function Card({ card, index, look }: { card: CaseStudyCard; index: number; look: MasonryLook }) {
   const [w, h] = card.mockRatio ?? [16, 11]
   const body = (
     <>
-      <span className="sr-only">{label(card)}</span>
+      <span className="sr-only">{label(card, index)}</span>
       <span aria-hidden="true" className={`relative block p-1.5 ${look.frameClass}`}>
         {look.frame?.(index)}
         <span className="relative block overflow-hidden rounded-[10px]">
