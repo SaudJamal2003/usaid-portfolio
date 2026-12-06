@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react'
 import type { Egg, EggId } from './registry'
 
 export type EggsState = {
-  /** The eggs that count on this device (13). */
+  /** The eggs that count on this device (16). */
   eggs: Egg[]
   found: ReadonlySet<EggId>
   /** Mark an egg found. `anchor` is where the handwritten "found!" appears. */

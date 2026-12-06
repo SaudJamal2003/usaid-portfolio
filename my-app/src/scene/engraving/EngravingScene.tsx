@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useEggs } from '../../eggs/context'
 import { useMediaQuery } from '../layout'
 import { useTheme } from '../../theme/context'
@@ -8,6 +8,9 @@ import { BODY_TRACK_NARROW, BODY_TRACK_WIDE, CLOCK_FACES, COMPACT_QUERY, EGG_IDS
 import { below, ClearanceContext, useClearance, useMeasuredClearance, type Clearance } from './clearance'
 import { EggButton } from './EggButton'
 import { Blackout, InkEggs } from './InkEggs'
+import { hazeMask, WIPE_WIDTH } from './haze'
+import { CeilingFan, HazeWipe, HicksPigeons, Puddle, WashingLine } from './MoreEggs'
+import { TouchHitsContext, useTouchHits } from './touchHits'
 import { SKYLINE_PATH } from './skyline.gen'
 
 /* The hero scene: an engraving of Karachi rooftops around a clock tower.
@@ -24,7 +27,8 @@ import { SKYLINE_PATH } from './skyline.gen'
       only shows (and sways) while the palm egg plays.
    5. Haze, a paper veil over the far buildings (weather).
    6. Drawn in code, in the same ink: monsoon clouds, the clock's hands
-      (Karachi time), the eggs (InkEggs), the blackout and the sun.
+      (Karachi time), the eggs (InkEggs, MoreEggs), the blackout, the
+      ceiling fan and the sun.
    7. Monsoon rain, a hatched sheet over everything.
    Paper grain and the bottom fade are masks and tokens (index.css).
 
@@ -43,6 +47,13 @@ export function EngravingScene({ className = '' }: { className?: string }) {
   const [free, setFree] = useState(false)
   // Where the header bar covers the scene: the sky's eggs keep out of it.
   const clearance = useMeasuredClearance(frame, compact)
+  // Touch screens: egg hit areas of at least 44px (touchHits.ts).
+  const touchHits = useTouchHits(useMediaQuery('(pointer: coarse)'), clearance)
+  // The haze wiped so far (one SVG path), for this weather only.
+  const [wiped, setWiped] = useState({ weather, path: '' })
+  const wipe = wiped.weather === weather ? wiped.path : ''
+  const addWipe = useCallback((part: string) => setWiped((w) => ({ weather, path: (w.weather === weather ? w.path : '') + part })), [weather])
+  const hazeStyle = wipe ? { maskImage: hazeMask(wipe), WebkitMaskImage: hazeMask(wipe), maskSize: '100% 100%', WebkitMaskSize: '100% 100%' } : undefined
 
   // Phones: open centred on the tower (the snap does that before any
   // script), then release the snap so the band scrolls freely.
@@ -60,15 +71,22 @@ export function EngravingScene({ className = '' }: { className?: string }) {
         <Washes />
         <div aria-hidden="true" className="engraving-ink absolute inset-0" />
         <PalmCrown />
-        <div aria-hidden="true" className="engraving-haze pointer-events-none absolute inset-0" />
+        <div aria-hidden="true" className="engraving-haze pointer-events-none absolute inset-0" style={hazeStyle} />
         <svg viewBox={VIEWBOX} className="absolute inset-0 size-full overflow-visible" aria-label="Rooftops around the clock tower">
           <ClearanceContext.Provider value={clearance}>
-            <WeatherInk weather={weather} />
-            <Clock />
-            <Palm />
-            <InkEggs compact={compact} />
-            <Blackout />
-            <InkBody track={track} />
+            <TouchHitsContext.Provider value={touchHits}>
+              <WeatherInk weather={weather} wipe={wipe} />
+              {weather === 'haze' && <HazeWipe path={wipe} add={addWipe} />}
+              <Clock />
+              <Palm />
+              <InkEggs compact={compact} />
+              <HicksPigeons />
+              <WashingLine />
+              {weather === 'monsoon' && <Puddle />}
+              <Blackout />
+              <CeilingFan />
+              <InkBody track={track} />
+            </TouchHitsContext.Provider>
           </ClearanceContext.Provider>
         </svg>
         <div aria-hidden="true" className="engraving-rain pointer-events-none absolute inset-x-0" />
@@ -96,7 +114,7 @@ function cloudPath(x: number, y: number, w: number) {
   return `M${l} ${y + h * 0.35}Q${l - 10} ${y - h * 0.1} ${l + w * 0.14} ${y - h * 0.15}Q${l + w * 0.2} ${y - h * 0.75} ${l + w * 0.42} ${y - h * 0.55}Q${l + w * 0.56} ${y - h * 1.05} ${l + w * 0.74} ${y - h * 0.5}Q${r + 4} ${y - h * 0.5} ${r - w * 0.04} ${y + h * 0.05}Q${r + 8} ${y + h * 0.4} ${r - w * 0.1} ${y + h * 0.45}Z`
 }
 
-function WeatherInk({ weather }: { weather: Weather }) {
+function WeatherInk({ weather, wipe }: { weather: Weather; wipe: string }) {
   if (weather === 'monsoon') {
     return (
       <g aria-hidden="true" className="engraving-clouds">
@@ -136,8 +154,20 @@ function WeatherInk({ weather }: { weather: Weather }) {
       [1500, 470, 640],
       [880, 500, 380],
     ]
+    // The wisps are wiped away with the veil (HazeWipe).
     return (
-      <g aria-hidden="true" style={{ stroke: 'var(--ink-line)' }} fill="none" strokeLinecap="round" opacity={0.35}>
+      <g aria-hidden="true" style={{ stroke: 'var(--ink-line)' }} fill="none" strokeLinecap="round" opacity={0.35} mask={wipe ? 'url(#haze-wiped)' : undefined}>
+        {wipe && (
+          <defs>
+            <filter id="haze-wiped-soft" filterUnits="userSpaceOnUse" x={0} y={0} width={SCENE_W} height={SCENE_H}>
+              <feGaussianBlur stdDeviation="14" />
+            </filter>
+            <mask id="haze-wiped" maskUnits="userSpaceOnUse" x={0} y={0} width={SCENE_W} height={SCENE_H}>
+              <rect width={SCENE_W} height={SCENE_H} fill="white" stroke="none" />
+              <path d={wipe} fill="none" stroke="black" strokeWidth={WIPE_WIDTH} strokeLinecap="round" strokeLinejoin="round" filter="url(#haze-wiped-soft)" />
+            </mask>
+          </defs>
+        )}
         {wisps.map(([x, y, w]) => (
           <path key={`${x}-${y}`} d={`M${x} ${y}q${w * 0.25} -6 ${w * 0.5} 0t${w * 0.5} 0`} strokeWidth={1} strokeDasharray="28 10 6 12" />
         ))}

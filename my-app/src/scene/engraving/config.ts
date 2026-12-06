@@ -100,7 +100,33 @@ export const EGG_IDS = {
   tank: 'tank',
   palm: 'palm',
   clock: 'clock',
+  pigeons: 'hicks',
+  washing: 'washing-line',
+  puddle: 'puddle',
+  haze: 'haze-wipe',
 } as const satisfies Record<string, EggId>
+
+/* The four later eggs (MoreEggs.tsx). */
+export const MORE_SPOTS = {
+  /** Seven pigeons on the clock tower's ledges (their feet), left to right:
+      the cornice, the balcony rail, the belfry's cornice, then the ledge
+      under the dome. They climb steeply, then level out: Hick's law. */
+  pigeons: [
+    [1021, 377],
+    [1031, 350],
+    [1060, 281],
+    [1074, 264],
+    [1091, 263],
+    [1108, 262],
+    [1125, 262],
+  ] as [number, number][],
+  /** A washing line on the middle-left roof: its two posts and the roof. */
+  washing: { x0: 540, x1: 614, roof: 504 },
+  /** A puddle in the street under the trees (monsoon only): its centre. */
+  puddle: { x: 880, y: 627 },
+  /** The ceiling fan's window (in WINDOWS): load shedding stops it. */
+  fanWindow: [1466, 601, 62, 44] as [number, number, number, number],
+}
 
 /* The palm on the right: its crown (traced from the art, scene px) and the
    point at the top of the trunk it sways about. The shake rotates a copy of

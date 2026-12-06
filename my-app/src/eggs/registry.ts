@@ -1,9 +1,14 @@
-/* The 12 easter eggs of the engraved hero (sketch mode only), in the
+import type { Weather } from '../theme/weather'
+
+/* The 16 easter eggs of the engraved hero (sketch mode only), in the
    brief's order. Names stay hidden in the tracker until found; hints are
    what "Show me a hint" reveals, one at a time. Inspect and Critique were
-   eggs; they are the header's tools in every mode now. Hick's law (the
-   night's constellation) went with the night scene; its daytime
-   replacement waits for Usaid's approval. */
+   eggs; they are the header's tools in every mode now. Hick's law is the
+   pigeons on the clock tower now (the night's constellation went with the
+   night scene).
+
+   Two only exist in one weather (the header's weather tool): they always
+   count in the total, and the tracker says which weather each needs. */
 
 export type EggId =
   | 'drag-sun'
@@ -18,6 +23,10 @@ export type EggId =
   | 'clock'
   | 'palm'
   | 'tank'
+  | 'hicks'
+  | 'washing-line'
+  | 'puddle'
+  | 'haze-wipe'
 
 export type Egg = {
   id: EggId
@@ -25,6 +34,8 @@ export type Egg = {
   hint: string
   /** Needs a keyboard: not counted on touch screens. */
   desktopOnly?: boolean
+  /** Only in the scene while this weather is on. */
+  weather?: Weather
 }
 
 export const EGGS: Egg[] = [
@@ -40,4 +51,8 @@ export const EGGS: Egg[] = [
   { id: 'clock', name: 'Clock tower', hint: 'What time is it in Karachi?' },
   { id: 'palm', name: 'Shake the palm', hint: 'Something is stuck in the palm tree.' },
   { id: 'tank', name: 'Water tank', hint: 'One water tank is too full.' },
+  { id: 'hicks', name: "Hick's law", hint: 'Pigeons are waiting on the clock tower.' },
+  { id: 'washing-line', name: 'Washing line', hint: 'Laundry is drying on a roof, and the wind is up.' },
+  { id: 'puddle', name: 'Monsoon puddle', hint: 'When the monsoon comes, the street floods a little.', weather: 'monsoon' },
+  { id: 'haze-wipe', name: 'Wipe the haze', hint: 'On a hazy day, wipe a patch of sky clear.', weather: 'haze' },
 ]

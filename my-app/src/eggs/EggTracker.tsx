@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { EggBadge, EggShape } from './EggShape'
 import { useEggs } from './context'
+import { WEATHER_LABEL } from '../theme/weather'
 
-/* The egg tracker, in sketch mode's header: "0/13", opening a list of the
-   eggs under it (in the phone sheet, in the sheet's own flow: `inline`). Unfound names are blurred (and hidden from screen readers, which
+/* The egg tracker, in sketch mode's header: "0/16", opening a list of the
+   eggs under it (in the phone sheet, in the sheet's own flow: `inline`).
+   Unfound names are blurred (and hidden from screen readers, which
    hear "Not found yet"), so the list hints at how many there are without
    giving them away. "Show me a hint" reveals one unfound egg's hint at a
    time, in order. A switch for the hint wiggle (unfound eggs in the scene
    wiggle one at a time); the single-key shortcuts' switch is the header's.
-   "Reset progress" forgets every find. */
+   "Reset progress" forgets every find. The eggs that only exist in one
+   weather say so beside their (blurred) name, so the total makes sense. */
 
 export function EggTracker({ inline = false }: { inline?: boolean }) {
   const { eggs, found, resetFound, hints, setHints } = useEggs()
@@ -44,7 +47,7 @@ export function EggTracker({ inline = false }: { inline?: boolean }) {
       <button
         type="button"
         aria-expanded={open}
-        // The accessible name starts with the visible "N/13" (WCAG 2.5.3).
+        // The accessible name starts with the visible "N/16" (WCAG 2.5.3).
         aria-label={`${count}/${eggs.length} Easter eggs found`}
         onClick={() => setOpen((o) => !o)}
         className="inline-flex h-11 min-w-11 items-center gap-2 rounded-full px-3 text-[15px] font-medium tabular-nums text-ink-2 transition-colors duration-[var(--duration-hover)] hover:text-ink aria-expanded:bg-raised aria-expanded:text-ink"
@@ -78,6 +81,7 @@ export function EggTracker({ inline = false }: { inline?: boolean }) {
                       <span className="sr-only">Not found yet</span>
                     </>
                   )}
+                  {egg.weather && <span className="ms-auto shrink-0 text-[13px] leading-5 text-ink-2">{WEATHER_LABEL[egg.weather]} only</span>}
                 </li>
               )
             })}

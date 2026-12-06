@@ -12,12 +12,18 @@ import { SCENE_W } from './config'
    Measured from the live bar and frame, so it follows the bar's size,
    the band's height and the notch; again on every resize. */
 
-export type Clearance = { top: number; x0: number; x1: number }
+export type Clearance = {
+  top: number
+  x0: number
+  x1: number
+  /** CSS px per scene px (0 until measured). */
+  scale: number
+}
 
 /** Air between the bar and anything under it, in CSS pixels. */
 const AIR = 10
 
-const NONE: Clearance = { top: -Infinity, x0: 0, x1: 0 }
+const NONE: Clearance = { top: -Infinity, x0: 0, x1: 0, scale: 0 }
 
 export const ClearanceContext = createContext<Clearance>(NONE)
 
@@ -52,8 +58,10 @@ export function useMeasuredClearance(frame: RefObject<HTMLElement | null>, panni
         top: (bottom - frameTop) / scale,
         x0: panning || compact ? -Infinity : (b.left - AIR - box.left) / scale,
         x1: panning || compact ? Infinity : (b.right + AIR - box.left) / scale,
+        scale,
       }
-      setClearance((c) => (compact && c !== NONE ? c : Math.abs(c.top - next.top) < 0.5 && Math.abs(c.x0 - next.x0) < 0.5 && Math.abs(c.x1 - next.x1) < 0.5 ? c : next))
+      const same = (c: Clearance) => Math.abs(c.top - next.top) < 0.5 && Math.abs(c.x0 - next.x0) < 0.5 && Math.abs(c.x1 - next.x1) < 0.5 && Math.abs(c.scale - scale) < 0.001
+      setClearance((c) => (compact && c !== NONE ? (Math.abs(c.scale - scale) < 0.001 ? c : { ...c, scale }) : same(c) ? c : next))
     }
     measure()
     const resize = new ResizeObserver(measure)

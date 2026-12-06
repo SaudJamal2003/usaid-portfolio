@@ -756,13 +756,18 @@
 .ie-brim,
 .ie-drip,
 .ie-puddle,
-.ie-rustle {
+.ie-rustle,
+.ie-gust,
+.ie-splash-crown,
+.ie-splash-drop,
+.ie-splash-ring,
+.ie-fan-blades {
   opacity: 0;
 }
 .ie-stream,
 .ie-note-old path,
 .ie-note-new path,
-.ie-link-line {
+.ie-gust {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
 }
@@ -783,14 +788,6 @@
 .ie-blackout-window {
   fill: var(--blackout);
   opacity: 0.85;
-}
-
-/* The constellation and its name stay once drawn. */
-.ink-egg[data-played] .ie-link-line {
-  stroke-dashoffset: 0;
-}
-.ink-egg[data-played] .ie-hicks {
-  opacity: 1;
 }
 
 .ie-clock-hand {
@@ -1557,12 +1554,280 @@
   }
 }
 
-/* 15. The stars join up along the curve, then the name is written. */
-.ink-egg[data-playing] .ie-link-line {
-  animation: ie-draw 0.5s ease-out both;
+/* 13. Hick's law: the pigeons lift off along the curve, settle as the same
+   curve in the sky, the name is written under them; then they are home. */
+.ink-egg[data-playing] .ie-pigeon {
+  animation: ie-pigeon calc(var(--egg-ms) - 600ms) linear both;
+}
+.ie-pwing {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.ink-egg[data-playing] .ie-pwing {
+  animation: ie-flap 140ms ease-in-out 10 alternate;
 }
 .ink-egg[data-playing] .ie-hicks {
-  animation: ie-fade-in 0.8s var(--ease-settle) 1.9s both;
+  animation: ie-hicks var(--egg-ms) linear both;
+}
+@keyframes ie-pigeon {
+  0% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  5% {
+    transform: translate(calc(var(--dx) * 0.03), calc(var(--dy) * 0.2 - 10px));
+  }
+  13% {
+    transform: translate(calc(var(--dx) * 0.3), calc(var(--dy) * 0.75));
+  }
+  22% {
+    transform: translate(calc(var(--dx) * 0.7), calc(var(--dy) * 0.96));
+    animation-timing-function: ease-out;
+  }
+  30%,
+  80% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 1;
+  }
+  87% {
+    transform: translate(var(--dx), var(--dy));
+    opacity: 0;
+  }
+  88% {
+    transform: none;
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes ie-hicks {
+  0%,
+  30% {
+    opacity: 0;
+  }
+  36%,
+  82% {
+    opacity: 1;
+  }
+  88%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 14. Washing line: a gust, the towel swings, the shirt flaps, comes off
+   its pegs and is carried over the city; then it is back on the line. */
+.ink-egg[data-playing] .ie-gust {
+  animation: ie-gust 1.6s ease-out both;
+}
+.ink-egg[data-playing] .ie-towel {
+  animation: ie-towel 1.8s ease-in-out both;
+}
+.ink-egg[data-playing] .ie-shirt {
+  animation: ie-shirt var(--egg-ms) linear both;
+}
+@keyframes ie-gust {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 1;
+  }
+  60% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ie-towel {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: skewX(-14deg);
+  }
+  50% {
+    transform: skewX(8deg);
+  }
+  75% {
+    transform: skewX(-5deg);
+  }
+}
+@keyframes ie-shirt {
+  0% {
+    transform: none;
+  }
+  8% {
+    transform: skewX(-12deg);
+  }
+  14% {
+    transform: skewX(8deg);
+  }
+  20% {
+    transform: skewX(-14deg) translateY(-2px);
+    animation-timing-function: ease-in;
+  }
+  32% {
+    transform: translate(40px, -46px) rotate(-18deg);
+  }
+  50% {
+    transform: translate(170px, -130px) rotate(70deg);
+  }
+  66% {
+    transform: translate(320px, -190px) rotate(170deg);
+    opacity: 1;
+  }
+  76% {
+    transform: translate(420px, -220px) rotate(240deg);
+    opacity: 0;
+  }
+  86% {
+    transform: none;
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* 15. The monsoon puddle splashes: a crown, drops up and back, rings. */
+.ie-splash-crown {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.ink-egg[data-playing] .ie-splash-crown {
+  animation: ie-splash-crown 0.7s ease-out both;
+}
+.ink-egg[data-playing] .ie-splash-drop {
+  animation: ie-splash-drop 1.1s linear both;
+}
+.ink-egg[data-playing] .ie-splash-ring {
+  animation: ie-splash-ring 1.6s ease-out both;
+}
+@keyframes ie-splash-crown {
+  0% {
+    opacity: 1;
+    transform: scale(0.3);
+  }
+  50% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+@keyframes ie-splash-drop {
+  0% {
+    opacity: 1;
+    transform: none;
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(calc(var(--dx) * 0.55), var(--dy));
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), 2px);
+  }
+}
+@keyframes ie-splash-ring {
+  0% {
+    opacity: 1;
+    transform: scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+/* Load shedding's ceiling fan (MoreEggs CeilingFan): a still blur at rest;
+   the blades wind down and stop while the power is out ("UPS on"), and spin
+   up into the blur when it is back. Timed with the blackout. */
+.ie-fan-blades {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.ie-halo {
+  paint-order: stroke;
+  stroke: var(--ink-paper);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.engraving:has([data-egg="load-shedding"][data-playing]) .ie-fan-blades {
+  animation: ie-fan-blades 4.2s linear both;
+}
+.engraving:has([data-egg="load-shedding"][data-playing]) .ie-fan-blur {
+  animation: ie-fan-blur 4.2s linear both;
+}
+.engraving:has([data-egg="load-shedding"][data-playing]) .ie-ups {
+  animation: ie-ups 4.2s linear both;
+}
+@keyframes ie-fan-blades {
+  0%,
+  17% {
+    opacity: 0;
+    transform: none;
+  }
+  20% {
+    opacity: 1;
+    transform: rotate(60deg);
+    animation-timing-function: cubic-bezier(0.15, 0.6, 0.35, 1);
+  }
+  48%,
+  80% {
+    transform: rotate(460deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.5);
+  }
+  96% {
+    opacity: 1;
+    transform: rotate(1500deg);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(1700deg);
+  }
+}
+@keyframes ie-fan-blur {
+  0%,
+  17% {
+    opacity: 1;
+  }
+  22%,
+  92% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ie-ups {
+  0%,
+  42% {
+    opacity: 0;
+  }
+  47%,
+  74% {
+    opacity: 1;
+  }
+  79%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 16. Wipe the haze (haze only): the sky takes a drag. */
+.ie-wipe {
+  cursor: crosshair;
 }
 
 /* ---- Hints: an unfound egg wiggles now and then (tracker switch) ------ */
@@ -1645,15 +1910,25 @@
   .ink-egg[data-playing] .ie-note-new path {
     animation: ie-fade-in 0.6s linear 1.2s both;
   }
-  .ink-egg[data-playing] .ie-link-line {
-    animation: ie-fade-in 0.6s linear both;
+  /* The pigeons fade off the ledges and fade in as the curve in the sky. */
+  .ink-egg[data-playing] :is(.ie-pwing, .ie-towel, .ie-splash-drop, .ie-splash-crown) {
+    animation: none;
   }
-  .ie-link-line {
+  .ink-egg[data-playing] .ie-pigeon {
+    animation: ie-rm-pigeon calc(var(--egg-ms) - 600ms) linear both;
+  }
+  .ink-egg[data-playing] .ie-shirt {
+    animation: ie-rm-away var(--egg-ms) linear both;
+  }
+  .ie-gust {
     stroke-dasharray: none;
-    opacity: 0;
   }
-  .ink-egg[data-played] .ie-link-line {
-    opacity: 1;
+  .ink-egg[data-playing] :is(.ie-gust, .ie-splash-ring) {
+    animation: ie-rm-hold 1.6s linear both;
+  }
+  /* The fan's blades show still in place of the blur, then the blur is back. */
+  .engraving:has([data-egg="load-shedding"][data-playing]) .ie-fan-blades {
+    animation: ie-rm-fan 4.2s linear both;
   }
   /* One pulse, not a flicker. */
   .ink-egg[data-playing] .ie-spark {
@@ -1688,6 +1963,51 @@
   85% {
     opacity: 1;
   }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ie-rm-pigeon {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  8% {
+    opacity: 0;
+    transform: none;
+  }
+  9% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+  20%,
+  80% {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy));
+  }
+  87% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy));
+  }
+  88% {
+    opacity: 0;
+    transform: none;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes ie-rm-fan {
+  0%,
+  17% {
+    opacity: 0;
+  }
+  22%,
+  88% {
+    opacity: 1;
+  }
+  96%,
   100% {
     opacity: 0;
   }

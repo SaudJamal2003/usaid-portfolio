@@ -3,6 +3,8 @@ import { eggs as eggSlots, filled } from '../../content/site'
 import { handleLinkClick } from '../../router'
 import { below, useClearance } from './clearance'
 import { EggButton } from './EggButton'
+import { Hand } from './Hand'
+import { INK, LINE, PAPER } from './inkStyle'
 import { COMPACT_SPOTS, EGG_IDS, EGG_SPOTS, POLE_TOP, WINDOWS, pivot, wireY, type Spot } from './config'
 
 /* The eggs, drawn in ink over the engraving: the same blue (--ink-line)
@@ -15,20 +17,6 @@ import { COMPACT_SPOTS, EGG_IDS, EGG_SPOTS, POLE_TOP, WINDOWS, pivot, wireY, typ
    data-playing (EggButton, index.css "ink eggs"); the class names here
    (ie-*) are the hooks. Two eggs live in EngravingScene instead, because
    they move the engraving itself: the palm and the clock. */
-
-const LINE = { fill: 'none', stroke: 'var(--ink-line)', strokeLinecap: 'round', strokeLinejoin: 'round' } as const
-const PAPER = { fill: 'var(--ink-paper)' } as const
-const INK = { fill: 'var(--ink-line)' } as const
-
-
-/** A handwritten note in the scene, in the ink. */
-function Hand({ x, y, size = 34, rotate = -6, className = '', anchor = 'middle', children }: { x: number; y: number; size?: number; rotate?: number; className?: string; anchor?: 'start' | 'middle' | 'end'; children: string }) {
-  return (
-    <text x={x} y={y} transform={`rotate(${rotate} ${x} ${y})`} textAnchor={anchor} className={`ie-hand ${className}`} style={{ ...INK, fontSize: size }}>
-      {children}
-    </text>
-  )
-}
 
 /* ---- 2. Kite fight ------------------------------------------------------ */
 
