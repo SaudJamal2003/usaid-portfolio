@@ -30,6 +30,7 @@ const dayframe: CaseStudyPage = {
     alt: "Dayframe's My Sheet for week 3, 16 to 20 November, with today's first two rows logged, and the lead dashboard in front of it showing team hours, working days logged and workload per person",
     width: 1600,
     height: 1000,
+    loop: { webm: `${DIR}/reel.webm`, mp4: `${DIR}/reel.mp4` },
   },
   facts: {
     role: 'Product designer and prototype builder',
@@ -71,6 +72,7 @@ const dayframe: CaseStudyPage = {
       'Holidays live in merged cells, not as real days off.',
     ],
     closing: 'Leads and PMs rely on this sheet as proof of workload, so the data is weakest exactly where it matters.',
+    quote: { text: 'A log that feels like a scoreboard gets gamed.' },
   },
   rules: [
     { rule: 'Under a minute a day.', why: 'The system pre-fills; people confirm.' },
@@ -200,7 +202,7 @@ const dayframe: CaseStudyPage = {
   },
   reflection: [
     "The demo proves the flow, not the habit. What it can't show yet is whether a real team keeps using it. The next step is a short trial with teammates: time how long a day takes to log, and check whether the reminder is still needed once suggestions do most of the work.",
-    'The rule I would defend hardest is not ranking people by hours. A log that feels like a scoreboard gets gamed.',
+    'The rule I would defend hardest is not ranking people by hours.',
   ],
   next: [],
   published: false,

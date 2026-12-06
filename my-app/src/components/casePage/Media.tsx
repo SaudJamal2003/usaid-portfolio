@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef, type ReactNode } from 'react'
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChromeContext } from '../../mode/chromeContext'
 import type { CaseMedia } from '../../content/caseStudies/types'
 import { DRAFT } from './draft'
@@ -91,9 +91,91 @@ export function Figure({ media, index = -1, onOpen, seed, eager = false, classNa
   )
   return (
     <figure className={className}>
-      <Mount seed={seed}>{image}</Mount>
+      <Mount seed={seed}>
+        {image}
+        {media.loop && !media.video && <Loop loop={media.loop} />}
+      </Mount>
       {media.caption && <figcaption className="mt-3 text-[13px] leading-5 text-ink-2">{media.caption}</figcaption>}
     </figure>
+  )
+}
+
+/* ---- The cover's loop ---------------------------------------------------- */
+
+/* A muted loop laid over the image it starts from. Nothing of it is in the
+   built page: the video is made here, after the load event, so the image
+   stays the largest paint and the only early download. It plays while the
+   figure is in view and pauses when it leaves; it fades in once it is
+   actually playing, so the image never blinks. The image is its poster:
+   a poster attribute would be painted after the load event, the same size
+   as the image, and would become the page's largest paint instead. With reduced motion (now or
+   later) it stops and the image shows. The button pauses and resumes it
+   (moving content over five seconds needs a way to stop it). The image
+   underneath keeps the lightbox click: the video takes no pointer events. */
+function Loop({ loop }: { loop: { webm: string; mp4: string } }) {
+  const box = useRef<HTMLDivElement>(null)
+  const video = useRef<HTMLVideoElement>(null)
+  const [ready, setReady] = useState(false)
+  const [inView, setInView] = useState(false)
+  const [reduced, setReduced] = useState(true)
+  const [paused, setPaused] = useState(false)
+  const [playing, setPlaying] = useState(false)
+
+  useEffect(() => {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const onMotion = () => setReduced(motion.matches)
+    onMotion()
+    motion.addEventListener('change', onMotion)
+    const start = () => setReady(true)
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, { once: true })
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.25 })
+    if (box.current) io.observe(box.current)
+    return () => {
+      motion.removeEventListener('change', onMotion)
+      window.removeEventListener('load', start)
+      io.disconnect()
+    }
+  }, [])
+
+  const on = ready && !reduced
+  useEffect(() => {
+    const v = video.current
+    if (!v) return
+    if (inView && !paused) v.play().catch(() => setPlaying(false))
+    else v.pause()
+  }, [on, inView, paused])
+
+  return (
+    <div ref={box} className="pointer-events-none absolute inset-1.5">
+      {on && (
+        <>
+          <video
+            ref={video}
+            muted
+            loop
+            playsInline
+            preload="none"
+            aria-hidden="true"
+            tabIndex={-1}
+            onPlaying={() => setPlaying(true)}
+            className={`block size-full rounded-[10px] object-cover transition-opacity duration-300 ${playing ? 'opacity-100' : 'opacity-0'}`}
+          >
+            <source src={loop.webm} type="video/webm" />
+            <source src={loop.mp4} type="video/mp4" />
+          </video>
+          <button
+            type="button"
+            onClick={() => setPaused((p) => !p)}
+            aria-pressed={paused}
+            className="cs-button pointer-events-auto absolute bottom-3 right-3 inline-flex min-h-8 items-center rounded-[10px] border border-ink bg-surface px-3 text-[13px] font-medium text-ink"
+          >
+            {paused ? 'Play' : 'Pause'}
+            <span className="sr-only"> the cover animation</span>
+          </button>
+        </>
+      )}
+    </div>
   )
 }
 
