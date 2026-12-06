@@ -205,7 +205,14 @@ export type CaseStudyCard = {
 }
 
 export const caseStudies: CaseStudyCard[] = [
-  { slug: 'dayframe', title: 'Dayframe', tags: ['Product build'], status: 'coming-soon', mockRatio: [16, 13] },
+  {
+    slug: 'dayframe',
+    title: 'Dayframe',
+    tags: ['Product build'],
+    status: 'coming-soon',
+    cover: { src: '/work/dayframe/cover.webp', alt: "Dayframe's My Work week view with the November streak calendar in front of it", width: 1600, height: 1000 },
+    mockRatio: [16, 13],
+  },
   { slug: 'oro-patient', title: 'Oro patient', tags: ['Healthcare app'], status: 'coming-soon', mockRatio: [4, 5] },
   { slug: 'talent-forge', title: 'Talent Forge', tags: ['Portal web app'], status: 'coming-soon', mockRatio: [4, 5] },
   { slug: 'shukar-hai', title: 'Shukar Hai', tags: ['Website'], status: 'coming-soon', mockRatio: [16, 11] },

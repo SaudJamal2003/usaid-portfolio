@@ -3,10 +3,16 @@ import type { CaseStudyPage } from './types'
 /* Dayframe: confirmed text only. Everything left empty stays off the
    public page until Usaid supplies it (the draft view, ?draft=1 in
    development, lists it). The image descriptions are only labels for the
-   draft view's placeholders; the sizes are placeholders too, to replace
-   with each file's real width and height. */
+   draft view's placeholders.
+
+   The images are composed from captures of the real Dayframe prototype
+   (its own demo data). Teammates' names and two client project names in
+   that data are shown as neutral labels ("Designer A", "Client A"). The
+   old shared sheet is not in the Dayframe project, so "before" has no
+   image yet. */
 
 const SIZE = { width: 1600, height: 1000 }
+const DIR = '/work/dayframe'
 
 const dayframe: CaseStudyPage = {
   slug: 'dayframe',
@@ -14,7 +20,13 @@ const dayframe: CaseStudyPage = {
   title: 'Dayframe: replacing the workload sheet my design team kept forgetting',
   summary: "A daily work log for ByteCorp's design team, designed and built as a working prototype.",
   tags: ['Product build'],
-  cover: { description: 'the Dayframe dashboard', ...SIZE },
+  cover: {
+    description: 'the Dayframe dashboard',
+    src: `${DIR}/cover.webp`,
+    alt: "Dayframe's My Work week view, with total hours, days logged and hours per day, and the November streak calendar in front of it",
+    width: 1600,
+    height: 1000,
+  },
   facts: {
     role: 'Designer and prototype builder',
     timeline: 'Started November 2026',
@@ -37,24 +49,76 @@ const dayframe: CaseStudyPage = {
     { rule: 'It should be pleasant enough to return to.', why: 'Streaks and a daily puzzle make the habit light.' },
   ],
   solutions: [
-    { id: 'log', title: 'Log a task', decision: 'Pick a project, add the task, time and status.', images: [{ description: 'logging a task', ...SIZE }] },
-    { id: 'reminders', title: 'Reminders and streaks', images: [{ description: 'a reminder and the logging streak', ...SIZE }] },
+    {
+      id: 'log',
+      title: 'Log a task',
+      decision: 'Pick a project, add the task, time and status.',
+      images: [
+        {
+          description: 'logging a task',
+          src: `${DIR}/log.webp`,
+          alt: 'The Log time dialog filled in with project Talent Forge, a task, a duration of 1h 30m and the status In Progress, with the project list open beside it',
+          caption: 'Log a task, with project, time and status',
+          width: 1600,
+          height: 1120,
+        },
+      ],
+    },
+    {
+      id: 'reminders',
+      title: 'Reminders and streaks',
+      images: [
+        {
+          description: 'a reminder and the logging streak',
+          src: `${DIR}/reminders.webp`,
+          alt: 'Reminder settings for a daily 6:30 PM nudge by Slack DM with a preview of the message, beside the November calendar showing a 7-day streak',
+          caption: 'The daily reminder and its Slack DM preview, with the streak calendar',
+          width: 1600,
+          height: 1120,
+        },
+      ],
+    },
     {
       id: 'summaries',
       title: 'Summaries and project analytics',
       decision: 'Weekly and monthly views, and per-project analytics, in a soft bento dashboard.',
-      images: [{ description: 'the weekly and monthly summaries and project analytics', ...SIZE }],
+      images: [
+        {
+          description: 'the weekly and monthly summaries and project analytics',
+          src: `${DIR}/summaries.webp`,
+          alt: 'My Work for November 2026 with total hours, days logged, hours per day and hours by project, beside the written monthly summary with Copy summary and Export month buttons',
+          caption: 'The month view and its written summary',
+          width: 1600,
+          height: 1120,
+        },
+      ],
     },
     {
       id: 'integrations',
       title: 'Slack and Google Calendar',
       decision: 'Standups and meetings fill in automatically so people confirm instead of type.',
-      images: [{ description: 'a standup and meetings filled from Slack and Google Calendar', ...SIZE }],
+      images: [
+        {
+          description: 'a standup and meetings filled from Slack and Google Calendar',
+          src: `${DIR}/integrations.webp`,
+          alt: "My Sheet for Monday 16 November with eight suggested rows, from Calendar, yesterday's work, a recurring task and Figma, each ready to add or dismiss",
+          caption: "Calendar meetings, yesterday's work, recurring tasks and Figma files arrive as suggestions",
+          width: 1600,
+          height: 1200,
+        },
+      ],
     },
   ],
   system: {
     text: 'Built on HeroUI components, icons and fonts, with a soft bento layout and a sparing 3D touch used only where it adds meaning.',
-    image: { description: 'the tokens and components board', ...SIZE },
+    image: {
+      description: 'the tokens and components board',
+      src: `${DIR}/system.webp`,
+      alt: "Dayframe's colour, type, radius and spacing tokens, beside components captured from the app: a bento tile, status chips, the active nav item, the Log button and the reminder preview",
+      caption: 'Tokens and components from the app',
+      width: 1600,
+      height: 1398,
+    },
   },
   build: {
     text: 'I designed the screens, then built the working UI phase by phase from a written plan with Claude Code, so the pitch could show a real flow, not static frames. Developers build the backend after the pitch.',
