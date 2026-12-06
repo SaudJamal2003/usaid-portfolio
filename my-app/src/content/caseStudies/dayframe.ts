@@ -5,12 +5,11 @@ import type { CaseStudyPage } from './types'
    (?draft=1 in development) lists them.
 
    The images are composed from 2x captures of the real Dayframe prototype
-   and its own demo data, shown as it is: teammates' names and client
-   project names appear unchanged, pending Usaid's decision on blurring.
-   The team's real sheet (design-refs/sample-sheet.xlsx) is not in the
-   Dayframe project, so "before" has no image yet. The import preview reads
-   the app's import-demo workbook, which is laid out like the team's sheet
-   but is not the real one. */
+   running its portfolio seed (?seed=portfolio): the default demo data with
+   invented teammate and project names. Usaid, ByteCorp Design and Talent
+   Forge are the only real names. "Before" is not the team's sheet: it is
+   an HTML table laid out like it, with invented sample rows. The import
+   preview reads the app's import-demo workbook, renamed the same way. */
 
 const DIR = '/work/dayframe'
 
@@ -22,7 +21,12 @@ const dayframe: CaseStudyPage = {
   tags: ['Product build', 'Interaction design', 'Design system'],
   cover: {
     description: 'My Sheet, with the lead dashboard',
-    src: `${DIR}/cover.webp`,
+    src: `${DIR}/cover-1200.webp`,
+    srcSet: [
+      { src: `${DIR}/cover-800.webp`, width: 800 },
+      { src: `${DIR}/cover-1200.webp`, width: 1200 },
+      { src: `${DIR}/cover.webp`, width: 1600 },
+    ],
     alt: "Dayframe's My Sheet for week 3, 16 to 20 November, with today's first two rows logged, and the lead dashboard in front of it showing team hours, working days logged and workload per person",
     width: 1600,
     height: 1000,
@@ -48,7 +52,14 @@ const dayframe: CaseStudyPage = {
   },
   before: {
     text: 'The team logs work in one shared Google Sheet. Weeks sit side by side and people stack down the page. Each person gets a table per weekday with task, time taken, delivery time, status and comment. Holidays are merged cells.',
-    image: { description: "the team's real sheet, names and tasks blurred (design-refs/sample-sheet.xlsx is not in the Dayframe project yet)", width: 1600, height: 1000 },
+    image: {
+      description: "the team's sheet, redrawn with sample entries",
+      src: `${DIR}/before.webp`,
+      alt: 'A Google Sheet with two weeks side by side, week 1 (2 to 6 November) and week 2 (9 to 13 November). Two people, Usaid and Maren, are stacked down the page, each with a small table per weekday: tasks assigned, time taken, delivery time PST, status and comment. Times are typed in mixed forms such as "15 min", "1.75" and "2 hours", statuses are coloured cells, and a public holiday and a day of leave are grey merged cells',
+      caption: "The team's sheet, redrawn with sample entries.",
+      width: 1600,
+      height: 1244,
+    },
   },
   problem: {
     text: 'The sheet breaks down in five places:',
@@ -113,10 +124,10 @@ const dayframe: CaseStudyPage = {
         'A backfilled day restores the streak only within two working days. After that the day still counts as logged, but the streak stays broken, so the number stays honest.',
       images: [
         {
-          description: 'Backfill, all caught up',
+          description: 'Backfill, one day cleared',
           src: `${DIR}/backfill.webp`,
-          alt: 'The Backfill page with a trophy, "All caught up. 8-day streak." and a note that there is nothing to backfill from older weeks, because this week and last week live on My Sheet',
-          caption: 'Backfill, all caught up. Demo data.',
+          alt: 'The Backfill page: 2 days to backfill, 1 of 3 cleared on the progress bar. Wednesday 28 October is collapsed to one line, 4 rows, 2h 55m, with a tick. Thursday 29 October is open below it with eight faded suggestion rows from the calendar, the day before, a recurring task and Figma, an Add all button and an empty row',
+          caption: 'Backfill, one day cleared. Demo data.',
           width: 1600,
           height: 1060,
         },

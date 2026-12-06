@@ -20,6 +20,9 @@ export type CaseMedia = {
   caption?: string
   width: number
   height: number
+  /** Smaller copies of the same image, for srcset: { src, width }. The
+      page sets sizes. src is still the fallback. */
+  srcSet?: { src: string; width: number }[]
   /** A video instead of an image: src is the video, poster its first
       frame. It plays on click, muted, and never by itself. */
   video?: { poster: string }

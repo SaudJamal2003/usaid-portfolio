@@ -2,6 +2,7 @@ import type { CSSProperties, MouseEvent } from 'react'
 import { caseStudies, type CaseStudyCard } from '../../content/site'
 import { handleLinkClick } from '../../router'
 import { DEFAULT_LOOK, type MasonryLook } from './masonryLook'
+import { CARD_SIZES, srcSetOf } from './srcSet'
 
 /* The home page's case studies: two columns of framed images, each card
    as tall as its image, so the columns run uneven. Odd cards stack on the
@@ -45,6 +46,8 @@ function Card({ card, index, look }: { card: CaseStudyCard; index: number; look:
           {card.cover ? (
             <img
               src={card.cover.src}
+              srcSet={srcSetOf(card.cover.srcSet)}
+              sizes={card.cover.srcSet?.length ? CARD_SIZES : undefined}
               alt={card.cover.alt}
               width={card.cover.width}
               height={card.cover.height}

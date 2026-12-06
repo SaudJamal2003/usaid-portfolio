@@ -190,7 +190,8 @@ export const work: { layout: 'masonry' | 'carousel'; ndaSlugs: string[]; ndaNote
 
    Covers: public/work/<slug>/cover.webp, WebP, 1600px wide, 1000 to 2000px
    tall (16:10 to 4:5), exported at the image's own ratio, with that width
-   and height entered in cover. */
+   and height entered in cover. Optional srcSet: smaller copies
+   (cover-800.webp, cover-1200.webp) with their widths; the card sets sizes. */
 
 export type CaseStudyCard = {
   slug: string
@@ -199,7 +200,7 @@ export type CaseStudyCard = {
   status: 'coming-soon' | 'live'
   /** Only used when status is "live". */
   href?: string
-  cover?: { src: string; alt: string; width: number; height: number }
+  cover?: { src: string; alt: string; width: number; height: number; srcSet?: { src: string; width: number }[] }
   /** The placeholder's shape until a cover arrives, width to height. */
   mockRatio?: [number, number]
 }
@@ -210,7 +211,17 @@ export const caseStudies: CaseStudyCard[] = [
     title: 'Dayframe',
     tags: ['Product build'],
     status: 'coming-soon',
-    cover: { src: '/work/dayframe/cover.webp', alt: "Dayframe's My Sheet for week 3 of November, with the lead dashboard in front of it", width: 1600, height: 1000 },
+    cover: {
+      src: '/work/dayframe/cover-1200.webp',
+      alt: "Dayframe's My Sheet for week 3 of November, with the lead dashboard in front of it",
+      width: 1600,
+      height: 1000,
+      srcSet: [
+        { src: '/work/dayframe/cover-800.webp', width: 800 },
+        { src: '/work/dayframe/cover-1200.webp', width: 1200 },
+        { src: '/work/dayframe/cover.webp', width: 1600 },
+      ],
+    },
     mockRatio: [16, 13],
   },
   { slug: 'oro-patient', title: 'Oro patient', tags: ['Healthcare app'], status: 'coming-soon', mockRatio: [4, 5] },

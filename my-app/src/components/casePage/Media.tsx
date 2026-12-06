@@ -3,6 +3,7 @@ import { ChromeContext } from '../../mode/chromeContext'
 import type { CaseMedia } from '../../content/caseStudies/types'
 import { DRAFT } from './draft'
 import { hasMedia } from './sections'
+import { CASE_FULL_SIZES, srcSetOf } from '../shared/srcSet'
 
 /* Images and videos on a case study page. Each sits in a mount like the
    grid's cards (14px frame, 10px image; sketch: an ink frame on the
@@ -76,6 +77,8 @@ export function Figure({ media, index = -1, onOpen, seed, eager = false, classNa
     >
       <img
         src={media.src}
+        srcSet={srcSetOf(media.srcSet)}
+        sizes={media.srcSet?.length ? CASE_FULL_SIZES : undefined}
         alt=""
         width={media.width}
         height={media.height}
@@ -168,6 +171,8 @@ export function Lightbox({ images, open, onChange, opener }: LightboxProps) {
               {Ink && <Ink.Frame seed={open * 31 + 7} />}
               <img
                 src={image.src}
+                srcSet={srcSetOf(image.srcSet)}
+                sizes={image.srcSet?.length ? '(min-width: 640px) min(calc(100vw - 76px), 1388px), calc(100vw - 44px)' : undefined}
                 alt={image.alt ?? ''}
                 width={image.width}
                 height={image.height}
