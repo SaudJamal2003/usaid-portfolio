@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from "react";
+import { useClientState } from "../../lib/hydration";
 /* The finished logo as a mask: logo.svg rendered at 4x into a 1.7 kB alpha
    WebP. The SVG itself is 200 kB of outline points, too heavy for a 54px mark. */
 import logo from "../../assets/figma/logo-mask.webp";
@@ -42,6 +43,10 @@ function markDrawn() {
 
 export function SignatureMark({ className = "" }: { className?: string }) {
   const [art, setArt] = useState<Artwork | null>(null);
+  // The server always renders the finished logo (it can't know the
+  // session), so while hydrating render that too, then switch to the empty
+  // placeholder before the first paint if this load draws it.
+  const [waiting] = useClientState(false, () => animateThisLoad && !drawnThisLoad);
   const maskId = `signature-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
   useEffect(() => {
@@ -62,7 +67,7 @@ export function SignatureMark({ className = "" }: { className?: string }) {
   if (!art) {
     // On the visit that animates, hold the space empty until the artwork
     // arrives, so the finished logo never flashes up before being drawn.
-    return animateThisLoad && !drawnThisLoad ? (
+    return waiting ? (
       <span role="img" aria-label="Usaid" className={`inline-block ${className}`} />
     ) : (
       // The logo file is black; a mask lets it take the current text colour,
