@@ -213,7 +213,7 @@ export const caseStudies: CaseStudyCard[] = [
     status: 'coming-soon',
     cover: {
       src: '/work/dayframe/cover-1200.webp',
-      alt: "Dayframe's My Sheet for week 3 of November, with the lead dashboard in front of it",
+      alt: "Dayframe in its dark theme: My Sheet for week 3 of November, with the lead dashboard in front of it",
       width: 1600,
       height: 1000,
       srcSet: [

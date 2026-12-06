@@ -111,8 +111,10 @@ export function Figure({ media, index = -1, onOpen, seed, eager = false, classNa
    as the image, and would become the page's largest paint instead. With reduced motion (now or
    later) it stops and the image shows. The button pauses and resumes it
    (moving content over five seconds needs a way to stop it). The image
-   underneath keeps the lightbox click: the video takes no pointer events. */
-function Loop({ loop }: { loop: { webm: string; mp4: string } }) {
+   underneath keeps the lightbox click: the video takes no pointer events.
+   With Save-Data on, it waits for Play (the video downloads nothing until
+   then). Under 700px wide it plays the smaller files. */
+function Loop({ loop }: { loop: NonNullable<CaseMedia['loop']> }) {
   const box = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const [ready, setReady] = useState(false)
@@ -126,7 +128,11 @@ function Loop({ loop }: { loop: { webm: string; mp4: string } }) {
     const onMotion = () => setReduced(motion.matches)
     onMotion()
     motion.addEventListener('change', onMotion)
-    const start = () => setReady(true)
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    const start = () => {
+      if (connection?.saveData) setPaused(true)
+      setReady(true)
+    }
     if (document.readyState === 'complete') start()
     else window.addEventListener('load', start, { once: true })
     const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.25 })
@@ -147,7 +153,7 @@ function Loop({ loop }: { loop: { webm: string; mp4: string } }) {
   }, [on, inView, paused])
 
   return (
-    <div ref={box} className="pointer-events-none absolute inset-1.5">
+    <div ref={box} role={on ? 'group' : undefined} aria-label={on ? loop.label : undefined} className="pointer-events-none absolute inset-1.5">
       {on && (
         <>
           <video
@@ -161,6 +167,8 @@ function Loop({ loop }: { loop: { webm: string; mp4: string } }) {
             onPlaying={() => setPlaying(true)}
             className={`block size-full rounded-[10px] object-cover transition-opacity duration-300 ${playing ? 'opacity-100' : 'opacity-0'}`}
           >
+            {loop.small && <source src={loop.small.webm} type="video/webm" media="(max-width: 699px)" />}
+            {loop.small && <source src={loop.small.mp4} type="video/mp4" media="(max-width: 699px)" />}
             <source src={loop.webm} type="video/webm" />
             <source src={loop.mp4} type="video/mp4" />
           </video>

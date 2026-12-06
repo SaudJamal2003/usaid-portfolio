@@ -27,10 +27,16 @@ const dayframe: CaseStudyPage = {
       { src: `${DIR}/cover-1200.webp`, width: 1200 },
       { src: `${DIR}/cover.webp`, width: 1600 },
     ],
-    alt: "Dayframe's My Sheet for week 3, 16 to 20 November, with today's first two rows logged, and the lead dashboard in front of it showing team hours, working days logged and workload per person",
+    alt: "Dayframe in its dark theme: My Sheet for week 3, 16 to 20 November, with today's first two rows logged, and the lead dashboard in front of it showing team hours, working days logged and workload per person",
     width: 1600,
     height: 1000,
-    loop: { webm: `${DIR}/reel.webm`, mp4: `${DIR}/reel.mp4` },
+    loop: {
+      webm: `${DIR}/reel.webm`,
+      mp4: `${DIR}/reel.mp4`,
+      small: { webm: `${DIR}/reel-800.webm`, mp4: `${DIR}/reel-800.mp4` },
+      label:
+        'A 25-second loop of Dayframe in its dark theme: a row logged as "1h 30m", the day pre-filled from suggestions, a missed day caught up in Backfill, the daily puzzle solved, the lead dashboard exported to Excel, the old sheet imported, and a switch to the light theme and back.',
+    },
   },
   facts: {
     role: 'Product designer and prototype builder',
@@ -93,7 +99,7 @@ const dayframe: CaseStudyPage = {
         {
           description: 'My Sheet, week view',
           src: `${DIR}/my-sheet.webp`,
-          alt: 'My Sheet for week 3, 16 to 20 November: Monday has two logged rows, a Talent Forge standup and a design team sync, both completed, and every day from Monday to Friday ends with an empty row; week tabs run along the bottom',
+          alt: 'My Sheet in the dark theme, week 3, 16 to 20 November: Monday has two logged rows, a Talent Forge standup and a design team sync, both completed, and every day from Monday to Friday ends with an empty row; week tabs run along the bottom',
           caption: 'My Sheet, week 3. Each day ends with an empty row. Demo data.',
           width: 1600,
           height: 1060,
@@ -110,7 +116,7 @@ const dayframe: CaseStudyPage = {
         {
           description: 'a close crop of the suggestion rows on My Sheet',
           src: `${DIR}/suggestions.webp`,
-          alt: 'Monday on My Sheet with two logged rows, then seven faded suggestion rows, each with an add button: a client call from Calendar, two tasks continued from yesterday, a recurring UX Flashcards task and two tasks from Figma, above an empty row',
+          alt: 'Monday on My Sheet, dark theme, with two logged rows, then six faded suggestion rows, each with an add button: a client call from Calendar, two tasks continued from yesterday, a recurring UX Flashcards task and two tasks from Figma, above an empty row',
           caption: 'Faded rows are suggestions from the calendar, yesterday\'s work, recurring tasks and Figma (simulated).',
           width: 1600,
           height: 1000,
@@ -128,7 +134,7 @@ const dayframe: CaseStudyPage = {
         {
           description: 'Backfill, one day cleared',
           src: `${DIR}/backfill.webp`,
-          alt: 'The Backfill page: 2 days to backfill, 1 of 3 cleared on the progress bar. Wednesday 28 October is collapsed to one line, 4 rows, 2h 55m, with a tick. Thursday 29 October is open below it with eight faded suggestion rows from the calendar, the day before, a recurring task and Figma, an Add all button and an empty row',
+          alt: 'The Backfill page in the dark theme: 2 days to backfill, 1 of 3 cleared on the progress bar. Wednesday 28 October is collapsed to one line, 4 rows, 2h 55m, with a tick. Thursday 29 October is open below it with eight faded suggestion rows from the calendar, the day before, a recurring task and Figma, an Add all button and an empty row',
           caption: 'Backfill, one day cleared. Demo data.',
           width: 1600,
           height: 1060,
@@ -136,7 +142,7 @@ const dayframe: CaseStudyPage = {
         {
           description: 'the daily puzzle result',
           src: `${DIR}/puzzle.webp`,
-          alt: 'Daily puzzle number 46, a hex match, solved on the first try in 3 seconds, with the result card, its share string and a Copy result button, and the team list ordered by finish time',
+          alt: 'Daily puzzle number 46, dark theme, a hex match, solved on the first try in 3 seconds, with the result card, its share string and a Copy result button, and the team list ordered by finish time',
           caption: 'The daily puzzle result, with a shareable string. Demo data.',
           width: 1600,
           height: 1060,
@@ -153,7 +159,7 @@ const dayframe: CaseStudyPage = {
         {
           description: 'the lead dashboard',
           src: `${DIR}/dashboard.webp`,
-          alt: 'The lead dashboard for 9 to 13 November: team hours, working days logged, active projects and awaiting feedback tiles; workload per person against capacity, sorted A to Z; hours by project; a logging consistency grid by day; and the awaiting-feedback list',
+          alt: 'The lead dashboard in the dark theme, 9 to 13 November: team hours, working days logged, active projects and awaiting feedback tiles; workload per person against capacity, sorted A to Z; hours by project; a logging consistency grid by day; and the awaiting-feedback list',
           caption: 'Lead dashboard, one week. Demo data.',
           width: 1600,
           height: 1380,
@@ -170,7 +176,7 @@ const dayframe: CaseStudyPage = {
         {
           description: 'the import preview',
           src: `${DIR}/import.webp`,
-          alt: 'The Import your old sheet dialog at step 3, Preview and fix: 38 rows over 3 weeks, rows grouped by day with the time as typed and how it was read, a status and a guessed project for each, and an Import 34 rows button',
+          alt: 'The Import your old sheet dialog in the dark theme, at step 3, Preview and fix: 38 rows over 3 weeks, rows grouped by day with the time as typed and how it was read, a status and a guessed project for each, and an Import 34 rows button',
           caption: 'Import preview, before anything is saved.',
           width: 1600,
           height: 1196,
@@ -187,10 +193,10 @@ const dayframe: CaseStudyPage = {
     image: {
       description: 'the tokens and components board',
       src: `${DIR}/system.webp`,
-      alt: "Dayframe's colour tokens, chart colours, type scale in Inter, and radius and spacing values, beside components captured from the app: a bento tile, status chips, the active nav item, the Log button and the Slack reminder preview",
+      alt: "Dayframe's colour tokens for the light theme and the dark theme side by side, chart colours, type scale in Inter, and radius and spacing values, beside components captured from the app: a bento tile, status chips, the active nav item, the Log button and the Slack reminder preview",
       caption: "Tokens and components, built from the app's real values.",
       width: 1600,
-      height: 1380,
+      height: 1786,
     },
   },
   build: {

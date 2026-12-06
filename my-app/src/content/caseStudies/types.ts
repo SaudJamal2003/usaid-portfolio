@@ -29,8 +29,10 @@ export type CaseMedia = {
   /** A short, muted loop over the image (the cover only): the image stays
       in the page as the poster and the largest paint; the loop is added
       after the page has loaded, plays only while in view, can be paused,
-      and with reduced motion never starts. */
-  loop?: { webm: string; mp4: string }
+      and with reduced motion never starts. With Save-Data on it waits for
+      Play. small: the same loop 800 wide, for viewports under 700px.
+      label: one sentence on what the loop shows, for screen readers. */
+  loop?: { webm: string; mp4: string; small?: { webm: string; mp4: string }; label: string }
 }
 
 export type CaseStudyPage = {
