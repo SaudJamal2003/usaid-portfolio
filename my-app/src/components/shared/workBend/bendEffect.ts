@@ -16,7 +16,6 @@
      data-fx          the box the picture fills, with its <img> inside
      data-fx-frame    the card's frame, faded out as the card bends
      data-fx-above    chips and pills, kept over the canvas
-     data-fx-zoom, data-fx-focus="x y", data-fx-blur   the crop, if any
 
    Loaded by shared/WorkGrid.tsx after the load event, in its own chunk. */
 import { Mesh, Plane, Program, Renderer, Texture, Transform } from 'ogl'
@@ -75,11 +74,8 @@ precision highp float;
 uniform sampler2D tMap;
 uniform vec4 uRect;
 uniform vec2 uImage;     // texture size, px
-uniform vec2 uFocus;     // object-position, 0..1 from the top left
-uniform float uZoom;
 uniform float uRadius;
 uniform float uBlur;     // blur at the screen edge, CSS px
-uniform float uMinBlur;  // blur everywhere (NDA covers), CSS px
 uniform float uDim;      // 1, or less while hovered
 
 varying vec2 vLocal;
@@ -92,18 +88,15 @@ vec3 tap(vec2 uv, float bias) {
 void main() {
   vec2 size = uRect.zw;
   vec2 cuv = vLocal / size + 0.5;
-  // object-fit: cover, zoomed about the focus point.
+  // object-fit: cover, centred.
   float cardAspect = size.x / size.y;
   float imageAspect = uImage.x / uImage.y;
   vec2 scale = imageAspect > cardAspect
     ? vec2(cardAspect / imageAspect, 1.0)
     : vec2(1.0, imageAspect / cardAspect);
-  scale /= uZoom;
-  // Uploaded flipped, so v runs bottom to top.
-  vec2 focus = vec2(uFocus.x, 1.0 - uFocus.y);
-  vec2 uv = cuv * scale + (1.0 - scale) * focus;
+  vec2 uv = cuv * scale + (1.0 - scale) * 0.5;
 
-  float blurPx = max(uBlur * vEdge, uMinBlur);
+  float blurPx = uBlur * vEdge;
   vec3 color;
   if (blurPx < 0.35) {
     color = tap(uv, 0.0);
@@ -245,7 +238,7 @@ export function startBend(root: HTMLElement): () => void {
   }
 
   function scan() {
-    const boxes = [...root.querySelectorAll<HTMLElement>('[data-fx]')].filter((box) => box.querySelector('img') && !box.querySelector('video'))
+    const boxes = [...root.querySelectorAll<HTMLElement>('[data-fx]')].filter((box) => box.querySelector('img'))
     items = items.filter((item) => {
       const keep = boxes.includes(item.box) && item.box.querySelector('img') === item.img
       if (!keep) release(item)
@@ -256,7 +249,6 @@ export function startBend(root: HTMLElement): () => void {
       const img = box.querySelector('img')!
       const card = box.closest<HTMLElement>('li, article') ?? box
       const texture = new Texture(gl, { flipY: false, generateMipmaps: true, minFilter: gl.LINEAR_MIPMAP_LINEAR, magFilter: gl.LINEAR })
-      const [fx, fy] = (box.dataset.fxFocus ?? '0.5 0.5').split(' ').map(Number)
       const program = new Program(gl, {
         vertex,
         fragment,
@@ -279,11 +271,8 @@ export function startBend(root: HTMLElement): () => void {
           uStrength: { value: strength },
           uProbe: { value: 0 },
           uImage: { value: [1, 1] },
-          uFocus: { value: [fx, fy] },
-          uZoom: { value: Number(box.dataset.fxZoom ?? 1) },
           uRadius: { value: 0 },
           uBlur: { value: BEND.blurStrength * strength },
-          uMinBlur: { value: Number(box.dataset.fxBlur ?? 0) },
           uDim: { value: 1 },
         },
       })

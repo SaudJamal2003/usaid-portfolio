@@ -170,17 +170,13 @@ export const contact: { email: string } & Record<'resumeUrl' | 'whatsapp' | 'pho
 
 /* ------------------------------------------------------- work (ph. 1 to 3) */
 
-export const work: { layout: 'masonry' | 'carousel'; ndaSlugs: string[]; ndaNote: Slot; filters: Slot; showWithoutCaseStudy: boolean } = {
+export const work: { layout: 'masonry' | 'carousel'; ndaSlugs: string[]; ndaNote: Slot; filters: Slot } = {
   /** The home page's case studies: the two-column masonry of framed cards
       (caseStudies, below), or the WebGL carousel, parked until its
       animation is redone. */
   layout: 'masonry',
   /** Project slugs to show as NDA cards (blurred cover, email for details). */
   ndaSlugs: [],
-  /** /work cards with no case study yet ("Case study coming soon"): shown
-      in development, hidden in the production build. NDA cards always show
-      (they offer an email). Set true to show them in production too. */
-  showWithoutCaseStudy: import.meta.env.DEV,
   ndaNote: todo('which projects, if any, are under NDA'),
   // Captions and highlights live in components/home/work/projectMeta.ts;
   // Karo Car's line is a TODO there.
