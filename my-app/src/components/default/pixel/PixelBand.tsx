@@ -77,11 +77,14 @@ function speckle(from: Grid, to: Grid, p: number, out: Grid, speck: number, amou
   }
 }
 
+/* The strings for the scene's colours. Twinkles and cross-fades mix new ones
+   for as long as the page is open, so the memo is emptied when it fills. */
 const colours = new Map<number, string>()
 const css = (rgb: number) => {
   let value = colours.get(rgb)
   if (!value) {
     value = `#${rgb.toString(16).padStart(6, '0')}`
+    if (colours.size >= 1024) colours.clear()
     colours.set(rgb, value)
   }
   return value
