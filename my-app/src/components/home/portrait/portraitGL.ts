@@ -179,6 +179,11 @@ export function createPortraitGL(
 ) {
   // Premultiplied alpha: OGL then blends with ONE, ONE_MINUS_SRC_ALPHA, which
   // keeps the canvas's own alpha right (plain alpha blending squares it).
+  // Without WebGL, leave quietly (OGL would log an error before failing).
+  const probe = document.createElement('canvas')
+  const context = probe.getContext('webgl2') ?? probe.getContext('webgl')
+  if (!context) throw new Error('no webgl')
+  context.getExtension('WEBGL_lose_context')?.loseContext()
   const renderer = new Renderer({ canvas, alpha: true, premultipliedAlpha: true, antialias: false, dpr: Math.min(window.devicePixelRatio || 1, 2) })
   const gl = renderer.gl
   gl.clearColor(0, 0, 0, 0)
