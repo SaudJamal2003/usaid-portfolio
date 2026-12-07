@@ -1,7 +1,8 @@
 import { Hero } from "../components/home/Hero";
 import { InkCounters } from "../components/home/InkCounters";
+import { SHOW_STATS } from "../content/site";
 import { Experience } from "../components/shared/Experience";
-import { Testimonials } from "../components/home/Testimonials";
+import { Recommendations } from "../components/home/Recommendations";
 import { SiteFooter } from "../components/layout/SiteFooter";
 import { SiteHeader } from "../components/layout/SiteHeader";
 import { Work } from "../components/home/Work";
@@ -21,13 +22,13 @@ export function Home() {
           {/* The rooftop scene is a band under the header; the text and the
               stats sit below it. */}
           <Hero />
-          <InkCounters />
+          {SHOW_STATS && <InkCounters />}
           {/* Outside the column (the carousel, when chosen, runs full-bleed).
               The cards in ink: a hand-drawn frame on the paper, ink chips. */}
           <Work look={INK_LOOK} />
           <div className={COLUMN}>
+            <Recommendations />
             <Experience />
-            <Testimonials />
           </div>
         </main>
       </div>

@@ -265,7 +265,10 @@ function jitter(c, x, y, amount, seed) {
 
 /* -------------------------------------------------------------- sky */
 
-export function sky(options = {}) {
+/** A sky's composition, in cells: where the sun, the clouds and the hills
+    go, and the calm zones. Shared by the pixel sky and the sketched one,
+    so a card's two versions are the same picture in two hands. */
+export function layout(options = {}) {
   const {
     palette = 'dawn',
     seed = 1,
@@ -274,12 +277,9 @@ export function sky(options = {}) {
     cell = 7,
     time = 0.2,
     clouds = 0.55,
-    dither = 1,
     quiet = 0,
     calm = [],
     ground = 0.1,
-    stars = 0,
-    rain = 0,
   } = options
   const P = PALETTES[palette]
   if (!P) throw new Error(`pixel-sky: no palette "${palette}"`)
@@ -354,6 +354,13 @@ export function sky(options = {}) {
     }
     return [0, null]
   }
+
+  return { P, cols, rows, noSun, sunX, sunY, sunR, groundTop, warmth, inCalm, far, near, heaps, cloudAt }
+}
+
+export function sky(options = {}) {
+  const { seed = 1, width = 1600, height = 1000, cell = 7, dither = 1, quiet = 0, stars = 0, rain = 0 } = options
+  const { P, cols, rows, noSun, sunX, sunY, sunR, groundTop, warmth, inCalm, far, near, cloudAt } = layout(options)
 
   const grid = new Int32Array(cols * rows)
   for (let y = 0; y < rows; y++) {
@@ -446,6 +453,399 @@ export async function skyWebp(options = {}, quality = 85) {
   const { default: sharp } = await import('sharp')
   const { data, width, height } = sky(options)
   return sharp(data, { raw: { width, height, channels: 3 } }).webp({ quality }).toBuffer()
+}
+
+/* ------------------------------------------------------- sketch mode */
+
+/* The same skies drawn for sketch mode, as an engraving: one ink (sketch's
+   --ink-line) on one paper (sketch's --bg), nothing else. The composition
+   comes from layout(), so each card keeps its seed, its clouds, its sun
+   and its calm zones; only the hand changes.
+
+     clouds   paper shapes with an ink contour (the outer arcs of their
+              lumps and the flat bottom), hatched underneath, cross-hatched
+              where they are deepest, a little stipple
+     sky      engraved horizontal lines, broken and slightly wavy, denser
+              where the palette's sky is darker (SKETCH_TONE)
+     sun      a hand-drawn ring with rays; "moon" a crescent; stars small
+              crosses (twilight); no sun when the card has none
+     rain     short slanted strokes (monsoon)
+     hills    the two ranges as ink ridges, the far one hatched lightly,
+              the near one hatched and cross-hatched toward the bottom
+   The calm zones get the paper and at most a ridge line: no hatching, no
+   stipple, no clouds, no sun.
+
+   sketchSky(options) takes sky()'s options and returns an SVG string the
+   size of the image (sharp renders it). */
+
+export const SKETCH = { paper: token('--bg'), ink: token('--ink-line') }
+
+/** How much engraving each palette's sky gets: at the top, at the horizon. */
+const SKETCH_TONE = {
+  dawn: [0.12, 0.42],
+  tealMorning: [0.32, 0.1],
+  violetDusk: [0.5, 0.26],
+  goldenHour: [0.16, 0.44],
+  noon: [0.34, 0.02],
+  monsoon: [0.62, 0.42],
+  twilight: [0.92, 0.55],
+  sandHaze: [0.22, 0.5],
+}
+
+function rng(seed) {
+  let a = seed >>> 0
+  return () => {
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+const f1 = (v) => Math.round(v * 10) / 10
+
+/** A smooth path through points (Catmull-Rom as cubic Béziers). */
+function smooth(points) {
+  if (points.length < 2) return ''
+  let d = `M${f1(points[0][0])} ${f1(points[0][1])}`
+  for (let i = 0; i < points.length - 1; i++) {
+    const p0 = points[Math.max(0, i - 1)]
+    const p1 = points[i]
+    const p2 = points[i + 1]
+    const p3 = points[Math.min(points.length - 1, i + 2)]
+    d += `C${f1(p1[0] + (p2[0] - p0[0]) / 6)} ${f1(p1[1] + (p2[1] - p0[1]) / 6)} ${f1(p2[0] - (p3[0] - p1[0]) / 6)} ${f1(p2[1] - (p3[1] - p1[1]) / 6)} ${f1(p2[0])} ${f1(p2[1])}`
+  }
+  return d
+}
+
+/** A segment drawn by hand: a slight bow and a wobble at the ends. */
+function stroke(x1, y1, x2, y2, r, bow = 0.6) {
+  const mx = (x1 + x2) / 2
+  const my = (y1 + y2) / 2
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1
+  const nx = -(y2 - y1) / len
+  const ny = (x2 - x1) / len
+  const b = (r() - 0.5) * 2 * bow
+  return `M${f1(x1 + (r() - 0.5) * 0.6)} ${f1(y1 + (r() - 0.5) * 0.6)}Q${f1(mx + nx * b)} ${f1(my + ny * b)} ${f1(x2)} ${f1(y2)}`
+}
+
+/** Parallel hatching over a rectangle, at an angle (radians), clipped to it. */
+function hatch(x0, y0, x1, y1, angle, gap, r, keep = 1, cut = null) {
+  const dx = Math.cos(angle)
+  const dy = Math.sin(angle)
+  const nx = -dy
+  const ny = dx
+  const corners = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]
+  const offs = corners.map(([x, y]) => x * nx + y * ny)
+  const lo = Math.min(...offs)
+  const hi = Math.max(...offs)
+  let d = ''
+  for (let o = lo + gap * r(); o < hi; o += gap * (0.85 + r() * 0.3)) {
+    if (r() > keep) continue
+    // The line { p = o * n + t * (dx, dy) }, clipped to the rectangle.
+    const px = o * nx
+    const py = o * ny
+    let t0 = -1e9
+    let t1 = 1e9
+    for (const [p, q, a, b] of [[px, dx, x0, x1], [py, dy, y0, y1]]) {
+      if (Math.abs(q) < 1e-9) {
+        if (p < a || p > b) t0 = 1e9
+        continue
+      }
+      const ta = (a - p) / q
+      const tb = (b - p) / q
+      t0 = Math.max(t0, Math.min(ta, tb))
+      t1 = Math.min(t1, Math.max(ta, tb))
+    }
+    if (t1 - t0 < 2) continue
+    // Hand-drawn: each line starts and stops a little short, at random.
+    const s0 = t0 + r() * 3
+    const s1 = t1 - r() * 3
+    const parts = cut ? cut(px + dx * s0, py + dy * s0, px + dx * s1, py + dy * s1) : [[0, 1]]
+    for (const [u, v] of parts) {
+      const a = s0 + (s1 - s0) * u
+      const b = s0 + (s1 - s0) * v
+      if (b - a > 3) d += stroke(px + dx * a, py + dy * a, px + dx * b, py + dy * b, r, 0.8)
+    }
+  }
+  return d
+}
+
+/** A ring drawn by hand: one pass round, overshooting where it closes. */
+function ring(cx, cy, rad, r, wobble = 0.04) {
+  const pts = []
+  const start = r() * Math.PI * 2
+  const n = 28
+  for (let i = 0; i <= n + 3; i++) {
+    const a = start + (i / n) * Math.PI * 2
+    const k = 1 + (r() - 0.5) * wobble + (i > n ? 0.03 * (i - n) : 0)
+    pts.push([cx + Math.cos(a) * rad * k, cy + Math.sin(a) * rad * k])
+  }
+  return smooth(pts)
+}
+
+/** Cuts a segment out of the calm zones: returns the parts of [0, 1] left
+    outside them, each zone grown by a random margin per segment, so the
+    engraving stops raggedly round the zone, not along a ruled edge. */
+function calmCutter(rects, r) {
+  return (xa, ya, xb, yb) => {
+    let keep = [[0, 1]]
+    for (const [a, b, c, d] of rects) {
+      const pad = 18 + r() * 46
+      const [x0, y0, x1, y1] = [a - pad, b - pad, c + pad, d + pad]
+      let t0 = 0
+      let t1 = 1
+      let hit = true
+      for (const [p, q, lo, hi] of [[xa, xb - xa, x0, x1], [ya, yb - ya, y0, y1]]) {
+        if (Math.abs(q) < 1e-9) {
+          if (p < lo || p > hi) hit = false
+          continue
+        }
+        const ta = (lo - p) / q
+        const tb = (hi - p) / q
+        t0 = Math.max(t0, Math.min(ta, tb))
+        t1 = Math.min(t1, Math.max(ta, tb))
+      }
+      if (!hit || t1 <= t0) continue
+      keep = keep.flatMap(([u, v]) => [[u, Math.min(v, t0)], [Math.max(u, t1), v]]).filter(([u, v]) => v - u > 1e-3)
+    }
+    return keep
+  }
+}
+
+export function sketchSky(options = {}) {
+  const { palette = 'dawn', seed = 1, width = 1600, height = 1000, cell = 7, stars = 0, rain = 0, calm = [] } = options
+  const L = layout(options)
+  const { cols, rows, noSun, groundTop, far, near, heaps, inCalm } = L
+  const k = cell
+  const r = rng(seed * 7919 + 17)
+  const { paper, ink } = SKETCH
+  const [toneTop, toneHorizon] = SKETCH_TONE[palette] ?? [0.2, 0.3]
+  const moon = palette === 'twilight'
+  const sun = noSun ? null : { x: L.sunX * k, y: L.sunY * k, r: L.sunR * k }
+  const horizon = groundTop * k
+  const calmPx = calm.map(([x, y, w, h]) => [x * width, y * height, (x + w) * width, (y + h) * height])
+  const cut = calmCutter(calmPx, r)
+  const inCalmPx = (x, y, pad = 0) => calmPx.some(([a, b, c, d]) => x > a - pad && x < c + pad && y > b - pad && y < d + pad)
+
+  const out = { sky: '', fine: '', line: '', bold: '' }
+  const dots = []
+
+  // Sky: engraved horizontal lines, broken into lengths, each one kept
+  // with the tone's probability at its height. They stop short of the sun.
+  for (let y = 4 + r() * 3; y < horizon - 4; y += 5.5 + r() * 1.2) {
+    const t = Math.min(1, y / horizon)
+    const tone = toneTop + (toneHorizon - toneTop) * t
+    let x = -r() * 60
+    while (x < width) {
+      const len = 30 + r() * 190
+      const gap = 8 + r() * 46
+      if (r() < tone) {
+        // Cut around the sun or moon, with a clear ring of paper.
+        let segs = [[x, x + len]]
+        if (sun) {
+          const dy = Math.abs(y - sun.y)
+          const clear = sun.r * (moon ? 1.9 : 2.25)
+          if (dy < clear) {
+            const half = Math.sqrt(clear * clear - dy * dy)
+            segs = segs.flatMap(([a, b]) => [[a, Math.min(b, sun.x - half)], [Math.max(a, sun.x + half), b]]).filter(([a, b]) => b - a > 6)
+          }
+        }
+        segs = segs.flatMap(([a, b]) => cut(a, y, b, y).map(([u, v]) => [a + (b - a) * u, a + (b - a) * v])).filter(([a, b]) => b - a > 6)
+        for (const [a, b] of segs) {
+          const pts = []
+          const wave = (r() - 0.5) * 1.2
+          for (let px = a; px <= b; px += Math.max(12, (b - a) / 6)) pts.push([px, y + Math.sin(px / 90 + y) * 0.7 + wave])
+          pts.push([b, y + wave])
+          out.sky += smooth(pts)
+        }
+      }
+      x += len + gap
+    }
+  }
+
+  // Rain: short slanted strokes, sparse, out of the calm zones.
+  if (rain) {
+    const n = Math.round(rain * width * horizon * 0.00042)
+    for (let i = 0; i < n; i++) {
+      const x = r() * width
+      const y = r() * horizon * 0.96
+      if (inCalmPx(x, y, 20)) continue
+      const len = 12 + r() * 16
+      out.fine += stroke(x, y, x - len * 0.32, y + len, r, 0.4)
+    }
+  }
+
+  // Stars: paper knocked out of the engraving, a small cross in it.
+  const knock = []
+  if (moon && stars) {
+    const n = Math.round(stars * 46)
+    for (let i = 0, tries = 0; i < n && tries < 600; tries++) {
+      const x = r() * width
+      const y = r() * horizon * 0.62
+      if (inCalmPx(x, y, 30)) continue
+      if (sun && Math.hypot(x - sun.x, y - sun.y) < sun.r * 2.6) continue
+      if (heaps.some((h) => x > h.box[0] * k - 10 && x < h.box[2] * k + 10 && y > h.box[1] * k - 10 && y < h.box[3] * k + 10)) continue
+      i++
+      const s = r() < 0.3 ? 5.5 : 3.2
+      knock.push(`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(s * 1.9)}"/>`)
+      out.fine += stroke(x - s, y, x + s, y, r, 0.2) + stroke(x, y - s, x, y + s, r, 0.2)
+      if (s > 4) out.fine += stroke(x - s * 0.45, y - s * 0.45, x + s * 0.45, y + s * 0.45, r, 0.1) + stroke(x - s * 0.45, y + s * 0.45, x + s * 0.45, y - s * 0.45, r, 0.1)
+    }
+  }
+
+  // The sun: a hand-drawn ring and rays; the moon: a crescent with a few
+  // lines in its shadow.
+  let body = ''
+  if (sun && !moon) {
+    body += `<circle cx="${f1(sun.x)}" cy="${f1(sun.y)}" r="${f1(sun.r)}" fill="${paper}"/>`
+    out.bold += ring(sun.x, sun.y, sun.r, r)
+    const rays = 18
+    for (let i = 0; i < rays; i++) {
+      const a = (i / rays) * Math.PI * 2 + r() * 0.08
+      const r0 = sun.r * 1.3
+      const r1 = r0 + sun.r * (i % 2 ? 0.32 : 0.55) * (0.9 + r() * 0.2)
+      out.line += stroke(sun.x + Math.cos(a) * r0, sun.y + Math.sin(a) * r0, sun.x + Math.cos(a) * r1, sun.y + Math.sin(a) * r1, r, 0.3)
+    }
+  }
+  if (sun && moon) {
+    const { x, y, r: R } = sun
+    // Lit crescent on the right: the outer half circle, then back up a
+    // narrower half ellipse inside it.
+    const outer = []
+    const inner = []
+    for (let i = 0; i <= 24; i++) {
+      const a = -Math.PI / 2 + (i / 24) * Math.PI
+      outer.push([x + Math.cos(a) * R, y + Math.sin(a) * R])
+      inner.push([x + Math.cos(-a) * R * 0.42, y + Math.sin(-a) * R])
+    }
+    body += `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(R * 1.02)}" fill="${paper}"/>`
+    out.bold += smooth(outer) + smooth(inner)
+    // The dark part of the disc: faint lines and its rim in dots.
+    for (let i = 0; i < 40; i++) {
+      const a = Math.PI / 2 + (i / 40) * Math.PI
+      dots.push([x + Math.cos(a) * R, y + Math.sin(a) * R, 0.9])
+    }
+  }
+
+  // Clouds: each heap a paper shape (its lumps, cut flat at the base),
+  // hatched underneath, its contour in ink.
+  const defs = []
+  let clouds = ''
+  heaps.forEach((h, i) => {
+    const el = h.lumps.map(([cx, cy, lr]) => ({ cx: cx * k, cy: cy * k, rx: lr * 1.25 * k, ry: lr * k }))
+    const base = h.base * k + k * 0.5
+    const top = h.top * k
+    const x0 = h.box[0] * k
+    const x1 = h.box[2] * k
+    defs.push(
+      `<clipPath id="c${i}">${el.map((e) => `<ellipse cx="${f1(e.cx)}" cy="${f1(e.cy)}" rx="${f1(e.rx)}" ry="${f1(e.ry)}"/>`).join('')}</clipPath>`,
+      `<clipPath id="b${i}"><rect x="${f1(x0 - 20)}" y="${f1(top - 20)}" width="${f1(x1 - x0 + 40)}" height="${f1(base - top + 20)}"/></clipPath>`,
+    )
+    const deep = palette === 'monsoon' || palette === 'twilight'
+    const hh = base - top
+    // Shading builds toward the base in bands that thin out upward, so it
+    // has no ruled top edge; the deepest strip is cross-hatched.
+    const reach = deep ? 0.72 : 0.5
+    let shade = ''
+    for (const [from, to, keep] of [[reach, reach * 0.66, 0.3], [reach * 0.66, reach * 0.36, 0.62], [reach * 0.36, 0, 0.95]]) {
+      shade += hatch(x0, base - hh * from + (r() - 0.5) * 6, x1, base - hh * to, -Math.PI / 4, deep ? 5.2 : 6.4, r, keep)
+    }
+    shade += hatch(x0, base - hh * (deep ? 0.26 : 0.13), x1, base, Math.PI / 4, deep ? 6 : 7.2, r, 0.75)
+    const stip = []
+    for (let n = 0; n < (x1 - x0) * 0.5; n++) stip.push([x0 + r() * (x1 - x0), base - hh * 0.55 * Math.pow(r(), 0.6), 0.85])
+    clouds += `<g clip-path="url(#b${i})"><g clip-path="url(#c${i})"><rect x="${f1(x0 - 20)}" y="${f1(top - 20)}" width="${f1(x1 - x0 + 40)}" height="${f1(hh + 40)}" fill="${paper}"/><path d="${shade}" fill="none" stroke="${ink}" stroke-width="1" stroke-linecap="round"/>${stip.map(([x, y, s]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${s}"/>`).join('')}</g></g>`
+    // The contour: each lump's arc where it is not inside another lump.
+    const inside = (x, y, j) => el.some((e, m) => m !== j && ((x - e.cx) / e.rx) ** 2 + ((y - e.cy) / e.ry) ** 2 < 0.96)
+    el.forEach((e, j) => {
+      let run = []
+      const flush = () => {
+        if (run.length > 2) out.bold += smooth(run)
+        run = []
+      }
+      const n = 48
+      for (let s = 0; s <= n; s++) {
+        const a = Math.PI + (s / n) * Math.PI * 2
+        const w = 1 + (r() - 0.5) * 0.025
+        const px = e.cx + Math.cos(a) * e.rx * w
+        const py = e.cy + Math.sin(a) * e.ry * w
+        if (py > base - 1 || inside(px, py, j)) flush()
+        else run.push([px, py])
+      }
+      flush()
+    })
+    // The flat bottom, slightly uneven, from edge to edge of the heap.
+    let left = Infinity
+    let right = -Infinity
+    for (const e of el) {
+      const dy = (base - e.cy) / e.ry
+      if (Math.abs(dy) >= 1) continue
+      const half = e.rx * Math.sqrt(1 - dy * dy)
+      left = Math.min(left, e.cx - half)
+      right = Math.max(right, e.cx + half)
+    }
+    if (right > left) {
+      const pts = []
+      for (let x = left; x < right; x += 26) pts.push([x, base + (r() - 0.5) * 1.4])
+      pts.push([right, base])
+      out.line += smooth(pts)
+    }
+  })
+
+  // Hills: the far range hatched lightly, the near one hatched and
+  // cross-hatched toward the bottom, stipple along the near ridge.
+  const ridge = (arr) => {
+    const pts = []
+    for (let x = 0; x <= cols; x += 2) pts.push([x * k, arr[Math.min(cols - 1, x)] * k + k * 0.5])
+    return pts
+  }
+  const farPts = ridge(far)
+  const nearPts = ridge(near)
+  const poly = (pts) => `M${pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L')}L${width} ${height}L0 ${height}Z`
+  defs.push(`<clipPath id="far"><path d="${poly(farPts)}"/></clipPath>`, `<clipPath id="near"><path d="${poly(nearPts)}"/></clipPath>`)
+  const farTop = Math.min(...farPts.map((p) => p[1]))
+  const nearTop = Math.min(...nearPts.map((p) => p[1]))
+  const farHatch = hatch(0, farTop, width, height, Math.PI * 0.14, 8, r, 0.8, cut)
+  let nearHatch = hatch(0, nearTop, width, height, -Math.PI * 0.18, 5.8, r, 1, cut)
+  nearHatch += hatch(0, nearTop + (height - nearTop) * 0.5, width, height, Math.PI * 0.2, 8, r, 0.6, cut)
+  const hillDots = []
+  for (let n = 0; n < width * 0.5; n++) {
+    const x = r() * width
+    const ry = near[Math.min(cols - 1, Math.floor(x / k))] * k + k * 0.5
+    const y = ry + 2 + Math.pow(r(), 2) * 22
+    if (!inCalmPx(x, y, 20 + r() * 40)) hillDots.push([x, y, 0.9])
+  }
+  // A little stipple low in the sky, by the horizon.
+  for (let n = 0; n < width * (toneHorizon * 0.5); n++) {
+    const x = r() * width
+    const y = horizon - Math.pow(r(), 1.8) * horizon * 0.35
+    if (inCalmPx(x, y, 20 + r() * 40)) continue
+    if (!heaps.some((h) => x > h.box[0] * k && x < h.box[2] * k && y > h.box[1] * k && y < h.base * k + k)) dots.push([x, y, 0.8])
+  }
+
+  // Calm zones: busy marks are masked out (a soft edge of paper round them).
+  const mask = `<mask id="calm"><rect width="${width}" height="${height}" fill="#fff"/>${calmPx.map(([a, b, c, d]) => `<rect x="${f1(a - 14)}" y="${f1(b - 14)}" width="${f1(c - a + 28)}" height="${f1(d - b + 28)}" rx="18" fill="#000"/>`).join('')}</mask>`
+  const pathEl = (d, w) => (d ? `<path d="${d}" fill="none" stroke="${ink}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>` : '')
+  const starMask = knock.length ? `<mask id="stars"><rect width="${width}" height="${height}" fill="#fff"/><g fill="#000">${knock.join('')}</g></mask>` : ''
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs>${defs.join('')}${mask}${starMask}</defs>
+<rect width="${width}" height="${height}" fill="${paper}"/>
+<g mask="url(#calm)">
+<g${starMask ? ' mask="url(#stars)"' : ''}>${pathEl(out.sky, 0.9)}</g>
+${body}
+${pathEl(out.fine, 1)}
+<g fill="${ink}">${clouds}</g>
+${pathEl(out.line, 1.4)}
+${pathEl(out.bold, 1.7)}
+<g fill="${ink}">${dots.map(([x, y, s]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${s}"/>`).join('')}</g>
+</g>
+<path d="${poly(farPts)}" fill="${paper}"/>
+<g clip-path="url(#far)" mask="url(#calm)">${pathEl(farHatch, 0.9)}</g>
+${pathEl(smooth(farPts), 1.5)}
+<path d="${poly(nearPts)}" fill="${paper}"/>
+<g clip-path="url(#near)" mask="url(#calm)">${pathEl(nearHatch, 1)}<g fill="${ink}">${hillDots.map(([x, y, s]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="${s}"/>`).join('')}</g></g>
+${pathEl(smooth(nearPts), 1.8)}
+</svg>`
 }
 
 /* ------------------------------------------------------- command line */

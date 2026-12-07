@@ -1,5 +1,6 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChromeContext } from '../../mode/chromeContext'
+import { useMode } from '../../mode/context'
 import type { CaseMedia } from '../../content/caseStudies/types'
 import { DRAFT } from './draft'
 import { hasMedia } from './sections'
@@ -113,7 +114,8 @@ export function Figure({ media, index = -1, onOpen, seed, eager = false, classNa
    (moving content over five seconds needs a way to stop it). The image
    underneath keeps the lightbox click: the video takes no pointer events.
    With Save-Data on, it waits for Play (the video downloads nothing until
-   then). Under 700px wide it plays the smaller files. */
+   then). Under 700px wide it plays the smaller files. In sketch mode it
+   never starts (the still shows, no button, no video file is asked for). */
 function Loop({ loop }: { loop: NonNullable<CaseMedia['loop']> }) {
   const box = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
@@ -144,7 +146,8 @@ function Loop({ loop }: { loop: NonNullable<CaseMedia['loop']> }) {
     }
   }, [])
 
-  const on = ready && !reduced
+  const { mode } = useMode()
+  const on = ready && !reduced && mode !== 'sketch'
   useEffect(() => {
     const v = video.current
     if (!v) return

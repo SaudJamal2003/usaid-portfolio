@@ -1,7 +1,8 @@
 import { DefaultHero } from '../components/default/DefaultHero'
 import { PixelCounters } from '../components/default/PixelCounters'
+import { SHOW_STATS } from '../content/site'
 import { Experience } from '../components/shared/Experience'
-import { Testimonials } from '../components/home/Testimonials'
+import { Recommendations } from '../components/home/Recommendations'
 import { Work } from '../components/home/Work'
 import { PageFooter, PageHeader } from '../mode/chrome'
 
@@ -21,11 +22,11 @@ export function DefaultHome() {
         <PageHeader overScene />
         <main id="main" tabIndex={-1} className="outline-none">
           <DefaultHero />
-          <PixelCounters />
+          {SHOW_STATS && <PixelCounters />}
           <Work />
           <div className={COLUMN}>
+            <Recommendations />
             <Experience />
-            <Testimonials />
           </div>
         </main>
       </div>

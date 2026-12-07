@@ -836,6 +836,31 @@
   }
 }
 
+/* ---- Recommendations (home/Recommendations) ---------------------------
+   The typing beat before a thread's first bubble: three dots rising in
+   turn. It only ever shows when motion is allowed (the component never
+   plays under reduced motion); held still here too, to be sure. */
+@keyframes rec-typing-dot {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+  30% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+.rec-typing-dot {
+  animation: rec-typing-dot 900ms ease-in-out infinite both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rec-typing-dot {
+    animation: none;
+  }
+}
+
 /* ---- /work (pages/WorkIndex) ------------------------------------------ */
 .work-card {
   outline: none;

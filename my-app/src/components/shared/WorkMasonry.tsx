@@ -37,9 +37,10 @@ import { CARD_SIZES, srcSetOf } from './srcSet'
    turns it on after hydration. Hover zooms the image slightly inside its
    frame (no layout shift; none with reduced motion).
 
-   The same cards in every mode. Sketch swaps the frame for an ink outline
-   and the chips for ink ones in the serif (home/InkCaseFrame.tsx, in the
-   sketch chunk) through `look`. No motion. */
+   The same cards in every mode. Sketch swaps the frame for an ink outline,
+   the chips and pills for ink ones in the serif, and the images for the
+   same skies drawn in ink (home/inkLook.ts, in the sketch chunk, so the
+   default modes never name a sketch image) through `look`. No motion. */
 
 const CHIP = 'rounded-[7px] px-2 py-[3px] text-[12px] font-medium leading-4'
 
@@ -67,20 +68,23 @@ function Card({ card, index, look, previewOn }: { card: CaseStudyCard; index: nu
   const preview = previewOn && card.status === 'coming-soon' && !!card.preview
   const soon = card.status === 'coming-soon' && !preview
   const [w, h] = card.mockRatio ?? [16, 11]
+  const own = card.cover
+  const alt = own && look.covers?.[card.slug]
+  const cover = own && (alt ? { ...own, ...alt, alt: alt.alt ?? own.alt } : own)
   const body = (
     <>
       <span className="sr-only">{label(card, index, preview)}</span>
       <span aria-hidden="true" className={`relative block p-1.5 ${look.frameClass}`}>
         {look.frame?.(index)}
         <span className="relative block overflow-hidden rounded-[10px]">
-          {card.cover ? (
+          {cover ? (
             <img
-              src={card.cover.src}
-              srcSet={srcSetOf(card.cover.srcSet)}
-              sizes={card.cover.srcSet?.length ? CARD_SIZES : undefined}
-              alt={card.cover.alt}
-              width={card.cover.width}
-              height={card.cover.height}
+              src={cover.src}
+              srcSet={srcSetOf(cover.srcSet)}
+              sizes={cover.srcSet?.length ? CARD_SIZES : undefined}
+              alt={cover.alt}
+              width={cover.width}
+              height={cover.height}
               loading={index === 0 ? 'eager' : 'lazy'}
               decoding="async"
               className={`block h-auto w-full object-cover ${preview ? 'transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100' : ''}`}
@@ -91,11 +95,11 @@ function Card({ card, index, look, previewOn }: { card: CaseStudyCard; index: nu
             </span>
           )}
           {preview ? (
-            <span className="absolute left-2 top-2 rounded-full border border-hairline bg-surface px-2 py-[3px] text-[11px] leading-[14px] text-ink-2">Preview</span>
+            <span className={`absolute left-2 top-2 ${look.previewPillClass}`}>Preview</span>
           ) : (
             soon && (
               <span className="pointer-events-none absolute inset-0 grid place-items-center">
-                <span className="card-soon-pill rounded-full border border-hairline bg-surface px-3 py-1 text-[13px] font-medium leading-5 text-ink">Coming soon</span>
+                <span className={`card-soon-pill ${look.soonPillClass}`}>Coming soon</span>
               </span>
             )
           )}

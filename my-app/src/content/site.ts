@@ -87,6 +87,13 @@ export const experience: ExperienceEntry[] = [
 
 export type ProofFigure = { value: number; suffix?: string; label: string }
 
+/** The home page's stats band (pixel counters in light and dark, ink
+    counters in sketch). Off for now: the components and their content stay
+    in the repo, and with this false neither home page imports them (the
+    bundler drops them), so the band costs nothing. Set it to true to bring
+    the band back between the hero and Selected work. */
+export const SHOW_STATS = false
+
 /* The hero's stats. Typed figures only where Usaid has given them; the rest
    are counted from the site itself in ProofStrip (companies in Experience,
    case studies on the site), so they can never drift from what is shown. */
@@ -271,11 +278,55 @@ export const caseStudies: CaseStudyCard[] = [
 
 /* -------------------------------------------------------- testimonials (5) */
 
-export type Testimonial = { quote: string; name: string; role: string; company: string }
+/** A recommendation as it was given: the words exactly as written, one
+    entry per paragraph, with where and when it was given. Initials only,
+    no photos. */
+export type Testimonial = {
+  name: string
+  role: string
+  company: string
+  /** How they know Usaid. */
+  relationship: 'Client' | 'Colleague' | 'Manager'
+  source: 'LinkedIn'
+  url: string
+  /** As LinkedIn shows it, like "November 30, 2026". */
+  date: string
+  paragraphs: string[]
+}
 
-/** Real quotes only, with permission. Empty renders nothing. */
-export const testimonials: Testimonial[] = []
-export const testimonialsNote = todo('2 or 3 quotes, with name, role, company and permission')
+const LINKEDIN_RECOMMENDATIONS = 'https://www.linkedin.com/in/usaid-ahmed-838643222/details/recommendations/'
+
+/** Real recommendations only, word for word. Shown on the home page as
+    Recommendations (home/Recommendations.tsx); empty renders nothing. */
+export const testimonials: Testimonial[] = [
+  {
+    name: 'Talha Ahmed',
+    role: 'Founder',
+    company: 'Physics with Talha',
+    relationship: 'Client',
+    source: 'LinkedIn',
+    url: LINKEDIN_RECOMMENDATIONS,
+    date: 'November 30, 2026',
+    paragraphs: [
+      "I worked with Usaid on redesigning the website for my online academy, Physics with Talha (physicswithtalha.com), and I couldn't be happier with the result.",
+      'He understood the vision right away and delivered a clean, modern, and student-friendly design that genuinely elevates the brand. Even though a few remaining pages are still in the rollout phase, the live transformation has already made a huge difference.',
+      "Usaid is reliable, receptive to feedback, and executes with real attention to detail. I'd gladly recommend him to anyone looking to revamp their web presence.",
+    ],
+  },
+  {
+    name: 'Laiba Tariq',
+    role: 'Founder',
+    company: 'Momentum',
+    relationship: 'Client',
+    source: 'LinkedIn',
+    url: LINKEDIN_RECOMMENDATIONS,
+    date: 'October 2, 2026',
+    paragraphs: [
+      'Usaid developed the UI/UX of my marketing agency with speed, efficiency and clear understanding of how to make a website flow work in the best possible way.',
+      'He was communicative, asked the right questions and pushed back when requests did not make technical sense. I would highly recommend him to anyone looking for a senior UI/UX designer!!',
+    ],
+  },
+]
 
 /* ------------------------------------------------------------- eggs (3-5) */
 
