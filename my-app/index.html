@@ -56,6 +56,12 @@
       html[data-sketch-pending] #root {
         visibility: hidden;
       }
+      /* /work?type=…: the pre-rendered page lists everything, so the grid
+         and footer wait for the filter instead of jumping to it. */
+      html[data-filter-pending] #work .work-fx,
+      html[data-filter-pending] #contact {
+        visibility: hidden;
+      }
     </style>
     <!-- Mode before first paint (src/mode/mode.ts has the same rule): a
          ?mode= in the URL (saved as a choice), else the saved choice, else
@@ -84,6 +90,12 @@
           d.dataset.sketchPending = ''
           setTimeout(function () {
             delete d.dataset.sketchPending
+          }, 8000)
+        }
+        if (/^\/work\/?$/.test(location.pathname) && /[?&]type=/.test(location.search)) {
+          d.dataset.filterPending = ''
+          setTimeout(function () {
+            delete d.dataset.filterPending
           }, 8000)
         }
         d.dataset.mode = mode

@@ -935,6 +935,19 @@
   display: none;
 }
 
+/* ---- /work's type filters (shared/WorkFilter) --------------------------
+   One line that scrolls sideways when it must, with no scrollbar. Without
+   scripts there is nothing to press, and every project is listed. */
+.work-tabs {
+  scrollbar-width: none;
+}
+.work-tabs::-webkit-scrollbar {
+  display: none;
+}
+html:not(.js) .work-tabs {
+  display: none;
+}
+
 /* ---- The work grid's bend (shared/workBend) ------------------------------
    One canvas over the grid, clipped a little past its sides; chips and
    pills (and sketch's ink frames) stay above it. A card's own image steps

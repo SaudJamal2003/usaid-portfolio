@@ -48,8 +48,8 @@ import { WorkGrid } from './WorkGrid'
 
 const CHIP = 'rounded-[7px] px-2 py-[3px] text-[12px] font-medium leading-4'
 
-const label = (card: CaseStudyCard, index: number, preview: boolean) =>
-  `Project ${index + 1} of ${caseStudies.length}: ` +
+const label = (card: CaseStudyCard, index: number, total: number, preview: boolean) =>
+  `Project ${index + 1} of ${total}: ` +
   (preview && card.preview
     ? [card.title, ...card.preview.tags.map((t) => t.toLowerCase()), 'preview']
     : [card.title, ...card.tags, card.status === 'live' ? '' : 'coming soon']
@@ -68,9 +68,18 @@ function usePreview() {
   )
 }
 
-type CardProps = { card: CaseStudyCard; index: number; look: MasonryLook; previewOn: boolean; onFirstScreen: boolean }
+type CardProps = {
+  card: CaseStudyCard
+  index: number
+  total: number
+  look: MasonryLook
+  previewOn: boolean
+  onFirstScreen: boolean
+  /** Rebuilt by a filter: paint the picture at once, not a frame later. */
+  atOnce: boolean
+}
 
-function Card({ card, index, look, previewOn, onFirstScreen }: CardProps) {
+function Card({ card, index, total, look, previewOn, onFirstScreen, atOnce }: CardProps) {
   const preview = previewOn && card.status === 'coming-soon' && !!card.preview
   const soon = card.status === 'coming-soon' && !preview
   const [w, h] = card.mockRatio ?? [16, 11]
@@ -79,7 +88,7 @@ function Card({ card, index, look, previewOn, onFirstScreen }: CardProps) {
   const cover = own && (alt ? { ...own, ...alt, alt: alt.alt ?? own.alt } : own)
   const body = (
     <>
-      <span className="sr-only">{label(card, index, preview)}</span>
+      <span className="sr-only">{label(card, index, total, preview)}</span>
       <span aria-hidden="true" data-fx-frame="" className={`relative block p-1.5 ${look.frameClass}`}>
         {look.frame?.(index)}
         <span data-fx="" className="relative block overflow-hidden rounded-[10px]">
@@ -91,9 +100,9 @@ function Card({ card, index, look, previewOn, onFirstScreen }: CardProps) {
               alt={cover.alt}
               width={cover.width}
               height={cover.height}
-              loading={index === 0 || onFirstScreen ? 'eager' : 'lazy'}
+              loading={index === 0 || onFirstScreen || atOnce ? 'eager' : 'lazy'}
               fetchPriority={onFirstScreen ? 'high' : undefined}
-              decoding="async"
+              decoding={atOnce ? 'sync' : 'async'}
               className={`block h-auto w-full object-cover ${preview ? 'transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100' : ''}`}
             />
           ) : (
@@ -138,17 +147,26 @@ function Card({ card, index, look, previewOn, onFirstScreen }: CardProps) {
   )
 }
 
-/** firstScreen: how many cards are in view as the page opens (/work has the
-    grid at the top), loaded at once and first. */
-export function WorkMasonry({ look = DEFAULT_LOOK, firstScreen = 0 }: { look?: MasonryLook; firstScreen?: number }) {
-  const cards = caseStudies.map((card, index) => ({ card, index }))
+export type MasonryProps = {
+  look?: MasonryLook
+  /** The cards to lay out, numbered and alternated as given: all of them,
+      or /work's filtered set. */
+  list?: CaseStudyCard[]
+  /** How many cards are in view as the page opens (/work has the grid at
+      the top), loaded at once and first. */
+  firstScreen?: number
+  atOnce?: boolean
+}
+
+export function WorkMasonry({ look = DEFAULT_LOOK, list = caseStudies, firstScreen = 0, atOnce = false }: MasonryProps) {
+  const cards = list.map((card, index) => ({ card, index }))
   const previewOn = usePreview()
   const column = (side: 0 | 1) => (
     <ul role="list" className="contents lg:flex lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-3">
       {cards
         .filter(({ index }) => index % 2 === side)
         .map(({ card, index }) => (
-          <Card key={card.slug} card={card} index={index} look={look} previewOn={previewOn} onFirstScreen={index < firstScreen} />
+          <Card key={card.slug} card={card} index={index} look={look} total={list.length} previewOn={previewOn} onFirstScreen={index < firstScreen} atOnce={atOnce} />
         ))}
     </ul>
   )

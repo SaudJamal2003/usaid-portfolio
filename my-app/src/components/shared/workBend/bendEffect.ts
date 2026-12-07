@@ -77,6 +77,7 @@ uniform vec2 uImage;     // texture size, px
 uniform float uRadius;
 uniform float uBlur;     // blur at the screen edge, CSS px
 uniform float uDim;      // 1, or less while hovered
+uniform float uAlpha;    // the card's own opacity, as it fades in
 
 varying vec2 vLocal;
 varying float vEdge;
@@ -117,7 +118,7 @@ void main() {
   // Rounded corners, on the unbent card so they bend with it.
   vec2 q = abs(vLocal) - size * 0.5 + uRadius;
   float dist = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - uRadius;
-  gl_FragColor = vec4(color * uDim, clamp(0.5 - dist, 0.0, 1.0));
+  gl_FragColor = vec4(color * uDim, clamp(0.5 - dist, 0.0, 1.0) * uAlpha);
 }
 `
 
@@ -135,13 +136,18 @@ type Item = {
   frame: HTMLElement | null
   above: HTMLElement[]
   mesh: Mesh
-  texture: Texture
-  /** The file asked for, so a new src (sketch, a swap) is noticed. */
-  source: string
+  /** The image's srcset, which names its picture. */
+  key: string
   uploaded: boolean
   live: boolean
   dim: number
 }
+
+/** A card image's texture. Kept by image, not by card, so a card rebuilt by
+    a filter draws at once with nothing to fetch or upload again. */
+type Picture = { texture: Texture; size: [number, number]; asked: boolean; ready: boolean }
+
+const keyOf = (img: HTMLImageElement) => img.getAttribute('srcset') || img.getAttribute('src') || ''
 
 /** The file to draw from: the page's own, unless that is too large or too
     small for this screen. */
@@ -216,6 +222,7 @@ export function startBend(root: HTMLElement): () => void {
 
   let items: Item[] = []
   const pending: (() => void)[] = []
+  const pictures = new Map<string, Picture>()
   let disposed = false
   let onScreen = true
   let lastActivity = performance.now()
@@ -234,13 +241,28 @@ export function startBend(root: HTMLElement): () => void {
     item.frame?.removeAttribute('data-fx-bent')
     for (const el of item.above) el.style.translate = ''
     item.mesh.setParent(null)
-    gl.deleteTexture(item.texture.texture)
+  }
+
+  function pictureFor(key: string) {
+    let picture = pictures.get(key)
+    if (!picture) {
+      const texture = new Texture(gl, { flipY: false, generateMipmaps: true, minFilter: gl.LINEAR_MIPMAP_LINEAR, magFilter: gl.LINEAR })
+      picture = { texture, size: [1, 1], asked: false, ready: false }
+      pictures.set(key, picture)
+    }
+    return picture
+  }
+
+  function attach(item: Item, picture: Picture) {
+    item.mesh.program.uniforms.uImage.value = picture.size
+    item.mesh.setParent(scene)
+    item.uploaded = true
   }
 
   function scan() {
     const boxes = [...root.querySelectorAll<HTMLElement>('[data-fx]')].filter((box) => box.querySelector('img'))
     items = items.filter((item) => {
-      const keep = boxes.includes(item.box) && item.box.querySelector('img') === item.img
+      const keep = boxes.includes(item.box) && item.box.querySelector('img') === item.img && keyOf(item.img) === item.key
       if (!keep) release(item)
       return keep
     })
@@ -248,7 +270,8 @@ export function startBend(root: HTMLElement): () => void {
       if (items.some((item) => item.box === box)) continue
       const img = box.querySelector('img')!
       const card = box.closest<HTMLElement>('li, article') ?? box
-      const texture = new Texture(gl, { flipY: false, generateMipmaps: true, minFilter: gl.LINEAR_MIPMAP_LINEAR, magFilter: gl.LINEAR })
+      const key = keyOf(img)
+      const picture = pictureFor(key)
       const program = new Program(gl, {
         vertex,
         fragment,
@@ -257,7 +280,7 @@ export function startBend(root: HTMLElement): () => void {
         depthTest: false,
         depthWrite: false,
         uniforms: {
-          tMap: { value: texture },
+          tMap: { value: picture.texture },
           uCanvas: { value: [1, 1] },
           uRect: { value: [0, 0, 1, 1] },
           uTop: { value: 0 },
@@ -274,40 +297,41 @@ export function startBend(root: HTMLElement): () => void {
           uRadius: { value: 0 },
           uBlur: { value: BEND.blurStrength * strength },
           uDim: { value: 1 },
+          uAlpha: { value: 1 },
         },
       })
-      items.push({
+      const item: Item = {
         box,
         img,
         card,
         frame: box.closest<HTMLElement>('[data-fx-frame]'),
         above: [...card.querySelectorAll<HTMLElement>('[data-fx-above]')],
         mesh: new Mesh(gl, { geometry, program }),
-        texture,
-        source: '',
+        key,
         uploaded: false,
         live: false,
         dim: 1,
-      })
+      }
+      if (picture.ready) attach(item, picture)
+      items.push(item)
     }
     wake()
   }
 
   /** Fetch and decode a card's picture once it is near the screen. */
   function load(item: Item) {
-    const { img } = item
-    if (!img.complete || !img.naturalWidth) return
-    const url = sourceFor(img)
-    if (url === item.source) return
-    item.source = url
-    bitmapFor(img, url)
+    const { img, key } = item
+    const picture = pictureFor(key)
+    if (picture.asked || !img.complete || !img.naturalWidth) return
+    picture.asked = true
+    bitmapFor(img, sourceFor(img))
       .then((bitmap) => {
-        if (disposed || item.source !== url) return bitmap.close()
+        if (disposed) return bitmap.close()
         pending.push(() => {
-          item.texture.image = bitmap as unknown as HTMLImageElement
-          item.mesh.program.uniforms.uImage.value = [bitmap.width, bitmap.height]
-          item.mesh.setParent(scene)
-          item.uploaded = true
+          picture.texture.image = bitmap as unknown as HTMLImageElement
+          picture.size = [bitmap.width, bitmap.height]
+          picture.ready = true
+          for (const other of items) if (other.key === key) attach(other, picture)
         })
         wake()
       })
@@ -323,6 +347,8 @@ export function startBend(root: HTMLElement): () => void {
     cleanups.forEach((fn) => fn())
     items.forEach(release)
     items = []
+    for (const { texture } of pictures.values()) gl.deleteTexture(texture.texture)
+    pictures.clear()
     gl.getExtension('WEBGL_lose_context')?.loseContext()
     host.remove()
     if (reason) root.dataset.bend = `off:${reason}`
@@ -379,6 +405,10 @@ export function startBend(root: HTMLElement): () => void {
       u.uBlur.value = BEND.blurStrength * k
       u.uProbe.value = probe ? 0.7 : 0
       u.uDim.value = item.dim
+      // A filter slides and fades cards (WorkFilter.tsx): follow them.
+      const moving = item.card.getAnimations().length > 0
+      u.uAlpha.value = moving ? Number(getComputedStyle(item.card).opacity) : 1
+      if (moving) dimming = true
       const radius = parseFloat(getComputedStyle(item.box).borderTopLeftRadius) || (item.frame ? parseFloat(getComputedStyle(item.frame).borderTopLeftRadius) : 0)
       u.uRadius.value = radius
 
@@ -466,9 +496,14 @@ export function startBend(root: HTMLElement): () => void {
     if (onScreen) wake()
   })
   seen.observe(root)
-  // React rebuilding a card (the preview link), or a swapped image.
+  // React rebuilding a card (a filter, the preview link), or a swapped image.
   const changed = new MutationObserver((records) => {
-    if (records.some((r) => r.target !== host && !host.contains(r.target) && (r.type === 'childList' || r.attributeName !== 'style'))) scan()
+    if (records.some((r) => r.target !== host && !host.contains(r.target) && (r.type === 'childList' || r.attributeName !== 'style'))) {
+      scan()
+      // Drawn before the browser paints, so a rebuilt card never shows flat
+      // for a frame and no old position is left on the canvas.
+      if (tested && onScreen && !document.hidden) frame(performance.now())
+    }
   })
   changed.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['src', 'srcset'] })
   const themed = new MutationObserver(wake)

@@ -1,7 +1,8 @@
-import { lazy, Suspense, type ComponentProps } from 'react'
+import { lazy, Suspense } from 'react'
 import { work } from '../../content/site'
 import { SectionHeading } from '../shared/SectionHeading'
-import { WorkMasonry } from '../shared/WorkMasonry'
+import { WorkFilter } from '../shared/WorkFilter'
+import { WorkMasonry, type MasonryProps } from '../shared/WorkMasonry'
 
 /* The case studies, on the home page and on /work (pages/WorkIndex.tsx),
    in every mode: the two-column masonry of
@@ -12,7 +13,14 @@ import { WorkMasonry } from '../shared/WorkMasonry'
 
 const WorkCarousel = lazy(() => import('./work/WorkCarousel').then((m) => ({ default: m.WorkCarousel })))
 
-export function Work({ headingAs, ...props }: ComponentProps<typeof WorkMasonry> & { headingAs?: 'h1' | 'h2' }) {
+type WorkProps = Pick<MasonryProps, 'look' | 'firstScreen'> & {
+  headingAs?: 'h1' | 'h2'
+  heading?: string
+  /** /work's type filters. */
+  filter?: boolean
+}
+
+export function Work({ headingAs, heading = 'Selected work', filter, ...props }: WorkProps) {
   if (work.layout === 'carousel')
     return (
       /* Full-bleed: Home renders this section outside its 1440px column, so the
@@ -32,8 +40,8 @@ export function Work({ headingAs, ...props }: ComponentProps<typeof WorkMasonry>
   return (
     <section id="work" aria-labelledby="work-title" className="mx-auto mt-section w-full max-w-page px-6 lg:px-8">
       {/* The same heading as Experience (shared/SectionHeading). */}
-      <SectionHeading id="work-title" as={headingAs}>Selected work</SectionHeading>
-      <WorkMasonry {...props} />
+      <SectionHeading id="work-title" as={headingAs}>{heading}</SectionHeading>
+      {filter ? <WorkFilter {...props} /> : <WorkMasonry {...props} />}
     </section>
   )
 }

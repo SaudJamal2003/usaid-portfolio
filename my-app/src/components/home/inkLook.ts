@@ -38,6 +38,10 @@ export const INK_LOOK: MasonryLook = {
   tagChipClass: 'border border-ink-line bg-ink-line font-serif text-[14px] font-normal text-bg',
   soonPillClass: `${PILL} px-3 py-1 text-[15px] leading-5`,
   previewPillClass: `${PILL} px-2 py-[3px] text-[13px] leading-4`,
+  // Hand-drawn pills on paper, filled with ink when chosen.
+  tabClass: 'rounded-[18px_12px_20px_11px/12px_20px_11px_18px] border border-ink-line font-serif text-[17px] font-normal',
+  tabOnClass: 'bg-ink-line text-bg',
+  tabOffClass: 'bg-bg text-ink-line hover:bg-raised-strong',
   covers: Object.fromEntries(caseStudies.filter((c) => c.cover).map((c) => [c.slug, sketchCover(c.slug, SKETCH_ALT[c.slug])])),
 }
 

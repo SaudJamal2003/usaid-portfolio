@@ -185,11 +185,12 @@ export const work: { layout: 'masonry' | 'carousel'; ndaSlugs: string[]; ndaNote
 
 /* ------------------------------------------------------------------ /work */
 
-/** /work's tab title and meta description (the page itself is the home
-    page's "Selected work" section). */
+/** /work's heading, tab title and meta description (its grid is the home
+    page's "Selected work" section, with type filters). */
 export const workPage = {
+  heading: "Things I've designed and built",
   title: 'Work - Usaid Ahmed',
-  description: 'Selected work by Usaid Ahmed, product designer at ByteCorp in Karachi.',
+  description: "Things I've designed and built. Usaid Ahmed, product designer at ByteCorp in Karachi.",
 }
 
 /* ---------------------------------------------- case study cards (masonry) */
@@ -212,9 +213,22 @@ export const workPage = {
    and height entered in cover. Optional srcSet: smaller copies
    (cover-800.webp, cover-1200.webp) with their widths; the card sets sizes. */
 
+export type WorkCategory = 'website' | 'web-app' | 'mobile-app'
+
+/** /work's filters, in this order after "All": the button's label, its
+    ?type= value, and how a result is announced. A filter with no projects
+    is not shown; the counts come from the cards. */
+export const workCategories: { id: WorkCategory; label: string; query: string; one: string; many: string }[] = [
+  { id: 'website', label: 'Websites', query: 'websites', one: 'website', many: 'websites' },
+  { id: 'web-app', label: 'Web apps', query: 'web-apps', one: 'web app', many: 'web apps' },
+  { id: 'mobile-app', label: 'Mobile apps', query: 'mobile-apps', one: 'mobile app', many: 'mobile apps' },
+]
+
 export type CaseStudyCard = {
   slug: string
   title: string
+  /** Which /work filter shows it. */
+  category: WorkCategory
   tags: string[]
   status: 'coming-soon' | 'live'
   /** Only used when status is "live". */
@@ -266,6 +280,7 @@ export const caseStudies: CaseStudyCard[] = [
   {
     slug: 'dayframe',
     title: 'Dayframe',
+    category: 'web-app',
     tags: ['Product build'],
     status: 'coming-soon',
     preview: { href: '/work/dayframe', tags: ['Product build', 'Interaction design', 'Design system'] },
@@ -282,11 +297,12 @@ export const caseStudies: CaseStudyCard[] = [
     },
     mockRatio: [16, 13],
   },
-  { slug: 'oro-patient', title: 'Oro patient', tags: ['Healthcare app'], status: 'coming-soon', cover: sky('oro-patient', 1500) },
-  { slug: 'talent-forge', title: 'Talent Forge', tags: ['Portal web app'], status: 'coming-soon', cover: talentForge },
+  { slug: 'oro-patient', title: 'Oro patient', category: 'mobile-app', tags: ['Healthcare app'], status: 'coming-soon', cover: sky('oro-patient', 1500) },
+  { slug: 'talent-forge', title: 'Talent Forge', category: 'web-app', tags: ['Portal web app'], status: 'coming-soon', cover: talentForge },
   {
     slug: 'shukar-hai',
     title: 'Shukar Hai',
+    category: 'website',
     tags: ['Website'],
     status: 'coming-soon',
     cover: sky(
@@ -295,10 +311,10 @@ export const caseStudies: CaseStudyCard[] = [
       "Two screens of the Shukar Hai website on a golden pixel sky: the home page's hero, with smiling children in a street and a Dawat box order form (1 to 100 boxes, PKR 500, what are you grateful for today?), and in front of it a full-page design exploration with a meal slider (08 meals, Rs. 7600) above an orange section, Show Gratitude through Sacrifice",
     ),
   },
-  { slug: 'bytecorp', title: 'ByteCorp', tags: ['Website'], status: 'coming-soon', cover: sky('bytecorp', 1000) },
-  { slug: 'physics-with-talha', title: 'Physics with Talha', tags: ['Website'], status: 'coming-soon', cover: sky('physics-with-talha', 1400) },
-  { slug: 'cricpr', title: 'CricPR', tags: ['App'], status: 'coming-soon', cover: sky('cricpr', 1500) },
-  { slug: 'karocar', title: 'Karocar', tags: ['Portal web app'], status: 'coming-soon', cover: sky('karocar', 1000) },
+  { slug: 'bytecorp', title: 'ByteCorp', category: 'website', tags: ['Website'], status: 'coming-soon', cover: sky('bytecorp', 1000) },
+  { slug: 'physics-with-talha', title: 'Physics with Talha', category: 'website', tags: ['Website'], status: 'coming-soon', cover: sky('physics-with-talha', 1400) },
+  { slug: 'cricpr', title: 'CricPR', category: 'mobile-app', tags: ['App'], status: 'coming-soon', cover: sky('cricpr', 1500) },
+  { slug: 'karocar', title: 'Karocar', category: 'web-app', tags: ['Portal web app'], status: 'coming-soon', cover: sky('karocar', 1000) },
 ]
 
 /* -------------------------------------------------------- testimonials (5) */
