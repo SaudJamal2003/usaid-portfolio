@@ -12,3 +12,10 @@ carousel-reference.zip
 # Reference material for the default site (pixel hero, Figma frames):
 # behaviour reference only, never committed or deployed.
 references/
+
+# Talent Forge screens (a person's photo, names and an email address): kept
+# on disk only until approved for publishing (vite.config.ts, APPROVED).
+my-app/public/work/talent-forge/mockups*.webp
+my-app/public/work/talent-forge/dashboard.webp
+my-app/public/work/talent-forge/profile.webp
+my-app/public/work/talent-forge/getting-started.webp
