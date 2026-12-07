@@ -848,6 +848,26 @@ ${pathEl(smooth(nearPts), 1.8)}
 </svg>`
 }
 
+/* Sketch skies are one ink on one paper. Rendering antialiases the lines
+   into in-between shades; these are snapped to a few even mixes of the
+   two (INK_LEVELS), which keeps the paper exactly sketch's --bg and lets
+   lossless WebP store the image as a small palette. */
+const INK_LEVELS = 5
+const PAPER_RGB = [1, 3, 5].map((i) => parseInt(SKETCH.paper.slice(i, i + 2), 16))
+const INK_RGB = [1, 3, 5].map((i) => parseInt(SKETCH.ink.slice(i, i + 2), 16))
+export async function inkLevels(png) {
+  const { default: sharp } = await import('sharp')
+  const { data, info } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true })
+  const v = INK_RGB.map((c, i) => c - PAPER_RGB[i])
+  const vv = v.reduce((a, b) => a + b * b, 0)
+  for (let o = 0; o < data.length; o += 3) {
+    let t = ((data[o] - PAPER_RGB[0]) * v[0] + (data[o + 1] - PAPER_RGB[1]) * v[1] + (data[o + 2] - PAPER_RGB[2]) * v[2]) / vv
+    t = Math.round(Math.min(1, Math.max(0, t)) * (INK_LEVELS - 1)) / (INK_LEVELS - 1)
+    for (let c = 0; c < 3; c++) data[o + c] = Math.round(PAPER_RGB[c] + v[c] * t)
+  }
+  return sharp(data, { raw: { width: info.width, height: info.height, channels: 3 } }).png().toBuffer()
+}
+
 /* ------------------------------------------------------- command line */
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

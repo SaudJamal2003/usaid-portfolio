@@ -278,53 +278,67 @@ export const caseStudies: CaseStudyCard[] = [
 
 /* -------------------------------------------------------- testimonials (5) */
 
-/** A recommendation as it was given: the words exactly as written, one
-    entry per paragraph, with where and when it was given. Initials only,
-    no photos. */
+/** A recommendation as it was given, staged as a short chat (home/
+    Recommendations.tsx): Usaid's framing lines, the recommendation word for
+    word (one bubble per paragraph), and Usaid's reply. Initials only, no
+    photos. */
 export type Testimonial = {
+  id: string
   name: string
+  firstName: string
+  initials: string
   role: string
-  company: string
-  /** How they know Usaid. */
-  relationship: 'Client' | 'Colleague' | 'Manager'
+  /** How they know Usaid, shown as the card's tag. */
+  tag: 'Client' | 'Colleague' | 'Manager'
+  /** When it was given on LinkedIn, YYYY-MM-DD. */
+  isoDate: string
   source: 'LinkedIn'
   url: string
-  /** As LinkedIn shows it, like "November 30, 2026". */
-  date: string
-  paragraphs: string[]
+  // framing and reply are Usaid's chat lines, not part of the recommendation
+  framing: string[]
+  /** The recommendation itself, exactly as written: one entry per paragraph. */
+  quote: string[]
+  reply: string
 }
 
 const LINKEDIN_RECOMMENDATIONS = 'https://www.linkedin.com/in/usaid-ahmed-838643222/details/recommendations/'
 
-/** Real recommendations only, word for word. Shown on the home page as
-    Recommendations (home/Recommendations.tsx); empty renders nothing. */
+/** Real recommendations only. Empty renders nothing. */
 export const testimonials: Testimonial[] = [
   {
+    id: 'talha',
     name: 'Talha Ahmed',
-    role: 'Founder',
-    company: 'Physics with Talha',
-    relationship: 'Client',
+    firstName: 'Talha',
+    initials: 'TA',
+    role: 'Founder, Physics with Talha',
+    tag: 'Client',
+    isoDate: '2026-11-30',
     source: 'LinkedIn',
     url: LINKEDIN_RECOMMENDATIONS,
-    date: 'November 30, 2026',
-    paragraphs: [
+    framing: ['Hey Talha', 'How was the Physics with Talha redesign?'],
+    quote: [
       "I worked with Usaid on redesigning the website for my online academy, Physics with Talha (physicswithtalha.com), and I couldn't be happier with the result.",
       'He understood the vision right away and delivered a clean, modern, and student-friendly design that genuinely elevates the brand. Even though a few remaining pages are still in the rollout phase, the live transformation has already made a huge difference.',
       "Usaid is reliable, receptive to feedback, and executes with real attention to detail. I'd gladly recommend him to anyone looking to revamp their web presence.",
     ],
+    reply: 'Thank you, Talha.',
   },
   {
+    id: 'laiba',
     name: 'Laiba Tariq',
-    role: 'Founder',
-    company: 'Momentum',
-    relationship: 'Client',
+    firstName: 'Laiba',
+    initials: 'LT',
+    role: 'Founder, Momentum',
+    tag: 'Client',
+    isoDate: '2026-10-02',
     source: 'LinkedIn',
     url: LINKEDIN_RECOMMENDATIONS,
-    date: 'October 2, 2026',
-    paragraphs: [
+    framing: ['Hey Laiba', 'How was it working with me on Momentum?'],
+    quote: [
       'Usaid developed the UI/UX of my marketing agency with speed, efficiency and clear understanding of how to make a website flow work in the best possible way.',
       'He was communicative, asked the right questions and pushed back when requests did not make technical sense. I would highly recommend him to anyone looking for a senior UI/UX designer!!',
     ],
+    reply: 'Thank you, Laiba.',
   },
 ]
 
