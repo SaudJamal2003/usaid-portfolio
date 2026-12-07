@@ -42,7 +42,9 @@ const app = (
    that depends on the browser renders the server's value first
    (lib/hydration.ts); App ends the hydrating phase once it has committed. */
 function mount() {
-  if (!prerendered) {
+  // 404.html is served at any unknown address, so its markup (the header's
+  // current item) may not be this address's: render rather than adopt.
+  if (!prerendered || container.dataset.notFound !== undefined) {
     createRoot(container).render(app)
     return
   }

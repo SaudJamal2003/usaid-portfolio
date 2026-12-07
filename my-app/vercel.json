@@ -4,7 +4,24 @@
     { "source": "/about", "destination": "/about/index.html" },
     { "source": "/work", "destination": "/work/index.html" },
     { "source": "/work/shukar-hai", "destination": "/work/shukar-hai/index.html" },
-    { "source": "/work/dayframe", "destination": "/work/dayframe/index.html" },
-    { "source": "/(.*)", "destination": "/spa.html" }
+    { "source": "/work/cric-pr", "destination": "/work/cric-pr/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" }
+      ]
+    },
+    {
+      "source": "/(.*)\\.(webp|avif|png|jpg|jpeg|svg|ico|mp4|webm|woff2)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
   ]
 }

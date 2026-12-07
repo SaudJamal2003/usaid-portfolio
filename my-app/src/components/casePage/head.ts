@@ -2,6 +2,9 @@
    it is open (case studies and /work); put back when it closes. The
    pre-rendered HTML carries the same (scripts/prerender.mjs). */
 
+/** The production origin (the apex redirects here). */
+export const ORIGIN = 'https://www.usaidux.space'
+
 /* The home page's, as index.html has them: what to put back when the page
    was loaded directly, so its own head was there from the start. */
 const SITE = { title: 'Usaid Ahmed - Product Designer', description: 'Design is my favorite thing to Overthink.' }
@@ -37,3 +40,15 @@ export function applyHead({ title, description, noindex }: Head) {
 }
 
 export const pageTitle = (title: string) => `${title} - Usaid Ahmed`
+
+/** The page's canonical link, or none (the not-found page). */
+export function setCanonical(path: string | null) {
+  let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+  if (path === null) return link?.remove()
+  if (!link) {
+    link = document.createElement('link')
+    link.rel = 'canonical'
+    document.head.append(link)
+  }
+  link.href = ORIGIN + (path === '/' ? '/' : path)
+}

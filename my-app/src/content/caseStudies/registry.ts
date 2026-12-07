@@ -3,7 +3,9 @@ import type { CaseStudyPage } from './types'
 /* Every typed case study page, by slug: in the case study chunk (and the
    build-time render), never the main bundle. index.ts has the doc. */
 
-const modules = import.meta.glob<CaseStudyPage>(['./*.ts', '!./index.ts', '!./types.ts', '!./registry.ts'], { eager: true, import: 'default' })
+const modules = __INCLUDE_UNPUBLISHED__
+  ? import.meta.glob<CaseStudyPage>(['./*.ts', '!./index.ts', '!./types.ts', '!./registry.ts'], { eager: true, import: 'default' })
+  : import.meta.glob<CaseStudyPage>(['./*.ts', '!./index.ts', '!./types.ts', '!./registry.ts', '!./dayframe.ts'], { eager: true, import: 'default' })
 
 const PAGES: CaseStudyPage[] = Object.values(modules)
 

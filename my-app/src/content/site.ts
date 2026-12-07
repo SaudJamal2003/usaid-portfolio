@@ -185,12 +185,10 @@ export const work: { layout: 'masonry' | 'carousel'; ndaSlugs: string[]; ndaNote
 
 /* ------------------------------------------------------------------ /work */
 
-/** /work's heading, tab title and meta description (its grid is the home
-    page's "Selected work" section, with type filters). */
+/** /work's heading (its grid is the home page's "Selected work" section,
+    with type filters). Its title and description: content/pages.ts. */
 export const workPage = {
   heading: "Things I've designed and built",
-  title: 'Work - Usaid Ahmed',
-  description: "Things I've designed and built. Usaid Ahmed, product designer at ByteCorp in Karachi.",
 }
 
 /* ---------------------------------------------- case study cards (masonry) */
@@ -283,7 +281,7 @@ export const caseStudies: CaseStudyCard[] = [
     category: 'web-app',
     tags: ['Product build'],
     status: 'coming-soon',
-    preview: { href: '/work/dayframe', tags: ['Product build', 'Interaction design', 'Design system'] },
+    preview: __INCLUDE_UNPUBLISHED__ ? { href: '/work/dayframe', tags: ['Product build', 'Interaction design', 'Design system'] } : undefined,
     cover: {
       src: '/work/dayframe/cover-1200.webp',
       alt: "Dayframe in its dark theme: My Sheet for week 3 of November, with the lead dashboard in front of it",

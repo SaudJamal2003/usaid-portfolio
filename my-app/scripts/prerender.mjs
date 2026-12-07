@@ -11,8 +11,8 @@
      dist/about/index.html  "/about"
      dist/work/shukar-hai/index.html
                             "/work/shukar-hai"
-     dist/spa.html          the empty shell, for every other route
-                            (vercel.json sends the rest there)
+     dist/work/cric-pr/index.html   "/work/cric-pr"
+     dist/404.html          any other address (sent with a 404 status)
 
    No browser is needed, so it runs on any build machine.
 
@@ -30,12 +30,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
 const ssrDir = join(root, 'dist-ssr')
-const ROUTES = [
-  { path: '/', file: 'index.html' },
-  { path: '/about', file: 'about/index.html' },
-  { path: '/work', file: 'work/index.html' },
-  { path: '/work/shukar-hai', file: 'work/shukar-hai/index.html' },
-]
 const EMPTY_ROOT = '<div id="root"></div>'
 
 const shell = await readFile(join(dist, 'index.html'), 'utf8')
@@ -43,22 +37,31 @@ if (!shell.includes(EMPTY_ROOT)) {
   throw new Error('dist/index.html has no empty #root (already pre-rendered?). Run vite build first.')
 }
 
-const { render, casePageRoutes, workHead } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href)
+const { render, casePageRoutes, pageRoutes, origin } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href)
 
-/* The typed case study pages (src/content/caseStudies): each with its own
-   title and description, and noindex while unpublished. Each needs a
-   rewrite in vercel.json to its file, like /work/shukar-hai's. */
+/* Every page with its own title, description, canonical and social tags
+   (src/content/pages.ts), and the typed case study pages the build includes
+   (an unpublished one is noindex, and each needs a rewrite in vercel.json).
+   404.html is what the host sends, with that status, for anything else. */
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
-const headOf = (page) => (html) => {
+const headFor = (page) => (html) => {
+  const meta = (attr, name, value) => (out) => out.replace(new RegExp(`(<meta\\s+${attr}="${name}"\\s+content=")[^"]*(")`), (_, a, b) => a + escape(value) + b)
   let out = html.replace(/<title>[^<]*<\/title>/, `<title>${escape(page.title)}</title>`)
-  if (page.description) out = out.replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, `$1${escape(page.description)}$2`)
-  if (page.noindex) out = out.replace('</head>', '<meta name="robots" content="noindex, nofollow"></head>')
-  return out
+  if (page.description) {
+    for (const set of [meta('name', 'description', page.description), meta('property', 'og:description', page.description), meta('name', 'twitter:description', page.description)]) out = set(out)
+  }
+  for (const set of [meta('property', 'og:title', page.title), meta('name', 'twitter:title', page.title)]) out = set(out)
+  if (page.noindex) return out.replace('</head>', '<meta name="robots" content="noindex, nofollow"></head>')
+  const url = origin + (page.path === '/' ? '/' : page.path)
+  return meta('property', 'og:url', url)(out).replace('</head>', `<link rel="canonical" href="${url}"></head>`)
 }
-ROUTES.find((route) => route.path === '/work').head = headOf(workHead())
-for (const page of casePageRoutes()) {
-  ROUTES.push({ path: page.path, file: `${page.path.slice(1)}/index.html`, head: headOf(page) })
-}
+const fileOf = (path) => (path === '/' ? 'index.html' : `${path.slice(1)}/index.html`)
+const ROUTES = [
+  // The home page keeps index.html's own description for its social tags.
+  ...pageRoutes().map((page) => ({ path: page.path, file: fileOf(page.path), head: headFor(page.path === '/' ? { ...page, description: '' } : page) })),
+  ...casePageRoutes().map((page) => ({ path: page.path, file: fileOf(page.path), head: headFor(page) })),
+  { path: '/404', file: '404.html', head: headFor({ path: '/404', title: 'Page not found - Usaid Ahmed', description: 'This page is not available.', noindex: true }), mark: ' data-not-found' },
+]
 
 const assets = await readdir(join(dist, 'assets'))
 
@@ -77,7 +80,6 @@ const font = (name) => {
 }
 const fontPreload = font('figtree') + font('inter-tight')
 
-await writeFile(join(dist, 'spa.html'), shell.replace('</head>', `${fontPreload}</head>`))
 for (const route of ROUTES) {
   const html = render(route.path)
   if (!html || html.length < 1000) throw new Error(`${route.path} rendered almost nothing (${html.length} chars)`)
@@ -85,7 +87,7 @@ for (const route of ROUTES) {
   await mkdir(dirname(file), { recursive: true })
   let page = shell.replace('</head>', `${fontPreload}</head>`)
   if (route.head) page = route.head(page)
-  await writeFile(file, page.replace(EMPTY_ROOT, `<div id="root">${html}</div>`))
+  await writeFile(file, page.replace(EMPTY_ROOT, `<div id="root"${route.mark ?? ''}>${html}</div>`))
   console.log(`prerender: ${route.path} -> dist/${route.file} (${Math.round(html.length / 1024)} KB of markup)`)
 }
 

@@ -12,7 +12,12 @@
    is registry.ts. The older pages (Shukar Hai's hand-built one, the block
    pages from snapshot/caseStudies.json) keep their routes. */
 
-const files = import.meta.glob(['./*.ts', '!./index.ts', '!./types.ts', '!./registry.ts'])
+/* An unpublished page is named in the second pattern, here and in
+   registry.ts, so a production build has neither its route nor its text
+   (vite.config.ts, INCLUDE_UNPUBLISHED). */
+const files = __INCLUDE_UNPUBLISHED__
+  ? import.meta.glob(['./*.ts', '!./index.ts', '!./types.ts', '!./registry.ts'])
+  : import.meta.glob(['./*.ts', '!./index.ts', '!./types.ts', '!./registry.ts', '!./dayframe.ts'])
 
 export const CASE_PAGE_SLUGS: readonly string[] = Object.keys(files).map((file) => file.slice(2, -3))
 

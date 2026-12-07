@@ -1,4 +1,8 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { applyHead, setCanonical } from "./components/casePage/head";
+import { headOf } from "./content/pages";
+import { findSnapshotCaseStudy } from "./content/snapshot";
+import { NotFound } from "./pages/NotFound";
 import { setHydrating } from "./lib/hydration";
 import { About } from "./pages/About";
 import { DefaultHome } from "./pages/DefaultHome";
@@ -13,9 +17,8 @@ import { ToolsProvider } from "./tools/ToolsProvider";
 import { useMode } from "./mode/context";
 import { sketchModule } from "./mode/sketchLoader";
 
-/* Real paths, not hash routing: "/about", "/work" (every project) and
-   "/work/<slug>" are the standalone
-   pages and every other path falls through to home. A URL fragment never
+/* Real paths, not hash routing: "/", "/about", "/work" and "/work/<slug>"
+   are the pages; anything else is the not-found page (dist/404.html). A URL fragment never
    reaches the server, so a hash-routed URL could never carry per-page OG tags
    to a crawler — see docs/seo-limitation.md for why this file changed shape.
 
@@ -48,6 +51,17 @@ function Site() {
   })();
 
   const casePage = caseStudySlug !== null && isCasePage(caseStudySlug);
+  const known =
+    pathname === "/" || isAbout || isWork || isShukarHai || casePage ||
+    (caseStudySlug !== null && findSnapshotCaseStudy(caseStudySlug) !== null);
+
+  // The tab's title and description (the pre-rendered pages arrive with
+  // theirs). A typed case study sets its own.
+  useEffect(() => {
+    if (casePage) return;
+    setCanonical(known ? pathname : null);
+    return applyHead(headOf(known ? pathname : "/404"));
+  }, [pathname, casePage, known]);
 
   // An anchor clicked from another page lands before its section is mounted,
   // so the browser's own fragment scroll finds nothing. Redo it here, before
@@ -80,7 +94,9 @@ function Site() {
   const { mode } = useMode();
   const sketch = mode === "sketch" ? sketchModule() : null;
 
-  const page = isShukarHai ? (
+  const page = !known ? (
+    <NotFound />
+  ) : isShukarHai ? (
     <ShukarHai />
   ) : caseStudySlug ? (
     casePage ? (

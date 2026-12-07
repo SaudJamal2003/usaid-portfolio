@@ -1,5 +1,3 @@
-import { useEffect } from 'react'
-import { applyHead } from '../components/casePage/head'
 import { Work } from '../components/home/Work'
 import type { MasonryLook } from '../components/shared/masonryLook'
 import { workPage } from '../content/site'
@@ -13,7 +11,6 @@ import { PageFooter, PageHeader } from '../mode/chrome'
    (sketch/SketchShell.tsx). */
 
 export function WorkIndex({ look }: { look?: MasonryLook }) {
-  useEffect(() => applyHead({ ...workPage, noindex: false }), [])
   return (
     <>
       <div className="bg-bg font-sans text-ink antialiased">

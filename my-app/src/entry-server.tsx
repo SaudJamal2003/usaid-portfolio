@@ -5,8 +5,8 @@ import { setServerPath } from './router'
 import { casePages } from './content/caseStudies/registry'
 import { CaseRoute } from './components/casePage/CaseRoute'
 import { setEagerCaseRoute } from './components/casePage/lazyRoute'
-import { pageTitle } from './components/casePage/head'
-import { workPage } from './content/site'
+import { ORIGIN, pageTitle } from './components/casePage/head'
+import { headOf, PAGE_PATHS } from './content/pages'
 
 /* Build-time render for scripts/prerender.mjs: the markup of one route,
    before any browser state (clock, storage, screen) is known. */
@@ -21,7 +21,9 @@ export function render(path: string) {
   )
 }
 
-export const workHead = () => ({ ...workPage, noindex: false })
+/* The pre-rendered pages and their heads (content/pages.ts). */
+export const origin = ORIGIN
+export const pageRoutes = () => PAGE_PATHS.map((path) => ({ path, ...headOf(path) }))
 
 /* The typed case study pages, for scripts/prerender.mjs: each one's path
    and head. An unpublished page is still rendered (reachable by its URL
