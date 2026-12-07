@@ -334,6 +334,7 @@ export function CasePage({ page }: { page: CaseStudyPage }) {
                     {show('solution') && (
                       <Section id="solution" n={n('solution')}>
                         <div className="flex flex-col gap-14">
+                          {DRAFT && solutions.length === 0 && <Missing label="The solution: no parts yet" />}
                           {solutions.map((s, i) => (
                             <section key={s.id} id={`solution-${s.id}`} aria-labelledby={`solution-${s.id}-title`} className="scroll-mt-28">
                               <h3 id={`solution-${s.id}-title`} className="flex items-center gap-3 font-serif text-[clamp(22px,2vw,26px)] leading-8 text-ink">

@@ -5,7 +5,7 @@ import type { CaseStudyPage } from './types'
 
 const modules = __INCLUDE_UNPUBLISHED__
   ? import.meta.glob<CaseStudyPage>(['./*.ts', '!./index.ts', '!./types.ts', '!./registry.ts'], { eager: true, import: 'default' })
-  : import.meta.glob<CaseStudyPage>(['./*.ts', '!./index.ts', '!./types.ts', '!./registry.ts', '!./dayframe.ts'], { eager: true, import: 'default' })
+  : import.meta.glob<CaseStudyPage>(['./*.ts', '!./index.ts', '!./types.ts', '!./registry.ts', '!./dayframe.ts', '!./oro-patient.ts'], { eager: true, import: 'default' })
 
 const PAGES: CaseStudyPage[] = Object.values(modules)
 

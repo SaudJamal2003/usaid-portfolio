@@ -22,7 +22,10 @@ const TALENT_FORGE_SCREENS = [
   'mockups-sketch.webp', 'mockups-sketch-1200.webp', 'mockups-sketch-800.webp',
   'dashboard.webp', 'profile.webp', 'getting-started.webp', 'README.md',
 ]
-/* Dayframe's card is on the home page ("Coming soon"): its picture stays. */
+/* The unpublished case studies: content/caseStudies/<slug>.ts, also named in
+   the glob exclusions of that folder's index.ts and registry.ts. */
+const UNPUBLISHED = ['dayframe', 'oro-patient']
+/* Their cards are on the home page ("Coming soon"): the pictures stay. */
 const CARD_PICTURE = /^(cover|sketch)(-800|-1200)?\.webp$/
 
 /* public/ is copied whole into dist: take out what must not ship. */
@@ -33,16 +36,19 @@ function holdBack({ unpublished, mockups }: { unpublished: boolean; mockups: boo
     apply: 'build',
     // An unpublished page's module is empty, so none of it reaches a chunk.
     load(id) {
-      if (!unpublished && id.endsWith('/content/caseStudies/dayframe.ts')) return 'export default null'
+      if (!unpublished && UNPUBLISHED.some((slug) => id.endsWith(`/content/caseStudies/${slug}.ts`))) return 'export default null'
     },
     configResolved(config) {
       outDir = resolve(config.root, config.build.outDir)
     },
     closeBundle() {
       if (!mockups) for (const file of TALENT_FORGE_SCREENS) rmSync(join(outDir, 'work/talent-forge', file), { force: true })
-      const dayframe = join(outDir, 'work/dayframe')
-      if (!unpublished && existsSync(dayframe))
-        for (const file of readdirSync(dayframe)) if (!CARD_PICTURE.test(file)) rmSync(join(dayframe, file), { force: true })
+      if (unpublished) return
+      for (const slug of UNPUBLISHED) {
+        const dir = join(outDir, 'work', slug)
+        if (!existsSync(dir)) continue
+        for (const file of readdirSync(dir)) if (!CARD_PICTURE.test(file)) rmSync(join(dir, file), { force: true })
+      }
     },
   }
 }

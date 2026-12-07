@@ -9,6 +9,8 @@
    Images: put the files in public/work/<slug>/ and give each its real
    width and height (the page reserves the space, so nothing shifts). */
 
+import type { CaseStudyCard } from '../site'
+
 export type CaseMedia = {
   /** What the image should show. Only shown in the draft view, on the
       placeholder ("Image: <description>"), while src is empty. */
@@ -41,6 +43,7 @@ export type CaseStudyPage = {
   name: string
   /** The page's headline. */
   title: string
+  category?: CaseStudyCard['category']
   /** One line under the title. */
   summary?: string
   /** Up to three, as on the grid card. */

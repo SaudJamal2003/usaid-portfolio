@@ -59,6 +59,7 @@ export function missingContent(p: CaseStudyPage): { label: string; optional?: bo
   need(has(p.problem.text), 'The problem: text')
   need(has(p.problem.quote?.text), 'The problem: pull quote', true)
   need(p.rules.length >= 3, `Design rules: ${p.rules.length} of 3 to 5`)
+  need(p.solutions.length > 0, 'The solution: parts')
   p.solutions.forEach((s, i) => {
     const name = `Solution ${letter(i)} (${s.title})`
     need(has(s.decision), `${name}: decision`)

@@ -295,7 +295,7 @@ export const caseStudies: CaseStudyCard[] = [
     },
     mockRatio: [16, 13],
   },
-  { slug: 'oro-patient', title: 'Oro patient', category: 'mobile-app', tags: ['Healthcare app'], status: 'coming-soon', cover: sky('oro-patient', 1500) },
+  { slug: 'oro-patient', title: 'Oro patient', category: 'mobile-app', tags: ['Healthcare app'], status: 'coming-soon', preview: __INCLUDE_UNPUBLISHED__ ? { href: '/work/oro-patient', tags: ['Healthcare app'] } : undefined, cover: sky('oro-patient', 1500) },
   { slug: 'talent-forge', title: 'Talent Forge', category: 'web-app', tags: ['Portal web app'], status: 'coming-soon', cover: talentForge },
   {
     slug: 'shukar-hai',

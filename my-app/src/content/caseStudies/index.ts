@@ -17,7 +17,7 @@
    (vite.config.ts, INCLUDE_UNPUBLISHED). */
 const files = __INCLUDE_UNPUBLISHED__
   ? import.meta.glob(['./*.ts', '!./index.ts', '!./types.ts', '!./registry.ts'])
-  : import.meta.glob(['./*.ts', '!./index.ts', '!./types.ts', '!./registry.ts', '!./dayframe.ts'])
+  : import.meta.glob(['./*.ts', '!./index.ts', '!./types.ts', '!./registry.ts', '!./dayframe.ts', '!./oro-patient.ts'])
 
 export const CASE_PAGE_SLUGS: readonly string[] = Object.keys(files).map((file) => file.slice(2, -3))
 
