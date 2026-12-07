@@ -1,7 +1,6 @@
 import { createElement } from 'react'
 import { caseStudies } from '../../content/site'
 import type { LookCover, MasonryLook } from '../shared/masonryLook'
-import type { RecPanel } from './Recommendations'
 import { InkCaseFrame } from './InkCaseFrame'
 
 /* Sketch's case study cards: no frame of their own but the hand-drawn
@@ -39,14 +38,3 @@ export const INK_LOOK: MasonryLook = {
   covers: Object.fromEntries(caseStudies.filter((c) => c.cover).map((c) => [c.slug, sketchCover(c.slug, SKETCH_ALT[c.slug])])),
 }
 
-/* The Recommendations backdrop in ink (scripts/rec-panel.mjs), likewise
-   named only here. */
-export const INK_REC_PANEL: RecPanel = {
-  wide: [
-    { src: '/home/recommendations/sketch-800.webp', width: 800 },
-    { src: '/home/recommendations/sketch-1200.webp', width: 1200 },
-    { src: '/home/recommendations/sketch.webp', width: 1600 },
-  ],
-  tall: '/home/recommendations/sketch-tall.webp',
-  pixelated: false,
-}

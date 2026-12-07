@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { testimonials, type Testimonial } from '../../content/site'
+import { Avatar } from '../shared/Avatar'
 import { SECTION_BODY, SectionHeading } from '../shared/SectionHeading'
 
 /* Recommendations, staged as a chat. One card, narrow like a phone's: Usaid
@@ -23,25 +24,18 @@ import { SECTION_BODY, SectionHeading } from '../shared/SectionHeading'
    (index.css, .rec-chat / .rec-fallback, keyed on data-mode, which only
    the page's script sets).
 
-   The backdrop is a calm dawn sky (scripts/rec-panel.mjs), passed in as
-   `panel`: the pixel one here, the ink one from the sketch chunk. */
+   The backdrop is a chat wallpaper: a soft peach ground with tiny pixel
+   doodles (scripts/rec-wallpaper.mjs; colours from tokens in index.css,
+   .rec-wallpaper; sketch.css swaps in the ink doodles). Nothing in the
+   chat is outlined: soft filled surfaces and a subtle shadow. The "Ask"
+   chips are avatars only (shared/Avatar.tsx), the name in a tooltip on
+   hover and focus and in the button's label. */
 
 /** Play Talha's thread when the card first scrolls into view. false: wait for a chip. */
 export const AUTOPLAY_FIRST = true
 
-export type RecPanel = { wide: { src: string; width: number }[]; tall: string; pixelated: boolean }
-
-const PIXEL_PANEL: RecPanel = {
-  wide: [
-    { src: '/home/recommendations/sky-800.webp', width: 800 },
-    { src: '/home/recommendations/sky-1200.webp', width: 1200 },
-    { src: '/home/recommendations/sky.webp', width: 1600 },
-  ],
-  tall: '/home/recommendations/sky-tall.webp',
-  pixelated: true,
-}
-
-const ME = { initials: 'UA' }
+/** Usaid, on the sent side: his portrait, dithered (scripts/pixel-avatar.mjs). */
+const ME = { id: 'usaid', photo: '/avatars/usaid.webp' }
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const utc = (iso: string) => new Date(`${iso}T00:00:00Z`)
@@ -77,16 +71,13 @@ const PILL_AFTER = 500
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-function Avatar({ initials, show = true }: { initials: string; show?: boolean }) {
-  return (
-    <span className={`rec-avatar grid size-7 shrink-0 place-items-center rounded-full bg-raised-strong text-[11px] font-medium leading-none text-ink ${show ? '' : 'invisible'}`}>
-      {initials}
-    </span>
-  )
+/** A chat avatar, or the space for one, so bubbles keep their column. */
+function ChatAvatar({ id, photo, show = true }: { id: string; photo?: string; show?: boolean }) {
+  return show ? <Avatar id={id} photo={photo} size={28} className="rec-avatar" /> : <span className="size-7 shrink-0" />
 }
 
 function Pill({ href, live }: { href: string; live: boolean }) {
-  const cls = 'rec-pill inline-flex min-h-9 items-center gap-1.5 rounded-[12px] border border-ink bg-surface px-3 text-[14px] font-medium leading-5 text-ink'
+  const cls = 'rec-pill inline-flex min-h-9 items-center gap-1.5 rounded-[12px] bg-raised px-3 text-[14px] font-medium leading-5 text-ink shadow-[var(--shadow-soft)]'
   const body = (
     <>
       Full recommendation on LinkedIn
@@ -96,7 +87,7 @@ function Pill({ href, live }: { href: string; live: boolean }) {
     </>
   )
   return live ? (
-    <a href={href} target="_blank" rel="noopener" className={`${cls} transition-colors hover:bg-raised`}>
+    <a href={href} target="_blank" rel="noopener" className={`${cls} transition-colors hover:bg-raised-strong`}>
       {body}
       <span className="sr-only"> (opens in a new tab)</span>
     </a>
@@ -137,13 +128,13 @@ function Rows({ person, shown, typing, animate, live }: { person: Testimonial; s
     const showAvatar = mine ? lastOfGroup : lastOfGroup && !(typing && i === visible.length - 1)
     rows.push(
       <div key={i} aria-hidden="true" className={`flex items-end gap-2 ${mine ? 'justify-end' : ''} ${i === 0 ? '' : newGroup ? 'mt-4' : 'mt-1.5'}`}>
-        {!mine && <Avatar initials={person.initials} show={showAvatar} />}
+        {!mine && <ChatAvatar id={person.id} show={showAvatar} />}
         <p
           className={`${mine ? 'rec-out origin-bottom-right rounded-[18px] rounded-br-[6px] bg-accent text-on-accent' : 'rec-in origin-bottom-left rounded-[18px] rounded-bl-[6px] bg-raised text-ink'} max-w-[78%] px-3.5 py-2 text-[15px] leading-[1.45] ${pop}`}
         >
           {item.text}
         </p>
-        {mine && <Avatar initials={ME.initials} show={showAvatar} />}
+        {mine && <ChatAvatar id={ME.id} photo={ME.photo} show={showAvatar} />}
       </div>,
     )
   })
@@ -151,7 +142,7 @@ function Rows({ person, shown, typing, animate, live }: { person: Testimonial; s
     const last = visible[visible.length - 1]
     rows.push(
       <div key="typing" aria-hidden="true" className={`flex items-end gap-2 ${last && 'text' in last && last.kind === 'them' ? 'mt-1.5' : 'mt-4'} ${pop}`}>
-        <Avatar initials={person.initials} />
+        <ChatAvatar id={person.id} />
         <span className="rec-in rec-typing flex h-9 items-center gap-1 rounded-[18px] rounded-bl-[6px] bg-raised px-3.5">
           {[0, 1, 2].map((dot) => (
             <span key={dot} className="rec-typing-dot size-[6px] rounded-full bg-ink-3" style={{ animationDelay: `${dot * 0.15}s` }} />
@@ -163,7 +154,7 @@ function Rows({ person, shown, typing, animate, live }: { person: Testimonial; s
   return <>{rows}</>
 }
 
-export function Recommendations({ panel = PIXEL_PANEL }: { panel?: RecPanel }) {
+export function Recommendations() {
   const [active, setActive] = useState(0)
   const [shown, setShown] = useState(Infinity)
   const [typing, setTyping] = useState(false)
@@ -259,26 +250,10 @@ export function Recommendations({ panel = PIXEL_PANEL }: { panel?: RecPanel }) {
     <section id="recommendations" aria-labelledby="recommendations-title" className="mx-auto mt-section w-full max-w-page px-6 lg:px-8">
       <SectionHeading id="recommendations-title">Recommendations</SectionHeading>
 
-      <div className={`${SECTION_BODY} rec-panel relative isolate overflow-hidden rounded-[14px] border-[0.5px] border-hairline-strong`}>
-        <picture>
-          <source media="(max-width: 639px)" srcSet={panel.tall} />
-          <img
-            src={panel.wide[1].src}
-            srcSet={panel.wide.map((s) => `${s.src} ${s.width}w`).join(', ')}
-            sizes="(min-width: 1120px) 1056px, 100vw"
-            alt=""
-            width={1600}
-            height={854}
-            loading="lazy"
-            decoding="async"
-            className="absolute inset-0 -z-10 size-full object-cover"
-            style={panel.pixelated ? { imageRendering: 'pixelated' } : undefined}
-          />
-        </picture>
-
+      <div className={`${SECTION_BODY} rec-panel rec-wallpaper relative isolate overflow-hidden rounded-[14px]`}>
         <div className="flex min-h-[640px] items-center justify-center px-3 py-8 sm:px-6 sm:py-12">
           {/* The chat (scripts on). */}
-          <div ref={card} className="rec-chat rec-card w-full max-w-[460px] rounded-[16px] border border-hairline bg-surface font-display shadow-[var(--shadow-soft)]">
+          <div ref={card} className="rec-chat rec-card w-full max-w-[460px] rounded-[16px] bg-surface font-display shadow-[var(--shadow-soft)]">
             <div aria-hidden="true" className="flex items-center justify-between px-5 pt-4">
               <span className="rec-label text-[14px] font-medium leading-5 text-ink">In their words</span>
               <span className="rec-tag rounded-full bg-accent-tint px-2.5 py-0.5 text-[12px] font-medium leading-5 text-ink">{person.tag}</span>
@@ -299,7 +274,7 @@ export function Recommendations({ panel = PIXEL_PANEL }: { panel?: RecPanel }) {
               </div>
             </div>
 
-            <div className="rec-ask flex flex-wrap items-center gap-2 border-t border-hairline px-4 py-3">
+            <div className="rec-ask flex items-center gap-2.5 px-4 pb-4 pt-1">
               <span aria-hidden="true" className="mr-1 text-[14px] font-medium leading-5 text-ink-2">
                 Ask
               </span>
@@ -308,16 +283,19 @@ export function Recommendations({ panel = PIXEL_PANEL }: { panel?: RecPanel }) {
                   key={t.id}
                   type="button"
                   aria-pressed={i === active}
+                  aria-label={`Ask ${t.name}`}
                   onClick={() => choose(i)}
-                  className={`rec-chip inline-flex min-h-9 items-center gap-1.5 rounded-[12px] border border-ink py-1 pl-1 pr-3 text-[14px] font-medium leading-5 transition-colors ${
-                    i === active ? 'bg-ink text-bg' : 'bg-surface text-ink hover:bg-raised'
+                  className={`rec-chip group relative grid size-10 place-items-center rounded-full shadow-[var(--shadow-soft)] transition-colors ${
+                    i === active ? 'bg-ink' : 'bg-raised hover:bg-raised-strong'
                   }`}
                 >
-                  <span aria-hidden="true" className={`rec-chip-avatar grid size-6 place-items-center rounded-full text-[10px] leading-none ${i === active ? 'bg-bg text-ink' : 'bg-raised-strong text-ink'}`}>
-                    {t.initials}
+                  <Avatar id={t.id} size={32} />
+                  <span
+                    aria-hidden="true"
+                    className="rec-tip pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[8px] bg-ink px-2 py-1 text-[12px] font-medium leading-4 text-bg opacity-0 shadow-[var(--shadow-soft)] transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
+                  >
+                    {t.name}
                   </span>
-                  {t.firstName}
-                  <span className="sr-only"> {t.name.slice(t.firstName.length + 1)}</span>
                 </button>
               ))}
             </div>

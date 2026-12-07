@@ -315,13 +315,13 @@ export const testimonials: Testimonial[] = [
     isoDate: '2026-11-30',
     source: 'LinkedIn',
     url: LINKEDIN_RECOMMENDATIONS,
-    framing: ['Hey Talha', 'How was the Physics with Talha redesign?'],
+    framing: ['Hey Talha', 'Be honest, how was the redesign?'],
     quote: [
       "I worked with Usaid on redesigning the website for my online academy, Physics with Talha (physicswithtalha.com), and I couldn't be happier with the result.",
       'He understood the vision right away and delivered a clean, modern, and student-friendly design that genuinely elevates the brand. Even though a few remaining pages are still in the rollout phase, the live transformation has already made a huge difference.',
       "Usaid is reliable, receptive to feedback, and executes with real attention to detail. I'd gladly recommend him to anyone looking to revamp their web presence.",
     ],
-    reply: 'Thank you, Talha.',
+    reply: 'Law of conservation of compliments: I owe you one back. Thank you, Talha.',
   },
   {
     id: 'laiba',
@@ -333,12 +333,12 @@ export const testimonials: Testimonial[] = [
     isoDate: '2026-10-02',
     source: 'LinkedIn',
     url: LINKEDIN_RECOMMENDATIONS,
-    framing: ['Hey Laiba', 'How was it working with me on Momentum?'],
+    framing: ['Hey Laiba', 'Be honest, was I annoying when I pushed back?'],
     quote: [
       'Usaid developed the UI/UX of my marketing agency with speed, efficiency and clear understanding of how to make a website flow work in the best possible way.',
       'He was communicative, asked the right questions and pushed back when requests did not make technical sense. I would highly recommend him to anyone looking for a senior UI/UX designer!!',
     ],
-    reply: 'Thank you, Laiba.',
+    reply: 'Pushed back and still got a recommendation. Best client ever. Thank you, Laiba.',
   },
 ]
 

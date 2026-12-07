@@ -6,7 +6,7 @@ import { Recommendations } from "../components/home/Recommendations";
 import { SiteFooter } from "../components/layout/SiteFooter";
 import { SiteHeader } from "../components/layout/SiteHeader";
 import { Work } from "../components/home/Work";
-import { INK_LOOK, INK_REC_PANEL } from "../components/home/inkLook";
+import { INK_LOOK } from "../components/home/inkLook";
 
 /* overflow-x-*clip*, not hidden: hidden computes overflow-y to auto, which
    makes the div a scroll container and stops the Journey rail's sticky
@@ -27,7 +27,7 @@ export function Home() {
               The cards in ink: a hand-drawn frame on the paper, ink chips. */}
           <Work look={INK_LOOK} />
           <div className={COLUMN}>
-            <Recommendations panel={INK_REC_PANEL} />
+            <Recommendations />
             <Experience />
           </div>
         </main>

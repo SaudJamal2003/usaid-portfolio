@@ -85,7 +85,7 @@ const HERO = { rose: hex('#e8aeb4'), roseLight: hex('#f6c9c2'), plum: hex('#8d86
 /* More of the hero scenes' artwork colours (components/default/pixel/
    scenes.ts), named by scene and part, for the home grid's palettes. None
    is new to the site: each is used in a hero scene. */
-const S = Object.fromEntries(
+export const S = Object.fromEntries(
   Object.entries({
     // Meadow, day: sky, sun, clouds, meadow greens, trees, water, lights.
     meadowSky: '#f7fbff', meadowSky2: '#eef5fe', meadowSky3: '#e2edfc', meadowSky4: '#d7e6fa',
