@@ -225,23 +225,37 @@ export type CaseStudyCard = {
   preview?: { href: string; tags: string[] }
 }
 
+/** A card image and its 800 and 1200 copies: <name>.webp, -1200, -800. */
+function images(slug: string, name: string) {
+  const dir = `/work/${slug}`
+  return {
+    src: `${dir}/${name}-1200.webp`,
+    srcSet: [
+      { src: `${dir}/${name}-800.webp`, width: 800 },
+      { src: `${dir}/${name}-1200.webp`, width: 1200 },
+      { src: `${dir}/${name}.webp`, width: 1600 },
+    ],
+  }
+}
+
 /** A card's image from scripts/card-skies.mjs: 1600 wide at `height`, with
     its 800 and 1200 copies. Sky-only images show nothing, so their alt is
     empty; one with screens says what is on them. */
 function sky(slug: string, height: number, alt = ''): NonNullable<CaseStudyCard['cover']> {
-  const dir = `/work/${slug}`
-  return {
-    src: `${dir}/cover-1200.webp`,
-    alt,
-    width: 1600,
-    height,
-    srcSet: [
-      { src: `${dir}/cover-800.webp`, width: 800 },
-      { src: `${dir}/cover-1200.webp`, width: 1200 },
-      { src: `${dir}/cover.webp`, width: 1600 },
-    ],
-  }
+  return { ...images(slug, 'cover'), alt, width: 1600, height }
 }
+
+/** Talent Forge's screens on its sky (scripts/talent-forge-card.mjs), only
+    where __TF_MOCKUPS__ allows (vite.config.ts); the sky alone elsewhere. */
+export const TF_MOCKUPS: boolean = __TF_MOCKUPS__
+const talentForge = TF_MOCKUPS
+  ? {
+      ...images('talent-forge', 'mockups'),
+      alt: 'Talent Forge dashboard showing track progress, learning streak, documents and certificates, with the profile and getting started screens behind it',
+      width: 1600,
+      height: 1400,
+    }
+  : sky('talent-forge', 1400)
 
 export const caseStudies: CaseStudyCard[] = [
   {
@@ -264,7 +278,7 @@ export const caseStudies: CaseStudyCard[] = [
     mockRatio: [16, 13],
   },
   { slug: 'oro-patient', title: 'Oro patient', tags: ['Healthcare app'], status: 'coming-soon', cover: sky('oro-patient', 1500) },
-  { slug: 'talent-forge', title: 'Talent Forge', tags: ['Portal web app'], status: 'coming-soon', cover: sky('talent-forge', 1400) },
+  { slug: 'talent-forge', title: 'Talent Forge', tags: ['Portal web app'], status: 'coming-soon', cover: talentForge },
   {
     slug: 'shukar-hai',
     title: 'Shukar Hai',

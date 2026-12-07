@@ -1,5 +1,5 @@
 import { createElement } from 'react'
-import { caseStudies } from '../../content/site'
+import { caseStudies, TF_MOCKUPS } from '../../content/site'
 import type { LookCover, MasonryLook } from '../shared/masonryLook'
 import { InkCaseFrame } from './InkCaseFrame'
 
@@ -11,15 +11,18 @@ import { InkCaseFrame } from './InkCaseFrame'
    theirs. Only this file names those images, and it is in the sketch chunk
    only, so the default modes never request them. */
 
-const sketchCover = (slug: string, alt?: string): LookCover => ({
-  src: `/work/${slug}/sketch-1200.webp`,
-  alt,
-  srcSet: [
-    { src: `/work/${slug}/sketch-800.webp`, width: 800 },
-    { src: `/work/${slug}/sketch-1200.webp`, width: 1200 },
-    { src: `/work/${slug}/sketch.webp`, width: 1600 },
-  ],
-})
+const sketchCover = (slug: string, alt?: string): LookCover => {
+  const name = slug === 'talent-forge' && TF_MOCKUPS ? 'mockups-sketch' : 'sketch'
+  return {
+    src: `/work/${slug}/${name}-1200.webp`,
+    alt,
+    srcSet: [
+      { src: `/work/${slug}/${name}-800.webp`, width: 800 },
+      { src: `/work/${slug}/${name}-1200.webp`, width: 1200 },
+      { src: `/work/${slug}/${name}.webp`, width: 1600 },
+    ],
+  }
+}
 
 /* The images' alt text, where the card's own speaks of its pixel sky. */
 const SKETCH_ALT: Record<string, string> = {
