@@ -196,7 +196,7 @@ function PolaroidCard({
       />
       {card.nowPlaying && <NowPlayingBadge />}
       <p
-        className="absolute -translate-y-1/2 font-brush capitalize tracking-[-0.0714em] text-ink"
+        className="absolute -translate-y-1/2 font-brush capitalize tracking-[-0.0714em] text-ink [html[data-theme=dark]_&]:text-bg"
         style={{
           left: `${card.captionLeft}%`,
           top: `${card.captionCenterY}%`,
