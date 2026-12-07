@@ -4,6 +4,7 @@ import { handleLinkClick } from '../../router'
 import { DEFAULT_LOOK, type MasonryLook } from './masonryLook'
 import { SECTION_BODY } from './SectionHeading'
 import { CARD_SIZES, srcSetOf } from './srcSet'
+import { WorkGrid } from './WorkGrid'
 
 /* The home page's case studies: two columns of framed images, each card
    as tall as its image, so the columns run uneven. Odd cards stack on the
@@ -40,7 +41,10 @@ import { CARD_SIZES, srcSetOf } from './srcSet'
    The same cards in every mode. Sketch swaps the frame for an ink outline,
    the chips and pills for ink ones in the serif, and the images for the
    same skies drawn in ink (home/inkLook.ts, in the sketch chunk, so the
-   default modes never name a sketch image) through `look`. No motion. */
+   default modes never name a sketch image) through `look`.
+
+   Motion: shared/WorkGrid bends and blurs the pictures at the top and
+   bottom of the screen; the data-fx attributes below are its handles. */
 
 const CHIP = 'rounded-[7px] px-2 py-[3px] text-[12px] font-medium leading-4'
 
@@ -74,9 +78,9 @@ function Card({ card, index, look, previewOn }: { card: CaseStudyCard; index: nu
   const body = (
     <>
       <span className="sr-only">{label(card, index, preview)}</span>
-      <span aria-hidden="true" className={`relative block p-1.5 ${look.frameClass}`}>
+      <span aria-hidden="true" data-fx-frame="" className={`relative block p-1.5 ${look.frameClass}`}>
         {look.frame?.(index)}
-        <span className="relative block overflow-hidden rounded-[10px]">
+        <span data-fx="" className="relative block overflow-hidden rounded-[10px]">
           {cover ? (
             <img
               src={cover.src}
@@ -95,15 +99,15 @@ function Card({ card, index, look, previewOn }: { card: CaseStudyCard; index: nu
             </span>
           )}
           {preview ? (
-            <span className={`absolute left-2 top-2 ${look.previewPillClass}`}>Preview</span>
+            <span data-fx-above="" className={`absolute left-2 top-2 ${look.previewPillClass}`}>Preview</span>
           ) : (
             soon && (
-              <span className="pointer-events-none absolute inset-0 grid place-items-center">
+              <span data-fx-above="" className="pointer-events-none absolute inset-0 grid place-items-center">
                 <span className={`card-soon-pill ${look.soonPillClass}`}>Coming soon</span>
               </span>
             )
           )}
-          <span className="absolute inset-x-2 bottom-2 flex flex-wrap items-end gap-1">
+          <span data-fx-above="" className="absolute inset-x-2 bottom-2 flex flex-wrap items-end gap-1">
             <span className={`${CHIP} ${look.nameChipClass}`}>{card.title}</span>
             {card.tags.slice(0, 3).map((tag) => (
               <span key={tag} className={`${CHIP} ${look.tagChipClass}`}>
@@ -144,9 +148,9 @@ export function WorkMasonry({ look = DEFAULT_LOOK }: { look?: MasonryLook }) {
     </ul>
   )
   return (
-    <div className={`${SECTION_BODY} flex flex-col gap-3 lg:flex-row lg:items-start`}>
+    <WorkGrid className={`${SECTION_BODY} flex flex-col gap-3 lg:flex-row lg:items-start`}>
       {column(0)}
       {column(1)}
-    </div>
+    </WorkGrid>
   )
 }

@@ -955,14 +955,45 @@
 }
 /* Once a plate's WebGL copy has its pixels (workPlanes.ts), the HTML plate
    keeps its box but draws nothing; the canvas draws it in its place. */
-[data-plate][data-gl-ready],
-[data-plate][data-gl-ready] .paper-mat-cover {
-  border-color: transparent;
-  background: transparent;
+/* ---- The work grid's bend (shared/workBend) ------------------------------
+   One canvas over the grid, clipped a little past its sides; chips and
+   pills (and sketch's ink frames) stay above it. A card's own image steps
+   aside, still there for alt text and the context menu, once the canvas
+   has drawn it; its frame fades as it bends. */
+.work-fx {
+  position: relative;
+  isolation: isolate;
 }
-[data-plate][data-gl-ready] img,
-[data-plate][data-gl-ready] video {
+.work-fx-host {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 1;
+  overflow: clip;
+  pointer-events: none;
+}
+.work-fx [data-fx-above],
+.work-fx [data-fx-frame] > svg {
+  z-index: 2;
+}
+.work-fx [data-fx][data-fx-live] {
+  background: transparent;
+  border-color: transparent;
+}
+.work-fx [data-fx-live] img {
   opacity: 0;
+}
+:root:not([data-mode="sketch"]) .work-fx [data-fx-frame][data-fx-bent] {
+  border-color: color-mix(in oklab, var(--hairline-strong) var(--fx-keep), transparent);
+  background: color-mix(in oklab, var(--surface) var(--fx-keep), transparent);
+  box-shadow: none;
+}
+:root[data-mode="sketch"] .work-fx [data-fx-frame][data-fx-bent] > svg {
+  opacity: var(--fx-keep);
+}
+:root[data-mode="sketch"] .work-fx .paper-mat[data-fx-bent] {
+  border-color: color-mix(in oklab, var(--ink-line) var(--fx-keep), transparent);
+  background: color-mix(in oklab, var(--surface) var(--fx-keep), transparent);
 }
 
 /* A carousel cover not fetched yet (CaseStudyCarousel's `near`): no

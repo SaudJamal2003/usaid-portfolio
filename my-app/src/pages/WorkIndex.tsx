@@ -4,6 +4,7 @@ import { bestSingleSource, optimisedSources } from '../content/media'
 import { person, work } from '../content/site'
 import { useClientState } from '../lib/hydration'
 import { handleLinkClick } from '../router'
+import { WorkGrid } from '../components/shared/WorkGrid'
 import { PageFooter, PageHeader } from '../mode/chrome'
 import { toWorkProject, type WorkProject } from '../components/work/projects'
 import type { MotionCard, WorkMotion } from '../components/work/workMotion'
@@ -15,11 +16,11 @@ import type { MotionCard, WorkMotion } from '../components/work/workMotion'
    email instead of a case study. Cards with no case study yet show only
    in development (work.showWithoutCaseStudy).
 
-   Desktop with motion allowed: the plates are drawn in WebGL and bend,
-   blur and stipple away in the outer band of the viewport, the text fades
-   with them, videos play when centred or hovered (components/work/
-   workMotion.ts, workPlanes.ts). Under 768px and with reduced motion:
-   plain stacked cards, and a video waits for its play button. */
+   With motion allowed the pictures bend and blur at the top and bottom of
+   the screen (shared/WorkGrid, as on the home page). On desktop the text
+   also fades there and videos play when centred or hovered
+   (components/work/workMotion.ts); under 768px and with reduced motion a
+   video waits for its play button. */
 
 const MOTION_QUERY = '(min-width: 768px) and (prefers-reduced-motion: no-preference)'
 
@@ -50,8 +51,14 @@ function Plate({ project, motion }: { project: WorkProject; motion: boolean }) {
     />
   )
   return (
-    <div data-plate className="paper-mat aspect-[16/10] w-full overflow-hidden">
-      <span className="paper-mat-cover relative block size-full overflow-hidden">
+    <div data-plate data-fx-frame="" className="paper-mat aspect-[16/10] w-full overflow-hidden">
+      <span
+        data-fx=""
+        data-fx-zoom={project.meta.zoom ?? 1.08}
+        data-fx-focus={`${focus.x} ${focus.y}`}
+        data-fx-blur={project.meta.nda ? NDA_BLUR_PX : 0}
+        className="paper-mat-cover relative block size-full overflow-hidden"
+      >
         {sources ? (
           <picture className="contents">
             <source srcSet={sources.avif} type="image/avif" />
@@ -151,7 +158,6 @@ export function WorkIndex() {
     .filter((project) => work.showWithoutCaseStudy || project.href || project.meta.nda)
   const [motion, setMotion] = useClientState(false, () => window.matchMedia(MOTION_QUERY).matches)
   const gridRef = useRef<HTMLDivElement>(null)
-  const canvasRef = useRef<HTMLDivElement>(null)
 
   // Follow the breakpoint and the motion preference.
   useEffect(() => {
@@ -164,32 +170,16 @@ export function WorkIndex() {
   const projectKey = projects.map((p) => p.slug).join(',')
   useEffect(() => {
     const grid = gridRef.current
-    const host = canvasRef.current
-    if (!motion || !grid || !host) return
+    if (!motion || !grid) return
     let controller: WorkMotion | null = null
     let cancelled = false
     const cards: MotionCard[] = [...grid.querySelectorAll<HTMLElement>('[data-work-card]')].flatMap((card, i) => {
-      const project = projects[i]
       const plate = card.querySelector<HTMLElement>('[data-plate]')
-      const image = plate?.querySelector('img')
-      if (!project || !plate || !image) return []
-      return [
-        {
-          card,
-          text: card.querySelector<HTMLElement>('[data-work-text]'),
-          item: {
-            plate,
-            image,
-            video: plate.querySelector('video') ?? undefined,
-            focus: project.meta.focus ?? { x: 0.5, y: 0.5 },
-            zoom: project.meta.zoom ?? 1.08,
-            nda: project.meta.nda === true,
-          },
-        },
-      ]
+      if (!projects[i] || !plate) return []
+      return [{ card, plate, text: card.querySelector<HTMLElement>('[data-work-text]'), video: plate.querySelector('video') ?? undefined }]
     })
     void import('../components/work/workMotion').then(({ WorkMotion }) => {
-      if (!cancelled) controller = new WorkMotion(cards, host)
+      if (!cancelled) controller = new WorkMotion(cards)
     })
     return () => {
       cancelled = true
@@ -210,15 +200,15 @@ export function WorkIndex() {
             </p>
             <hr className="ink-rule mt-12 border-t" />
           </header>
-          <div ref={gridRef} data-work-grid className="mx-auto mt-14 grid max-w-[1200px] grid-cols-1 gap-x-10 gap-y-20 md:grid-cols-2 lg:gap-x-14">
-            {projects.map((project) => (
-              <WorkCard key={project.slug} project={project} motion={motion} />
-            ))}
-          </div>
+          <WorkGrid className="mx-auto mt-14 max-w-[1200px]">
+            <div ref={gridRef} data-work-grid className="grid grid-cols-1 gap-x-10 gap-y-20 md:grid-cols-2 lg:gap-x-14">
+              {projects.map((project) => (
+                <WorkCard key={project.slug} project={project} motion={motion} />
+              ))}
+            </div>
+          </WorkGrid>
         </main>
       </div>
-      {/* The WebGL plates (desktop with motion only), under the header. */}
-      <div ref={canvasRef} data-work-canvas aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1]" />
       <PageFooter />
     </>
   )
