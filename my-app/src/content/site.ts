@@ -40,19 +40,22 @@ export type ExperienceEntry = {
   /** Matches the content.json entry (for its logo and location) by this name. */
   company: string
   role: string
-  /** Display form, like "Jan '26". */
-  start: string | Todo
-  /** Display form, or 'present'. */
-  end: string | 'present' | Todo
+  /** When the role started, "YYYY-MM". */
+  startMonth: YearMonth | Todo
+  /** When it ended, "YYYY-MM", or 'present'. */
+  endMonth: YearMonth | 'present' | Todo
   bullets: string[] | Todo
 }
+
+/** A month, "YYYY-MM", like "2026-01". */
+export type YearMonth = `${number}-${number}`
 
 export const experience: ExperienceEntry[] = [
   {
     company: 'Bytecorp Technologies',
     role: 'Product Designer',
-    start: "Jan '26",
-    end: 'present',
+    startMonth: '2026-01',
+    endMonth: 'present',
     // The original design carried these three, and the live site showed them
     // under every role. Confirm they are ByteCorp's and true before using:
     //   'Own end to end product design across Resident App, ERP, Payments, Helpdesk, and Smart Devices.'
@@ -63,22 +66,22 @@ export const experience: ExperienceEntry[] = [
   {
     company: 'Codefied',
     role: 'UX Designer',
-    start: todo("Codefied start date, like Jun '25"),
-    end: todo('Codefied end date'),
+    startMonth: todo('Codefied start month, "YYYY-MM"'),
+    endMonth: todo('Codefied end month, "YYYY-MM"'),
     bullets: todo('Codefied bullets, in your words'),
   },
   {
     company: 'Techtree.io',
     role: 'UX Designer',
-    start: todo('Techtree.io start date'),
-    end: todo('Techtree.io end date'),
+    startMonth: todo('Techtree.io start month, "YYYY-MM"'),
+    endMonth: todo('Techtree.io end month, "YYYY-MM"'),
     bullets: todo('Techtree.io bullets, in your words'),
   },
   {
     company: 'Improdata',
     role: 'UI/UX Designer Intern',
-    start: todo('Improdata start date'),
-    end: todo('Improdata end date'),
+    startMonth: todo('Improdata start month, "YYYY-MM"'),
+    endMonth: todo('Improdata end month, "YYYY-MM"'),
     bullets: todo('Improdata bullets, in your words'),
   },
 ]

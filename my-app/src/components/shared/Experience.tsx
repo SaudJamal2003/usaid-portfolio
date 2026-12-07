@@ -1,5 +1,5 @@
 import { useContent } from '../../content/context'
-import { experience, filled, type ExperienceEntry } from '../../content/site'
+import { experience, filled, type ExperienceEntry, type YearMonth } from '../../content/site'
 import { SECTION_BODY, SectionHeading } from './SectionHeading'
 
 /* Experience as a compact list: role, company and dates per row, bullets
@@ -7,11 +7,34 @@ import { SECTION_BODY, SectionHeading } from './SectionHeading'
    one-line row, so nothing reads as missing. Dates show only when both ends
    are real. */
 
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const parse = (month: YearMonth) => {
+  const [year, m] = month.split('-').map(Number)
+  return { year, name: MONTHS[m - 1] }
+}
+/** "Jan '26" */
+const short = (month: YearMonth) => {
+  const { year, name } = parse(month)
+  return `${name.slice(0, 3)} '${String(year).slice(-2)}`
+}
+/** "January 2026" */
+const long = (month: YearMonth) => {
+  const { year, name } = parse(month)
+  return `${name} ${year}`
+}
+
+/** The role's period, shown and spoken; nothing unless both ends are real. */
 function period(entry: ExperienceEntry) {
-  const start = filled(entry.start)
-  const end = filled(entry.end)
+  const start = filled(entry.startMonth)
+  const end = filled(entry.endMonth)
   if (!start || !end) return null
-  return { start, end: end === 'present' ? 'Present' : end, current: end === 'present' }
+  const current = end === 'present'
+  return {
+    start: short(start),
+    end: current ? 'Present' : short(end),
+    current,
+    spoken: `${long(start)} to ${current ? 'present' : long(end)}`,
+  }
 }
 
 type ExperienceProps = {
@@ -48,8 +71,10 @@ export function Experience({ title = 'Experience', className = 'mt-section' }: E
                 </div>
                 {dates && (
                   <p className="col-start-2 mt-1 text-[16px] leading-6 text-ink-3 tabular-nums sm:col-start-3 sm:mt-0 sm:text-right">
-                    {dates.start} to{' '}
-                    <span className={dates.current ? 'text-positive' : undefined}>{dates.end}</span>
+                    <span aria-hidden="true">
+                      {dates.start} to <span className={dates.current ? 'text-positive' : undefined}>{dates.end}</span>
+                    </span>
+                    <span className="sr-only">{dates.spoken}</span>
                   </p>
                 )}
               </div>
