@@ -19,11 +19,11 @@ export function Hero() {
        copy, the same as the default site's and in the same places
        (shared/HeroCopy.tsx), with the ink-dot portrait and the handwritten
        note beside it. The numbers follow the hero (pages/Home.tsx). */
-    <section id="home" className="relative isolate w-full pb-4">
+    <section id="home" className="relative isolate w-full">
       <div aria-hidden="true" className="hero-grid pointer-events-none absolute inset-0 -z-10" />
-      {/* The first screen: at least the viewport tall, so the stats start
-          below the fold. */}
-      <div className="min-h-svh">
+      {/* As tall as its content, like the default hero: Selected work
+          starts the standard section spacing below the buttons. */}
+      <div>
         <div className="relative h-[clamp(260px,30vw,480px)] w-full">
           <EngravingScene className="absolute inset-0" />
         </div>
