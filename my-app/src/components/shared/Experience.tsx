@@ -1,5 +1,6 @@
 import { useContent } from '../../content/context'
 import { experience, filled, type ExperienceEntry } from '../../content/site'
+import { SECTION_BODY, SectionHeading } from './SectionHeading'
 
 /* Experience as a compact list: role, company and dates per row, bullets
    only where Usaid has written them. A role without bullets is simply a
@@ -24,11 +25,9 @@ export function Experience({ title = 'Experience', className = 'mt-section' }: E
 
   return (
     <section id="experience" className={`mx-auto w-full max-w-page px-6 lg:px-8 ${className}`}>
-      <h2 className="font-display text-[clamp(32px,3.2vw,48px)] leading-[1.1] tracking-[-0.03em] text-ink">
-        {title}
-      </h2>
+      <SectionHeading>{title}</SectionHeading>
 
-      <ol className="mt-10 border-t border-hairline">
+      <ol className={`${SECTION_BODY} border-t border-hairline`}>
         {experience.map((entry) => {
           const dates = period(entry)
           const bullets = filled(entry.bullets) ?? []

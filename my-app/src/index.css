@@ -803,6 +803,39 @@
   border-color: var(--hairline);
 }
 
+/* ---- The home grid's cards (shared/WorkMasonry) -------------------------
+   A card without a page yet shows no pill at rest. With a mouse (hover:
+   hover), hovering fades in a "Coming soon" pill centred on the image and
+   dims the image slightly; where there is no hover (touch), the pill is
+   always there, so the state is never hidden. No layout shift: the pill
+   is laid over the image. No transition with reduced motion. */
+.card-soon-pill {
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+.card-soon img {
+  transition: filter 180ms ease;
+}
+@media (hover: hover) {
+  .card-soon:hover .card-soon-pill {
+    opacity: 1;
+  }
+  .card-soon:hover img {
+    filter: brightness(0.92);
+  }
+}
+@media (hover: none) {
+  .card-soon-pill {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-soon-pill,
+  .card-soon img {
+    transition: none;
+  }
+}
+
 /* ---- /work (pages/WorkIndex) ------------------------------------------ */
 .work-card {
   outline: none;

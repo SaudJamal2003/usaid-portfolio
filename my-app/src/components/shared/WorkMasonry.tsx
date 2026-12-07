@@ -2,6 +2,7 @@ import { useSyncExternalStore, type CSSProperties, type MouseEvent } from 'react
 import { caseStudies, type CaseStudyCard } from '../../content/site'
 import { handleLinkClick } from '../../router'
 import { DEFAULT_LOOK, type MasonryLook } from './masonryLook'
+import { SECTION_BODY } from './SectionHeading'
 import { CARD_SIZES, srcSetOf } from './srcSet'
 
 /* The home page's case studies: two columns of framed images, each card
@@ -11,12 +12,16 @@ import { CARD_SIZES, srcSetOf } from './srcSet'
    script, so nothing moves once the page has laid out.
 
    A card is the frame, the image and its chips: the name, then the tags,
-   bottom left; "Coming soon" top left. Nothing under it. Until a cover is
-   supplied the image is a tinted block at the card's mockRatio.
+   bottom left. Nothing under it. A card without a page yet says "Coming
+   soon" in a pill centred on the image, on hover only where there is hover
+   and always where there is not (index.css, .card-soon). Until a cover is
+   supplied the image is a tinted block at the card's mockRatio. The first
+   card's image loads eagerly, the rest lazily; width and height are set,
+   so nothing shifts as they arrive.
 
-   A "coming soon" card is not a link and takes no focus or hover; a
-   screen reader hears "Project 3 of 8: Title, tags, coming soon", so the
-   sequence survives the columns. A live card with an href is one link,
+   A "coming soon" card is not a link and takes no focus (the default
+   cursor; its pill is aria-hidden); a screen reader hears "Project 3 of 8:
+   Title, tags, coming soon", so the sequence survives the columns. A live card with an href is one link,
    with the focus ring.
 
    Reading order on desktop runs down the left column, then the right
@@ -60,6 +65,7 @@ function usePreview() {
 
 function Card({ card, index, look, previewOn }: { card: CaseStudyCard; index: number; look: MasonryLook; previewOn: boolean }) {
   const preview = previewOn && card.status === 'coming-soon' && !!card.preview
+  const soon = card.status === 'coming-soon' && !preview
   const [w, h] = card.mockRatio ?? [16, 11]
   const body = (
     <>
@@ -75,7 +81,7 @@ function Card({ card, index, look, previewOn }: { card: CaseStudyCard; index: nu
               alt={card.cover.alt}
               width={card.cover.width}
               height={card.cover.height}
-              loading="lazy"
+              loading={index === 0 ? 'eager' : 'lazy'}
               decoding="async"
               className={`block h-auto w-full object-cover ${preview ? 'transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100' : ''}`}
             />
@@ -86,8 +92,12 @@ function Card({ card, index, look, previewOn }: { card: CaseStudyCard; index: nu
           )}
           {preview ? (
             <span className="absolute left-2 top-2 rounded-full border border-hairline bg-surface px-2 py-[3px] text-[11px] leading-[14px] text-ink-2">Preview</span>
-          ) : card.status === 'coming-soon' && (
-            <span className="absolute left-2 top-2 rounded-full border border-hairline bg-surface px-2 py-[3px] text-[11px] leading-[14px] text-ink-2">Coming soon</span>
+          ) : (
+            soon && (
+              <span className="pointer-events-none absolute inset-0 grid place-items-center">
+                <span className="card-soon-pill rounded-full border border-hairline bg-surface px-3 py-1 text-[13px] font-medium leading-5 text-ink">Coming soon</span>
+              </span>
+            )
           )}
           <span className="absolute inset-x-2 bottom-2 flex flex-wrap items-end gap-1">
             <span className={`${CHIP} ${look.nameChipClass}`}>{card.title}</span>
@@ -105,7 +115,7 @@ function Card({ card, index, look, previewOn }: { card: CaseStudyCard; index: nu
   // Narrow screens: one column, back in reading order.
   const order: CSSProperties = { order: index }
   return (
-    <li style={order}>
+    <li style={order} className={soon ? 'card-soon cursor-default' : undefined}>
       {href ? (
         <a href={href} onClick={(e: MouseEvent<HTMLElement>) => handleLinkClick(e, href)} className="group block rounded-[14px]">
           {body}
@@ -130,7 +140,7 @@ export function WorkMasonry({ look = DEFAULT_LOOK }: { look?: MasonryLook }) {
     </ul>
   )
   return (
-    <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-start">
+    <div className={`${SECTION_BODY} flex flex-col gap-3 lg:flex-row lg:items-start`}>
       {column(0)}
       {column(1)}
     </div>

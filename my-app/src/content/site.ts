@@ -186,7 +186,8 @@ export const work: { layout: 'masonry' | 'carousel'; ndaSlugs: string[]; ndaNote
    - status: "coming-soon" is a plain card, not a link; "live" with an href
      makes the whole card a link.
    - cover: optional. Without it the card shows a placeholder at mockRatio
-     (width:height); with it the image shows at its own ratio.
+     (width:height); with it the image shows at its own ratio. The cards
+     without a case study yet show their own pixel sky (sky() below).
 
    Covers: public/work/<slug>/cover.webp, WebP, 1600px wide, 1000 to 2000px
    tall (16:10 to 4:5), exported at the image's own ratio, with that width
@@ -211,6 +212,24 @@ export type CaseStudyCard = {
   preview?: { href: string; tags: string[] }
 }
 
+/** A card's image from scripts/card-skies.mjs: 1600 wide at `height`, with
+    its 800 and 1200 copies. Sky-only images show nothing, so their alt is
+    empty; one with screens says what is on them. */
+function sky(slug: string, height: number, alt = ''): NonNullable<CaseStudyCard['cover']> {
+  const dir = `/work/${slug}`
+  return {
+    src: `${dir}/cover-1200.webp`,
+    alt,
+    width: 1600,
+    height,
+    srcSet: [
+      { src: `${dir}/cover-800.webp`, width: 800 },
+      { src: `${dir}/cover-1200.webp`, width: 1200 },
+      { src: `${dir}/cover.webp`, width: 1600 },
+    ],
+  }
+}
+
 export const caseStudies: CaseStudyCard[] = [
   {
     slug: 'dayframe',
@@ -231,13 +250,23 @@ export const caseStudies: CaseStudyCard[] = [
     },
     mockRatio: [16, 13],
   },
-  { slug: 'oro-patient', title: 'Oro patient', tags: ['Healthcare app'], status: 'coming-soon', mockRatio: [4, 5] },
-  { slug: 'talent-forge', title: 'Talent Forge', tags: ['Portal web app'], status: 'coming-soon', mockRatio: [4, 5] },
-  { slug: 'shukar-hai', title: 'Shukar Hai', tags: ['Website'], status: 'coming-soon', mockRatio: [16, 11] },
-  { slug: 'bytecorp', title: 'ByteCorp', tags: ['Website'], status: 'coming-soon', mockRatio: [16, 11] },
-  { slug: 'physics-with-talha', title: 'Physics with Talha', tags: ['Website'], status: 'coming-soon', mockRatio: [4, 5] },
-  { slug: 'cricpr', title: 'CricPR', tags: ['App'], status: 'coming-soon', mockRatio: [4, 5] },
-  { slug: 'karocar', title: 'Karocar', tags: ['Portal web app'], status: 'coming-soon', mockRatio: [16, 11] },
+  { slug: 'oro-patient', title: 'Oro patient', tags: ['Healthcare app'], status: 'coming-soon', cover: sky('oro-patient', 1500) },
+  { slug: 'talent-forge', title: 'Talent Forge', tags: ['Portal web app'], status: 'coming-soon', cover: sky('talent-forge', 1400) },
+  {
+    slug: 'shukar-hai',
+    title: 'Shukar Hai',
+    tags: ['Website'],
+    status: 'coming-soon',
+    cover: sky(
+      'shukar-hai',
+      1000,
+      "Two screens of the Shukar Hai website on a golden pixel sky: the home page's hero, with smiling children in a street and a Dawat box order form (1 to 100 boxes, PKR 500, what are you grateful for today?), and in front of it a full-page design exploration with a meal slider (08 meals, Rs. 7600) above an orange section, Show Gratitude through Sacrifice",
+    ),
+  },
+  { slug: 'bytecorp', title: 'ByteCorp', tags: ['Website'], status: 'coming-soon', cover: sky('bytecorp', 1000) },
+  { slug: 'physics-with-talha', title: 'Physics with Talha', tags: ['Website'], status: 'coming-soon', cover: sky('physics-with-talha', 1400) },
+  { slug: 'cricpr', title: 'CricPR', tags: ['App'], status: 'coming-soon', cover: sky('cricpr', 1500) },
+  { slug: 'karocar', title: 'Karocar', tags: ['Portal web app'], status: 'coming-soon', cover: sky('karocar', 1000) },
 ]
 
 /* -------------------------------------------------------- testimonials (5) */

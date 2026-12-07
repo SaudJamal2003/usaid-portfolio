@@ -1,10 +1,11 @@
 import { lazy, Suspense, type ComponentProps } from 'react'
 import { work } from '../../content/site'
+import { SectionHeading } from '../shared/SectionHeading'
 import { WorkMasonry } from '../shared/WorkMasonry'
 
 /* The home page's case studies, in every mode: the two-column masonry of
-   framed cards (shared/WorkMasonry.tsx) under a quiet "Selected work"
-   strip, or, with work.layout set to "carousel" in content/site.ts, the
+   framed cards (shared/WorkMasonry.tsx) under its "Selected work" heading
+   (the same as Experience's), or, with work.layout set to "carousel" in content/site.ts, the
    WebGL carousel under its big heading, loaded only then. Sketch passes
    its ink look through to the masonry. */
 
@@ -29,12 +30,8 @@ export function Work(props: ComponentProps<typeof WorkMasonry>) {
     )
   return (
     <section id="work" aria-labelledby="work-title" className="mx-auto mt-section w-full max-w-page px-6 lg:px-8">
-      {/* One quiet line between two rules. */}
-      <div className="border-y border-hairline py-3">
-        <h2 id="work-title" className="text-[13px] font-medium leading-5 tracking-normal text-ink">
-          Selected work
-        </h2>
-      </div>
+      {/* The same heading as Experience (shared/SectionHeading). */}
+      <SectionHeading id="work-title">Selected work</SectionHeading>
       <WorkMasonry {...props} />
     </section>
   )
