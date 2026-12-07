@@ -1,4 +1,5 @@
 import { useContent } from '../../content/context'
+import { optimisedSources } from '../../content/media'
 import { experience, filled, type ExperienceEntry, type YearMonth } from '../../content/site'
 import { SECTION_BODY, SectionHeading } from './SectionHeading'
 
@@ -61,7 +62,10 @@ export function Experience({ title = 'Experience', className = 'mt-section' }: E
             <li key={entry.company} className="border-b border-hairline py-6">
               <div className="grid grid-cols-[40px_minmax(0,1fr)] items-start gap-x-4 sm:grid-cols-[40px_minmax(0,1fr)_auto]">
                 {logo ? (
-                  <img src={logo} alt="" width={40} height={40} loading="lazy" decoding="async" className="size-10 rounded-[8px] border border-hairline object-cover" />
+                  <picture>
+                    {optimisedSources(logo) && <source srcSet={optimisedSources(logo)!.webp} type="image/webp" />}
+                    <img src={logo} alt="" width={40} height={40} loading="lazy" decoding="async" className="size-10 rounded-[8px] border border-hairline object-cover" />
+                  </picture>
                 ) : (
                   <span aria-hidden="true" className="size-10 rounded-[8px] bg-raised" />
                 )}

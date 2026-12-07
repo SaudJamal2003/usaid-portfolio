@@ -25,6 +25,8 @@ export function AboutIntro() {
                 <div className="h-[408px] w-[473px] rounded-[30px] border border-hairline shadow-[0_4px_24px_0_rgba(0,0,0,0.1)]">
                   <img
                     src={note}
+                    width={730}
+                    height={630}
                     alt="A note reading “Boss: Finish that design by tomorrow. Me:” above two sketches of a cheetah, one sprinting and one strolling."
                     className="size-full rounded-[30px] object-cover"
                   />

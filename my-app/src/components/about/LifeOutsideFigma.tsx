@@ -180,6 +180,8 @@ function PolaroidCard({
       />
       <img
         src={card.photo}
+        width={593}
+        height={540}
         alt={card.alt}
         loading="lazy"
         decoding="async"
@@ -268,6 +270,8 @@ export function LifeOutsideFigma() {
 
           <img
             src={camera}
+            width={977}
+            height={1236}
             alt=""
             loading="lazy"
             decoding="async"

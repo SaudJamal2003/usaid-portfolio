@@ -102,7 +102,7 @@ function Photo({ src, alt }: { src: string; alt: string }) {
     <picture>
       {sources && <source srcSet={sources.avif} type="image/avif" />}
       {sources && <source srcSet={sources.webp} type="image/webp" />}
-      <img src={src} alt={alt} loading="lazy" decoding="async" className="size-full object-cover" />
+      <img src={src} alt={alt} width={600} height={600} loading="lazy" decoding="async" className="size-full object-cover" />
     </picture>
   )
 }

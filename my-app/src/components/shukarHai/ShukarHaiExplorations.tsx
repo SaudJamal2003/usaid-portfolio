@@ -8,11 +8,15 @@ import exploration2 from '../../assets/figma/shukar-explore-2.webp'
 const EXPLORATIONS = [
   {
     src: exploration1,
+    width: 1090,
+    height: 990,
     alt: 'First direction: a light landing page leading with the sacrifice picker',
     inset: { left: '3.854%', top: '3.6965%', width: '92.5297%', height: '96.3035%' },
   },
   {
     src: exploration2,
+    width: 1022,
+    height: 956,
     alt: 'Second direction: a darker, orange-led landing page with the meal counter up front',
     inset: { left: '6.7215%', top: '7.0039%', width: '86.7573%', height: '93.0039%' },
   },
@@ -40,6 +44,8 @@ export function ShukarHaiExplorations() {
           >
             <img
               src={exploration.src}
+              width={exploration.width}
+              height={exploration.height}
               alt={exploration.alt}
               loading="lazy"
               className="absolute max-w-none"
