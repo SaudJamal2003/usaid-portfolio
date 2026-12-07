@@ -3,7 +3,8 @@ import { work } from '../../content/site'
 import { SectionHeading } from '../shared/SectionHeading'
 import { WorkMasonry } from '../shared/WorkMasonry'
 
-/* The home page's case studies, in every mode: the two-column masonry of
+/* The case studies, on the home page and on /work (pages/WorkIndex.tsx),
+   in every mode: the two-column masonry of
    framed cards (shared/WorkMasonry.tsx) under its "Selected work" heading
    (the same as Experience's), or, with work.layout set to "carousel" in content/site.ts, the
    WebGL carousel under its big heading, loaded only then. Sketch passes
@@ -11,7 +12,7 @@ import { WorkMasonry } from '../shared/WorkMasonry'
 
 const WorkCarousel = lazy(() => import('./work/WorkCarousel').then((m) => ({ default: m.WorkCarousel })))
 
-export function Work(props: ComponentProps<typeof WorkMasonry>) {
+export function Work({ headingAs, ...props }: ComponentProps<typeof WorkMasonry> & { headingAs?: 'h1' | 'h2' }) {
   if (work.layout === 'carousel')
     return (
       /* Full-bleed: Home renders this section outside its 1440px column, so the
@@ -31,7 +32,7 @@ export function Work(props: ComponentProps<typeof WorkMasonry>) {
   return (
     <section id="work" aria-labelledby="work-title" className="mx-auto mt-section w-full max-w-page px-6 lg:px-8">
       {/* The same heading as Experience (shared/SectionHeading). */}
-      <SectionHeading id="work-title">Selected work</SectionHeading>
+      <SectionHeading id="work-title" as={headingAs}>Selected work</SectionHeading>
       <WorkMasonry {...props} />
     </section>
   )

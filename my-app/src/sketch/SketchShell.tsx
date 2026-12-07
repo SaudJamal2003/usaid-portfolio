@@ -8,6 +8,8 @@ import { SiteHeader } from '../components/layout/SiteHeader'
 import { DefaultFooter } from '../components/default/DefaultFooter'
 import { ChromeContext, type Chrome } from '../mode/chromeContext'
 import { InkCaseFrame, InkCircle } from '../components/home/InkCaseFrame'
+import { INK_LOOK } from '../components/home/inkLook'
+import { WorkIndex } from '../pages/WorkIndex'
 
 /* Sketch mode, the whole of it: everything the site was before the default
    brand, unchanged. One lazy chunk (mode/sketchLoader.ts) holds the
@@ -17,6 +19,9 @@ import { InkCaseFrame, InkCircle } from '../components/home/InkCaseFrame'
    ChromeContext, so in sketch they wear these. */
 
 export { Home as SketchHome } from '../pages/Home'
+
+/** /work with the cards in ink, as the sketch home has them. */
+export const SketchWork = () => <WorkIndex look={INK_LOOK} />
 
 const SKETCH_CHROME: Chrome = { Header: SiteHeader, Footer: DefaultFooter, HeaderExtras: SketchHeaderExtras, Ink: { Frame: InkCaseFrame, Circle: InkCircle } }
 

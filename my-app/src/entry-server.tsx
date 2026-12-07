@@ -6,6 +6,7 @@ import { casePages } from './content/caseStudies/registry'
 import { CaseRoute } from './components/casePage/CaseRoute'
 import { setEagerCaseRoute } from './components/casePage/lazyRoute'
 import { pageTitle } from './components/casePage/head'
+import { workPage } from './content/site'
 
 /* Build-time render for scripts/prerender.mjs: the markup of one route,
    before any browser state (clock, storage, screen) is known. */
@@ -19,6 +20,8 @@ export function render(path: string) {
     </StrictMode>,
   )
 }
+
+export const workHead = () => ({ ...workPage, noindex: false })
 
 /* The typed case study pages, for scripts/prerender.mjs: each one's path
    and head. An unpublished page is still rendered (reachable by its URL

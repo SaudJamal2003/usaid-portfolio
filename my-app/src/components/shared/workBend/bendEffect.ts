@@ -12,7 +12,7 @@
    The DOM stays the page. Only each card's picture is drawn here, on one
    canvas over the grid; the <img> goes to opacity 0 once its picture is on
    the canvas, and anything that fails leaves it showing. Markup contract
-   (shared/WorkMasonry.tsx, pages/WorkIndex.tsx):
+   (shared/WorkMasonry.tsx, on the home page and /work):
      data-fx          the box the picture fills, with its <img> inside
      data-fx-frame    the card's frame, faded out as the card bends
      data-fx-above    chips and pills, kept over the canvas

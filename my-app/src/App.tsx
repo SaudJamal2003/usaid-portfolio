@@ -91,7 +91,7 @@ function Site() {
   ) : isAbout ? (
     <About />
   ) : isWork ? (
-    <WorkIndex />
+    sketch ? <sketch.SketchWork /> : <WorkIndex />
   ) : sketch ? (
     <sketch.SketchHome />
   ) : (

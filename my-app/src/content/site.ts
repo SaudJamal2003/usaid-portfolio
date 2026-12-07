@@ -187,6 +187,15 @@ export const work: { layout: 'masonry' | 'carousel'; ndaSlugs: string[]; ndaNote
   filters: todo('which projects count as client work, motion and play'),
 }
 
+/* ------------------------------------------------------------------ /work */
+
+/** /work's tab title and meta description (the page itself is the home
+    page's "Selected work" section). */
+export const workPage = {
+  title: 'Work - Usaid Ahmed',
+  description: 'Selected work by Usaid Ahmed, product designer at ByteCorp in Karachi.',
+}
+
 /* ---------------------------------------------- case study cards (masonry) */
 
 /* The home page's case studies (components/shared/WorkMasonry.tsx), in

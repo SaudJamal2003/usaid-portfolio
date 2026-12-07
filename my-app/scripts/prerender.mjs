@@ -1,5 +1,5 @@
-/* Pre-renders "/", "/about" and "/work/shukar-hai" to static HTML, as the
-   last step of `npm run build`.
+/* Pre-renders "/", "/about", "/work" and "/work/shukar-hai" to static HTML
+   in `npm run build` (check-work.mjs then compares "/" with "/work").
 
    The site is a client-rendered SPA, so the HTML used to be an empty
    <div id="root">: nothing painted until the JavaScript ran, and the hero
@@ -43,23 +43,21 @@ if (!shell.includes(EMPTY_ROOT)) {
   throw new Error('dist/index.html has no empty #root (already pre-rendered?). Run vite build first.')
 }
 
-const { render, casePageRoutes } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href)
+const { render, casePageRoutes, workHead } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href)
 
 /* The typed case study pages (src/content/caseStudies): each with its own
    title and description, and noindex while unpublished. Each needs a
    rewrite in vercel.json to its file, like /work/shukar-hai's. */
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+const headOf = (page) => (html) => {
+  let out = html.replace(/<title>[^<]*<\/title>/, `<title>${escape(page.title)}</title>`)
+  if (page.description) out = out.replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, `$1${escape(page.description)}$2`)
+  if (page.noindex) out = out.replace('</head>', '<meta name="robots" content="noindex, nofollow"></head>')
+  return out
+}
+ROUTES.find((route) => route.path === '/work').head = headOf(workHead())
 for (const page of casePageRoutes()) {
-  ROUTES.push({
-    path: page.path,
-    file: `${page.path.slice(1)}/index.html`,
-    head: (html) => {
-      let out = html.replace(/<title>[^<]*<\/title>/, `<title>${escape(page.title)}</title>`)
-      if (page.description) out = out.replace(/(<meta\s+name="description"\s+content=")[^"]*(")/, `$1${escape(page.description)}$2`)
-      if (page.noindex) out = out.replace('</head>', '<meta name="robots" content="noindex, nofollow"></head>')
-      return out
-    },
-  })
+  ROUTES.push({ path: page.path, file: `${page.path.slice(1)}/index.html`, head: headOf(page) })
 }
 
 const assets = await readdir(join(dist, 'assets'))

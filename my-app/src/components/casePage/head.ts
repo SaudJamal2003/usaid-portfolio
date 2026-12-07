@@ -1,6 +1,10 @@
-/* A case study's title, description and robots line in the document head,
-   while its page is open; put back as they were when it closes. The
+/* A page's title, description and robots line in the document head, while
+   it is open (case studies and /work); put back when it closes. The
    pre-rendered HTML carries the same (scripts/prerender.mjs). */
+
+/* The home page's, as index.html has them: what to put back when the page
+   was loaded directly, so its own head was there from the start. */
+const SITE = { title: 'Usaid Ahmed - Product Designer', description: 'Design is my favorite thing to Overthink.' }
 
 type Head = { title: string; description?: string; noindex: boolean }
 
@@ -16,9 +20,10 @@ function meta(name: string) {
 }
 
 export function applyHead({ title, description, noindex }: Head) {
-  const beforeTitle = document.title
+  const beforeTitle = document.title === title ? SITE.title : document.title
   document.title = title
   const desc = meta('description')
+  if (desc.before === description) desc.before = SITE.description
   if (description) desc.el.content = description
   const robots = meta('robots')
   if (noindex) robots.el.content = 'noindex, nofollow'

@@ -6,7 +6,7 @@ import { SECTION_BODY } from './SectionHeading'
 import { CARD_SIZES, srcSetOf } from './srcSet'
 import { WorkGrid } from './WorkGrid'
 
-/* The home page's case studies: two columns of framed images, each card
+/* The case studies, on the home page and on /work: two columns of framed images, each card
    as tall as its image, so the columns run uneven. Odd cards stack on the
    left, even on the right; under 1024px one column, 01 to 08 (the column
    wrappers drop out and each card's order puts it back in sequence). No
@@ -123,7 +123,7 @@ function Card({ card, index, look, previewOn }: { card: CaseStudyCard; index: nu
   // Narrow screens: one column, back in reading order.
   const order: CSSProperties = { order: index }
   return (
-    <li style={order} className={soon ? 'card-soon cursor-default' : undefined}>
+    <li data-project={card.slug} style={order} className={soon ? 'card-soon cursor-default' : undefined}>
       {href ? (
         <a href={href} onClick={(e: MouseEvent<HTMLElement>) => handleLinkClick(e, href)} className="group block rounded-[14px]">
           {body}
