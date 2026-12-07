@@ -156,12 +156,15 @@ export const audiences: {
 
 /* ---------------------------------------------------------------- contact */
 
+/** The profile the recommendations (below) link into. */
+const LINKEDIN_PROFILE = 'https://www.linkedin.com/in/usaid-ahmed-838643222/'
+
 export const contact: { email: string } & Record<'resumeUrl' | 'whatsapp' | 'phone' | 'linkedin' | 'portraitCutout', Slot> = {
   email: person.email,
   resumeUrl: todo('resume PDF'),
   whatsapp: todo('WhatsApp number, if you are happy to publish it'),
   phone: todo('phone number, if you are happy to publish it'),
-  linkedin: todo('LinkedIn profile URL'),
+  linkedin: LINKEDIN_PROFILE,
   portraitCutout: todo('the portrait as a transparent PNG or WebP cutout, for night mode'),
 }
 
@@ -304,7 +307,7 @@ export type Testimonial = {
   reply: string
 }
 
-const LINKEDIN_RECOMMENDATIONS = 'https://www.linkedin.com/in/usaid-ahmed-838643222/details/recommendations/'
+const LINKEDIN_RECOMMENDATIONS = `${LINKEDIN_PROFILE}details/recommendations/`
 
 /** Real recommendations only. Empty renders nothing. */
 export const testimonials: Testimonial[] = [

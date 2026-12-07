@@ -2095,6 +2095,49 @@
   color: var(--ink-line);
 }
 
+/* ---- The footer's window in ink (default/FooterWindow) -------------------
+   The night seafront as ink marks on paper, a mask coloured with the ink
+   token: only this sheet names the images, and only once the footer is
+   near (.is-near), so light and dark never fetch them. A hand-drawn ink
+   frame, like the other sketch mounts. */
+:root[data-mode="sketch"] .footer-window {
+  background: var(--bg);
+  border: 1.5px solid var(--ink-line);
+  border-radius: 26px 18px 24px 20px / 20px 25px 18px 26px;
+}
+:root[data-mode="sketch"] .footer-window.is-near::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--ink-line);
+  mask-position: center;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+/* One query each, so a screen fetches only its own. */
+@media (max-width: 639.98px) {
+  :root[data-mode="sketch"] .footer-window.is-near::before {
+    mask-image: url("/home/footer/ink-narrow.png");
+  }
+}
+@media (min-width: 640px) {
+  :root[data-mode="sketch"] .footer-window.is-near::before {
+    mask-image: url("/home/footer/ink-wide.png");
+  }
+}
+:root[data-mode="sketch"] .footer-clock {
+  background: var(--bg);
+  box-shadow: none;
+  border: 1px solid var(--ink-line);
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+:root[data-mode="sketch"] #contact {
+  font-family: var(--font-serif);
+}
+
 /* ---- Recommendations in ink (home/Recommendations) -----------------------
    The same chat, drawn: the card, the bubbles, the chips and the pill
    outlined in ink with uneven hand-drawn corners on paper, the serif

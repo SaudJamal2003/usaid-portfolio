@@ -5,7 +5,7 @@ import { EggsProvider } from '../eggs/EggsProvider'
 import { SketchHeaderExtras } from '../components/dock/Dock'
 import { ScenePreview } from '../components/dock/ScenePreview'
 import { SiteHeader } from '../components/layout/SiteHeader'
-import { SiteFooter } from '../components/layout/SiteFooter'
+import { DefaultFooter } from '../components/default/DefaultFooter'
 import { ChromeContext, type Chrome } from '../mode/chromeContext'
 import { InkCaseFrame, InkCircle } from '../components/home/InkCaseFrame'
 
@@ -18,7 +18,7 @@ import { InkCaseFrame, InkCircle } from '../components/home/InkCaseFrame'
 
 export { Home as SketchHome } from '../pages/Home'
 
-const SKETCH_CHROME: Chrome = { Header: SiteHeader, Footer: SiteFooter, HeaderExtras: SketchHeaderExtras, Ink: { Frame: InkCaseFrame, Circle: InkCircle } }
+const SKETCH_CHROME: Chrome = { Header: SiteHeader, Footer: DefaultFooter, HeaderExtras: SketchHeaderExtras, Ink: { Frame: InkCaseFrame, Circle: InkCircle } }
 
 export function SketchShell({ children }: { children: ReactNode }) {
   // A page loaded straight into sketch is hidden until this first render

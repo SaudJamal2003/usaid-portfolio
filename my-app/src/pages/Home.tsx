@@ -3,7 +3,7 @@ import { InkCounters } from "../components/home/InkCounters";
 import { SHOW_STATS } from "../content/site";
 import { Experience } from "../components/shared/Experience";
 import { Recommendations } from "../components/home/Recommendations";
-import { SiteFooter } from "../components/layout/SiteFooter";
+import { DefaultFooter } from "../components/default/DefaultFooter";
 import { SiteHeader } from "../components/layout/SiteHeader";
 import { Work } from "../components/home/Work";
 import { INK_LOOK } from "../components/home/inkLook";
@@ -32,7 +32,7 @@ export function Home() {
           </div>
         </main>
       </div>
-      <SiteFooter />
+      <DefaultFooter />
     </>
   );
 }

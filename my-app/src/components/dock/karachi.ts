@@ -14,8 +14,13 @@ export function karachiTime(now = new Date()) {
   return FORMAT.format(now).replace(' AM', ' am').replace(' PM', ' pm')
 }
 
+/** The hour in Karachi, 0 to 23. */
+export function karachiHour(now = new Date()) {
+  return Number(HOUR.format(now)) % 24
+}
+
 export function karachiStatus(now = new Date()) {
-  const hour = Number(HOUR.format(now)) % 24
+  const hour = karachiHour(now)
   if (hour >= 23 || hour < 8) return 'asleep, reply by morning'
   if (hour === 17) return 'chai break'
   return 'probably designing'

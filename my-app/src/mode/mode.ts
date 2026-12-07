@@ -5,7 +5,7 @@
      the system's colour scheme, live; a choice is saved and wins from then
      on.
    - sketch: everything built before the default site (the engraved hero,
-     the eggs, the chai table), one look: paper, by day (tone light).
+     the eggs), one look: paper, by day (tone light).
      Never chosen for a visitor: only the pencil in the header, or
      ?mode=sketch in the URL, turns it on. The sun and moon leave it.
 

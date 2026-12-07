@@ -1,4 +1,4 @@
-/* Hallmark · usaidux.space redesign, phase 1 · genre: playful · theme: custom (by request: PORTFOLIO_REDESIGN_BRIEF.md) · posture: restrained · nav: fixed bar, dock from phase 3 · footer: chai table from phase 5 · hero: split from phase 2 */
+/* Hallmark · usaidux.space redesign, phase 1 · genre: playful · theme: custom (by request: PORTFOLIO_REDESIGN_BRIEF.md) · posture: restrained · nav: fixed bar, dock from phase 3 · footer: contact strip, seafront window and links from round 5 (the chai table, layout/SiteFooter, is kept but unused) · hero: split from phase 2 */
 /* Hallmark · pre-emit critique: P4 H3 E4 S3 R4 V4 · weakest: S, the page still reads like any designer's until the rooftop scene and the new copy land in phases 2 and 3; phase 1 only removes what was not true */
 /* Hallmark · waive 72 · side captions of the case study carousel at 375px · they ride off the screen edge with their cards by design, while the centred caption keeps its gutter */
 /* Hallmark · waive 26b · no disabled states styled · the site has no control that can be disabled, so there is nothing to style */
@@ -906,6 +906,33 @@
 @media (prefers-reduced-motion: reduce) {
   .rec-pop,
   .rec-typing-dot {
+    animation: none;
+  }
+}
+
+/* The footer's window (default/FooterWindow): the later frame (only the
+   cells that change: stars, waves, glints) fades in and out over the
+   still, slowly, so the stars blink and the sea laps. The component does
+   not even fetch it when motion is reduced; this is the second guard. */
+@keyframes footer-lap {
+  0%,
+  42% {
+    opacity: 0;
+  }
+  50%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.footer-motion {
+  animation: footer-lap 5.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer-motion {
+    display: none;
     animation: none;
   }
 }
