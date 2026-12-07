@@ -87,7 +87,7 @@
 .scene-body:focus:focus-visible {
   /* In the sky's ink (3:1 or better on any sky), round like the sun, not
      the browser's default blue, which is too faint on a noon sky. */
-  outline: 2.5px solid var(--sky-ink);
+  outline: 3px solid var(--sky-ink);
   outline-offset: 3px;
   border-radius: 50%;
 }
@@ -149,7 +149,7 @@
 
 .egg-hotspot:focus-visible,
 .egg-hotspot:focus:focus-visible {
-  outline: 2.5px solid var(--sky-ink);
+  outline: 3px solid var(--sky-ink);
   outline-offset: 3px;
   border-radius: 10px;
 }
