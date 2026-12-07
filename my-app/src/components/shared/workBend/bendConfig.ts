@@ -2,12 +2,12 @@
 export const BEND = {
   /** The band at the top and at the bottom of the screen that bends, as a
       share of the viewport's height. The middle stays flat and sharp. */
-  edgeZone: 0.2,
+  edgeZone: 0.26,
   /** How hard the sheet is squeezed along the scroll as it turns away,
       0 (none) to just under 1. */
   bendStrength: 0.8,
   /** Blur at the very edge of the screen, CSS px. */
-  blurStrength: 14,
+  blurStrength: 18,
   /** How far the grid's outer sides swing out at the screen edge, CSS px.
       Never more than `bleed`. */
   flare: 24,

@@ -103,7 +103,7 @@ void main() {
   vec2 focus = vec2(uFocus.x, 1.0 - uFocus.y);
   vec2 uv = cuv * scale + (1.0 - scale) * focus;
 
-  float blurPx = max(uBlur * vEdge * vEdge, uMinBlur);
+  float blurPx = max(uBlur * vEdge, uMinBlur);
   vec3 color;
   if (blurPx < 0.35) {
     color = tap(uv, 0.0);
