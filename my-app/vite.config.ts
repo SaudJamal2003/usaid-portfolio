@@ -31,6 +31,10 @@ function holdBack({ unpublished, mockups }: { unpublished: boolean; mockups: boo
   return {
     name: 'hold-back-unpublished-files',
     apply: 'build',
+    // An unpublished page's module is empty, so none of it reaches a chunk.
+    load(id) {
+      if (!unpublished && id.endsWith('/content/caseStudies/dayframe.ts')) return 'export default null'
+    },
     configResolved(config) {
       outDir = resolve(config.root, config.build.outDir)
     },

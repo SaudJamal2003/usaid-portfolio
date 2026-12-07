@@ -7,7 +7,7 @@
      1. tsc -b                    type-check
      2. vite build                the site, into dist/
      3. vite build --ssr ...      the server renderer, into dist-ssr/
-     4. scripts/prerender.mjs     "/", "/about", "/work" and "/work/shukar-hai" as static HTML
+     4. scripts/prerender.mjs     every page as static HTML, and 404.html
      5. scripts/check-work.mjs    "/work" lists exactly what the home page does */
 
 import { spawnSync } from 'node:child_process'
@@ -16,23 +16,26 @@ import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 
+/* tsc and vite are run as the Node scripts they are, not through npx and a
+   shell: some Windows setups cannot start cmd.exe from Node at all. */
+const TSC = 'node_modules/typescript/bin/tsc'
+const VITE = 'node_modules/vite/bin/vite.js'
+
 const STEPS = [
-  ['tsc', ['-b']],
-  ['vite', ['build']],
-  ['vite', ['build', '--ssr', 'src/entry-server.tsx', '--outDir', 'dist-ssr']],
-  ['node', ['scripts/prerender.mjs']],
-  ['node', ['scripts/check-work.mjs']],
+  [TSC, '-b'],
+  [VITE, 'build'],
+  [VITE, 'build', '--ssr', 'src/entry-server.tsx', '--outDir', 'dist-ssr'],
+  ['scripts/prerender.mjs'],
+  ['scripts/check-work.mjs'],
 ]
 
-for (const [command, args] of STEPS) {
-  console.log(`\n> ${command} ${args.join(' ')}`)
-  // Local binaries (tsc, vite) come from node_modules/.bin through npx;
-  // shell: true lets Windows find the .cmd shims.
-  const bin = command === 'node' ? process.execPath : 'npx'
-  const argv = command === 'node' ? args : ['--no-install', command, ...args]
-  const result = spawnSync(bin, argv, { cwd: root, stdio: 'inherit', shell: command !== 'node' })
+for (const args of STEPS) {
+  const label = args.join(' ').replace(TSC, 'tsc').replace(VITE, 'vite')
+  console.log(`\n> ${label}`)
+  const result = spawnSync(process.execPath, args, { cwd: root, stdio: 'inherit' })
   if (result.status !== 0) {
-    console.error(`\nbuild: "${command} ${args.join(' ')}" failed (exit ${result.status ?? result.signal})`)
+    const why = result.error?.message ?? `exit ${result.status ?? result.signal}`
+    console.error(`\nbuild: "${label}" failed (${why})`)
     process.exit(result.status ?? 1)
   }
 }
