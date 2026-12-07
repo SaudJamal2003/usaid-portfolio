@@ -56,11 +56,21 @@
       html[data-sketch-pending] #root {
         visibility: hidden;
       }
-      /* /work?type=…: the pre-rendered page lists everything, so the grid
-         and footer wait for the filter instead of jumping to it. */
-      html[data-filter-pending] #work .work-fx,
-      html[data-filter-pending] #contact {
-        visibility: hidden;
+      /* /work?type=…: the pre-rendered page lists everything. In one column
+         the other types are simply left out until the filter takes over; in
+         two, where the cards change sides, the grid and footer wait for it. */
+      @media (max-width: 1023.98px) {
+        html[data-filter-pending='websites'] #work li[data-category]:not([data-category='website']),
+        html[data-filter-pending='web-apps'] #work li[data-category]:not([data-category='web-app']),
+        html[data-filter-pending='mobile-apps'] #work li[data-category]:not([data-category='mobile-app']) {
+          display: none;
+        }
+      }
+      @media (min-width: 1024px) {
+        html[data-filter-pending] #work .work-fx,
+        html[data-filter-pending] #contact {
+          visibility: hidden;
+        }
       }
     </style>
     <!-- Mode before first paint (src/mode/mode.ts has the same rule): a
@@ -92,8 +102,9 @@
             delete d.dataset.sketchPending
           }, 8000)
         }
-        if (/^\/work\/?$/.test(location.pathname) && /[?&]type=/.test(location.search)) {
-          d.dataset.filterPending = ''
+        var type = /^\/work\/?$/.test(location.pathname) && /[?&]type=(websites|web-apps|mobile-apps)(&|$)/.exec(location.search)
+        if (type) {
+          d.dataset.filterPending = type[1]
           setTimeout(function () {
             delete d.dataset.filterPending
           }, 8000)

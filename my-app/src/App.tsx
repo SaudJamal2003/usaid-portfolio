@@ -4,12 +4,10 @@ import { headOf } from "./content/pages";
 import { findSnapshotCaseStudy } from "./content/snapshot";
 import { NotFound } from "./pages/NotFound";
 import { setHydrating } from "./lib/hydration";
-import { About } from "./pages/About";
 import { DefaultHome } from "./pages/DefaultHome";
-import { CaseStudy } from "./pages/CaseStudy";
 import { CaseRouteSlot } from "./components/casePage/lazyRoute";
 import { isCasePage } from "./content/caseStudies";
-import { ShukarHai } from "./pages/ShukarHai";
+import { SecondarySlot } from "./pages/lazySecondary";
 import { WorkIndex } from "./pages/WorkIndex";
 import { usePathname, useHash, type EntryState } from "./router";
 import { ModeProvider } from "./mode/ModeProvider";
@@ -96,16 +94,10 @@ function Site() {
 
   const page = !known ? (
     <NotFound />
-  ) : isShukarHai ? (
-    <ShukarHai />
-  ) : caseStudySlug ? (
-    casePage ? (
-      <CaseRouteSlot slug={caseStudySlug} />
-    ) : (
-      <CaseStudy slug={caseStudySlug} />
-    )
-  ) : isAbout ? (
-    <About />
+  ) : casePage ? (
+    <CaseRouteSlot slug={caseStudySlug!} />
+  ) : isAbout || isShukarHai || caseStudySlug ? (
+    <SecondarySlot path={pathname} />
   ) : isWork ? (
     sketch ? <sketch.SketchWork /> : <WorkIndex />
   ) : sketch ? (

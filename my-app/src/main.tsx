@@ -8,6 +8,7 @@ import { loadSketch } from './mode/sketchLoader'
 import { saveMode, systemTone } from './mode/mode'
 import { isCasePage } from './content/caseStudies'
 import { preloadCaseRoute } from './components/casePage/lazyRoute'
+import { preloadSecondary } from './pages/lazySecondary'
 
 /* Lets CSS keep script-only states (hidden-until-hovered UI and the like)
    behind `.js`, so the page reads fully with scripting off. (The inline
@@ -21,11 +22,21 @@ console.log(
   'font-weight: 400',
 )
 
-/* A case study's template is its own chunk (components/casePage/lazyRoute.ts):
-   on its URL, fetch it now, and start the app once it's here. Failing that,
-   the app starts anyway and the template loads lazily. */
+/* The case study template, and About with the older case pages, are their
+   own chunks (components/casePage/lazyRoute.ts, pages/lazySecondary.ts): on
+   one of their URLs, fetch it now, and start the app once it's here. Failing
+   that, the app starts anyway and the page loads lazily. */
 const caseSlug = window.location.pathname.match(/^\/work\/([^/]+)\/?$/)?.[1]
-const caseReady: Promise<unknown> = caseSlug && isCasePage(caseSlug) ? preloadCaseRoute().catch(() => undefined) : Promise.resolve()
+const casePage = caseSlug !== undefined && isCasePage(caseSlug)
+const secondary = !casePage && /^\/(about|work\/[^/]+)\/?$/.test(window.location.pathname)
+const caseReady: Promise<unknown> = (casePage ? preloadCaseRoute() : secondary ? preloadSecondary() : Promise.resolve()).catch(
+  () => undefined,
+)
+
+/* Elsewhere, fetch that chunk once everything else has loaded. */
+if (!secondary) {
+  window.addEventListener('load', () => setTimeout(() => void preloadSecondary().catch(() => undefined), 3000), { once: true })
+}
 
 const container = document.getElementById('root')!
 const prerendered = container.firstElementChild !== null

@@ -80,12 +80,19 @@ const font = (name) => {
 }
 const fontPreload = font('figtree') + font('inter-tight')
 
+/* The stylesheet goes into each page, so nothing holds up the first paint
+   but the HTML itself. */
+const sheet = shell.match(/<link rel="stylesheet"[^>]*href="\/assets\/(index-[\w-]+\.css)"[^>]*>/)
+if (!sheet) throw new Error('dist/index.html has no stylesheet link to inline.')
+const css = await readFile(join(dist, 'assets', sheet[1]), 'utf8')
+const inlined = shell.replace(sheet[0], () => `<style>${css}</style>`)
+
 for (const route of ROUTES) {
   const html = render(route.path)
   if (!html || html.length < 1000) throw new Error(`${route.path} rendered almost nothing (${html.length} chars)`)
   const file = join(dist, route.file)
   await mkdir(dirname(file), { recursive: true })
-  let page = shell.replace('</head>', `${fontPreload}</head>`)
+  let page = inlined.replace('</head>', () => `${fontPreload}</head>`)
   if (route.head) page = route.head(page)
   await writeFile(file, page.replace(EMPTY_ROOT, `<div id="root"${route.mark ?? ''}>${html}</div>`))
   console.log(`prerender: ${route.path} -> dist/${route.file} (${Math.round(html.length / 1024)} KB of markup)`)

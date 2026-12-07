@@ -135,7 +135,7 @@ function Card({ card, index, total, look, previewOn, onFirstScreen, atOnce }: Ca
   // Narrow screens: one column, back in reading order.
   const order: CSSProperties = { order: index }
   return (
-    <li data-project={card.slug} style={order} className={soon ? 'card-soon cursor-default' : undefined}>
+    <li data-project={card.slug} data-category={card.category} style={order} className={soon ? 'card-soon cursor-default' : undefined}>
       {href ? (
         <a href={href} onClick={(e: MouseEvent<HTMLElement>) => handleLinkClick(e, href)} className="group block rounded-[14px]">
           {body}
@@ -155,10 +155,13 @@ export type MasonryProps = {
   /** How many cards are in view as the page opens (/work has the grid at
       the top), loaded at once and first. */
   firstScreen?: number
+  /** Other cards to load the same way: the first of each filter, which
+      opens at the top of its own URL. */
+  lead?: Set<string>
   atOnce?: boolean
 }
 
-export function WorkMasonry({ look = DEFAULT_LOOK, list = caseStudies, firstScreen = 0, atOnce = false }: MasonryProps) {
+export function WorkMasonry({ look = DEFAULT_LOOK, list = caseStudies, firstScreen = 0, lead, atOnce = false }: MasonryProps) {
   const cards = list.map((card, index) => ({ card, index }))
   const previewOn = usePreview()
   const column = (side: 0 | 1) => (
@@ -166,7 +169,7 @@ export function WorkMasonry({ look = DEFAULT_LOOK, list = caseStudies, firstScre
       {cards
         .filter(({ index }) => index % 2 === side)
         .map(({ card, index }) => (
-          <Card key={card.slug} card={card} index={index} look={look} total={list.length} previewOn={previewOn} onFirstScreen={index < firstScreen} atOnce={atOnce} />
+          <Card key={card.slug} card={card} index={index} look={look} total={list.length} previewOn={previewOn} onFirstScreen={index < firstScreen || !!lead?.has(card.slug)} atOnce={atOnce} />
         ))}
     </ul>
   )

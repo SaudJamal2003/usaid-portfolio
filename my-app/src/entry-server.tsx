@@ -5,12 +5,15 @@ import { setServerPath } from './router'
 import { casePages } from './content/caseStudies/registry'
 import { CaseRoute } from './components/casePage/CaseRoute'
 import { setEagerCaseRoute } from './components/casePage/lazyRoute'
+import { Secondary } from './pages/secondary'
+import { setEagerSecondary } from './pages/lazySecondary'
 import { ORIGIN, pageTitle } from './components/casePage/head'
 import { headOf, PAGE_PATHS } from './content/pages'
 
 /* Build-time render for scripts/prerender.mjs: the markup of one route,
    before any browser state (clock, storage, screen) is known. */
 setEagerCaseRoute(CaseRoute)
+setEagerSecondary(Secondary)
 
 export function render(path: string) {
   setServerPath(path)

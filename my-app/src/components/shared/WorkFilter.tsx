@@ -22,6 +22,7 @@ const TIMING: KeyframeAnimationOptions = { duration: 250, easing: 'cubic-bezier(
 
 const inType = (type: Choice) => (type ? caseStudies.filter((card) => card.category === type) : caseStudies)
 const filters = workCategories.filter((category) => inType(category.id).length > 0)
+const leads = new Set(filters.map((category) => inType(category.id)[0].slug))
 
 function readType(): Choice {
   const query = new URLSearchParams(window.location.search).get('type')
@@ -160,7 +161,7 @@ export function WorkFilter({ look = DEFAULT_LOOK, firstScreen }: Pick<MasonryPro
         {changed ? announce(type) : ''}
       </p>
       <div ref={grid} className="relative">
-        <WorkMasonry look={look} list={inType(type)} firstScreen={firstScreen} atOnce={changed} />
+        <WorkMasonry look={look} list={inType(type)} firstScreen={firstScreen} lead={leads} atOnce={changed} />
       </div>
     </>
   )

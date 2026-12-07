@@ -1,6 +1,8 @@
 import { Fragment } from 'react'
 import arrowUp from '../../assets/figma/shukar-stat-arrow.svg'
 import heroMockup from '../../assets/figma/shukar-hero-mockup.webp'
+import heroMockup800 from '../../assets/figma/shukar-hero-mockup-800.webp'
+import heroMockup1200 from '../../assets/figma/shukar-hero-mockup-1200.webp'
 
 const META = [
   { label: 'Role', value: 'UX Designer' },
@@ -102,6 +104,8 @@ export function ShukarHaiIntro() {
 
         <img
           src={heroMockup}
+          srcSet={`${heroMockup800} 800w, ${heroMockup1200} 1200w, ${heroMockup} 2142w`}
+          sizes="(min-width: 1119px) 1071px, calc(100vw - 32px)"
           alt="The redesigned Shukar Hai homepage shown on a laptop, with the Dawat-in-a-box donation panel open"
           className="h-auto w-full"
           width={1071}
