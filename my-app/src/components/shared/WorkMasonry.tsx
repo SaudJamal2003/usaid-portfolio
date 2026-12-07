@@ -68,7 +68,9 @@ function usePreview() {
   )
 }
 
-function Card({ card, index, look, previewOn }: { card: CaseStudyCard; index: number; look: MasonryLook; previewOn: boolean }) {
+type CardProps = { card: CaseStudyCard; index: number; look: MasonryLook; previewOn: boolean; onFirstScreen: boolean }
+
+function Card({ card, index, look, previewOn, onFirstScreen }: CardProps) {
   const preview = previewOn && card.status === 'coming-soon' && !!card.preview
   const soon = card.status === 'coming-soon' && !preview
   const [w, h] = card.mockRatio ?? [16, 11]
@@ -89,7 +91,8 @@ function Card({ card, index, look, previewOn }: { card: CaseStudyCard; index: nu
               alt={cover.alt}
               width={cover.width}
               height={cover.height}
-              loading={index === 0 ? 'eager' : 'lazy'}
+              loading={index === 0 || onFirstScreen ? 'eager' : 'lazy'}
+              fetchPriority={onFirstScreen ? 'high' : undefined}
               decoding="async"
               className={`block h-auto w-full object-cover ${preview ? 'transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100' : ''}`}
             />
@@ -135,7 +138,9 @@ function Card({ card, index, look, previewOn }: { card: CaseStudyCard; index: nu
   )
 }
 
-export function WorkMasonry({ look = DEFAULT_LOOK }: { look?: MasonryLook }) {
+/** firstScreen: how many cards are in view as the page opens (/work has the
+    grid at the top), loaded at once and first. */
+export function WorkMasonry({ look = DEFAULT_LOOK, firstScreen = 0 }: { look?: MasonryLook; firstScreen?: number }) {
   const cards = caseStudies.map((card, index) => ({ card, index }))
   const previewOn = usePreview()
   const column = (side: 0 | 1) => (
@@ -143,7 +148,7 @@ export function WorkMasonry({ look = DEFAULT_LOOK }: { look?: MasonryLook }) {
       {cards
         .filter(({ index }) => index % 2 === side)
         .map(({ card, index }) => (
-          <Card key={card.slug} card={card} index={index} look={look} previewOn={previewOn} />
+          <Card key={card.slug} card={card} index={index} look={look} previewOn={previewOn} onFirstScreen={index < firstScreen} />
         ))}
     </ul>
   )

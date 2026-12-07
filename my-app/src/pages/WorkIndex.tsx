@@ -18,7 +18,7 @@ export function WorkIndex({ look }: { look?: MasonryLook }) {
       <div className="bg-bg font-sans text-ink antialiased">
         <PageHeader />
         <main id="main" tabIndex={-1} className="outline-none">
-          <Work look={look} headingAs="h1" />
+          <Work look={look} headingAs="h1" firstScreen={2} />
         </main>
       </div>
       <PageFooter />
