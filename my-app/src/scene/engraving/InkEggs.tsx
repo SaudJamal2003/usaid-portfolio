@@ -190,7 +190,7 @@ function Pole({ x, y, top }: { x: number; y: number; top: number }) {
   const fins = Array.from({ length: 6 }, (_, k) => `M${x + 15 + k * 6} ${top + 154}V${top + 210}`).join('')
   return (
     <g {...LINE}>
-      <rect x={x - 5} y={top} width={10} height={y - top} style={PAPER} stroke="none" />
+      <rect x={x - 5} y={top} width={10} height={Math.max(0, y - top)} style={PAPER} stroke="none" />
       <path d={`M${x - 5} ${top}V${y}M${x + 5} ${top}V${y}M${x - 5} ${top}Q${x} ${top - 6} ${x + 5} ${top}`} strokeWidth={1.8} />
       <path d={hatch} strokeWidth={0.7} />
       {arms.map((ay) => (

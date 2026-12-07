@@ -35,7 +35,7 @@ export function Hero() {
             <HeroNote
               notes={NOTES}
               index={index}
-              className="absolute bottom-[calc(100%+12px)] right-[calc(50%+78px)] origin-bottom-right scale-[0.8] text-left lg:bottom-[calc(100%+28px)] lg:right-[calc(50%+104px)] lg:scale-100"
+              className="absolute bottom-[calc(100%+12px)] right-[calc(50%+78px)] origin-bottom-right scale-[0.8] text-left lg:bottom-[calc(100%+28px)] lg:right-[calc(50%+104px)] max-[374px]:right-[calc(50%+58px)] max-[374px]:scale-[0.6] lg:scale-100"
             />
           }
         />

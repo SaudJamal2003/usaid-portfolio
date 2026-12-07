@@ -107,7 +107,7 @@ export function EggButton({ id, label, hit, ms, onPlay, onEnd, className = '', c
       {typeof area === 'string' ? (
         <path d={area} fill="transparent" />
       ) : (
-        <rect x={area[0]} y={area[1]} width={area[2]} height={area[3]} fill="transparent" />
+        <rect x={area[0]} y={area[1]} width={area[2]} height={Math.max(0, area[3])} fill="transparent" />
       )}
       <g className="egg-art">{children}</g>
     </g>

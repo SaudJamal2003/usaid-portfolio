@@ -151,7 +151,7 @@ export function WorkFilter({ look = DEFAULT_LOOK, firstScreen }: Pick<MasonryPro
             type="button"
             aria-pressed={id === type}
             onClick={() => choose(id)}
-            className={`inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap px-4 leading-5 transition-colors motion-reduce:transition-none ${look.tabClass} ${id === type ? look.tabOnClass : look.tabOffClass}`}
+            className={`relative after:absolute after:inset-x-0 after:-inset-y-0.5 after:content-[''] inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap px-4 leading-5 transition-colors motion-reduce:transition-none ${look.tabClass} ${id === type ? look.tabOnClass : look.tabOffClass}`}
           >
             {label} <span className="text-[12px] tabular-nums">{inType(id).length}</span>
           </button>

@@ -75,9 +75,12 @@ function usePrefersReducedMotion() {
 
 /* The stage is scaled to 0.42 on phones, which would leave these circles as
    19px targets. The pseudo-element widens the tap area without touching the
-   layout or the look; the x-inset stays inside the 15px gap so the two arrows
+   layout or the look; the inner side stays inside the 15px gap so the two arrows
    can never claim the same tap. */
-const ARROW_HIT = "relative before:absolute before:-inset-y-[22px] before:-inset-x-[7px] before:content-['']"
+const ARROW_HIT = "relative before:absolute before:-inset-y-[30px] before:content-['']"
+/* Each arrow's tap area grows away from its neighbour. */
+const HIT_LEFT = 'before:-left-[52px] before:-right-[7px]'
+const HIT_RIGHT = 'before:-left-[7px] before:-right-[52px]'
 
 function Chevron({ back }: { back?: boolean }) {
   return (
@@ -293,7 +296,7 @@ export function Mentors() {
                   type="button"
                   onClick={() => go(-1)}
                   aria-label="Previous mentor"
-                  className={`flex size-[46px] items-center justify-center rounded-full border border-hairline bg-surface text-ink ${ARROW_HIT}`}
+                  className={`flex size-[46px] items-center justify-center rounded-full border border-hairline bg-surface text-ink ${ARROW_HIT} ${HIT_LEFT}`}
                 >
                   <Chevron back />
                 </button>
@@ -301,7 +304,7 @@ export function Mentors() {
                   type="button"
                   onClick={() => go(1)}
                   aria-label="Next mentor"
-                  className={`flex size-[46px] items-center justify-center rounded-full bg-accent text-on-accent ${ARROW_HIT}`}
+                  className={`flex size-[46px] items-center justify-center rounded-full bg-accent text-on-accent ${ARROW_HIT} ${HIT_RIGHT}`}
                 >
                   <Chevron />
                 </button>

@@ -77,7 +77,7 @@ function ChatAvatar({ id, name, show = true }: { id: string; name: string; show?
 }
 
 function Pill({ href, live }: { href: string; live: boolean }) {
-  const cls = 'rec-pill inline-flex min-h-9 items-center gap-1.5 rounded-[12px] bg-raised px-3 text-[14px] font-medium leading-5 text-ink shadow-[var(--shadow-soft)]'
+  const cls = "rec-pill relative after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''] inline-flex min-h-9 items-center gap-1.5 rounded-[12px] bg-raised px-3 text-[14px] font-medium leading-5 text-ink shadow-[var(--shadow-soft)]"
   const body = (
     <>
       Full recommendation on LinkedIn
@@ -285,7 +285,7 @@ export function Recommendations() {
                   aria-pressed={i === active}
                   aria-label={`Ask ${t.name}`}
                   onClick={() => choose(i)}
-                  className={`rec-chip inline-flex h-10 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-[14px] font-medium leading-5 transition-colors motion-reduce:transition-none ${
+                  className={`rec-chip relative after:absolute after:inset-x-0 after:-inset-y-0.5 after:content-[''] inline-flex h-10 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-[14px] font-medium leading-5 transition-colors motion-reduce:transition-none ${
                     i === active ? 'bg-ink text-bg' : 'bg-raised text-ink hover:bg-raised-strong'
                   }`}
                 >

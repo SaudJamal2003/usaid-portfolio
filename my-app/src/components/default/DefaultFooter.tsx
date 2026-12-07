@@ -26,7 +26,7 @@ const go = (href: string) => (e: MouseEvent<HTMLElement>) => handleLinkClick(e, 
 
 const CELL = 'flex flex-col gap-4 rounded-[24px] bg-raised p-5 sm:p-6'
 const LABEL = 'flex items-center gap-2 text-[16px] leading-6 text-ink-2'
-const LINK = 'rounded-[4px] text-[16px] font-medium leading-6 text-ink underline-offset-4 hover:underline'
+const LINK = "relative after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] rounded-[4px] text-[16px] font-medium leading-6 text-ink underline-offset-4 hover:underline"
 
 /** LinkedIn's "in" mark. */
 function LinkedInMark() {
@@ -73,8 +73,10 @@ function CopyEmail() {
         onClick={() => void copy()}
         className="group inline-flex min-h-12 max-w-full items-center justify-between gap-3 self-start rounded-[16px] bg-surface px-4 py-2 text-left shadow-[var(--shadow-soft)] transition-colors hover:bg-raised-strong motion-reduce:transition-none"
       >
-        <span className="break-all font-display text-[clamp(18px,2vw,22px)] font-medium leading-7 tracking-[-0.02em] text-ink">
-          {person.email}
+        <span className="[overflow-wrap:anywhere] font-display text-[clamp(18px,2vw,22px)] font-medium leading-7 tracking-[-0.02em] text-ink">
+          {/* A narrow screen breaks the address before the @, not inside it. */}
+          {person.email.split('@')[0]}
+          <wbr />@{person.email.split('@')[1]}
         </span>
         <span className="sr-only">, copy</span>
         {copied ? (

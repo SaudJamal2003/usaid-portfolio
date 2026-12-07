@@ -30,7 +30,7 @@ export function HeroNote({ notes, index, className = '' }: HeroNoteProps) {
         data-egg="note"
         aria-label={`Usaid's note says "${all[shown]}". Rewrite it`}
         onClick={() => setRewrite((r) => (r === null ? 0 : (r + 1) % REWRITES.length))}
-        className="pointer-events-auto grid -rotate-6 cursor-pointer rounded-[8px] text-left"
+        className="pointer-events-auto relative before:absolute before:inset-x-0 before:-inset-y-6 before:content-[''] grid -rotate-6 cursor-pointer rounded-[8px] text-left"
       >
         {all.map((note, i) => (
           <span
