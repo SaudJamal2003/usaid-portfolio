@@ -862,22 +862,6 @@
   mask: url("/home/recommendations/doodles.png") 0 0 / 192px 192px repeat;
 }
 
-/* The pixel avatars' placeholder figures (shared/Avatar.tsx), from
-   tokens: the strong raised ground, a peach face, hair and eyes in the
-   ink that sits on the accent, an accent or ink-2 shirt. In dark the peach
-   token is a faint wash, so the face mixes the accent into the (light)
-   dark-mode ink instead, keeping it light. Sketch redraws them in ink
-   (sketch.css). */
-.pixel-avatar {
-  --av-bg: var(--raised-strong);
-  --av-face: var(--peach);
-  --av-hair: var(--on-accent);
-  --av-shirt: var(--accent);
-  --av-shirt-alt: var(--ink-2);
-}
-:root[data-theme="dark"] .pixel-avatar {
-  --av-face: color-mix(in oklab, var(--accent) 40%, var(--ink));
-}
 
 @keyframes rec-pop {
   from {

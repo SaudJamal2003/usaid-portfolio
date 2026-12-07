@@ -2194,14 +2194,6 @@
   border-width: 1.75px;
   border-radius: 16px 20px 6px 18px / 20px 16px 5px 18px;
 }
-:root[data-mode="sketch"] .pixel-avatar {
-  --av-bg: var(--surface);
-  --av-face: var(--bg);
-  --av-hair: var(--ink-line);
-  --av-shirt: var(--ink-line);
-  --av-shirt-alt: var(--ink-line-pale);
-  box-shadow: 0 0 0 1px var(--ink-line);
-}
 :root[data-mode="sketch"] .rec-typing-dot {
   background: var(--ink-line);
 }
@@ -2215,12 +2207,9 @@
   border-radius: 13px 9px 12px 10px / 10px 13px 9px 12px;
   font-size: 16px;
 }
-:root[data-mode="sketch"] .rec-tip {
-  background: var(--ink-line);
-  color: var(--bg);
-  font-size: 14px;
+:root[data-mode="sketch"] .rec-chip:hover {
+  background: var(--raised-strong);
 }
-:root[data-mode="sketch"] .rec-chip:hover,
 :root[data-mode="sketch"] .rec-pill:hover {
   background: var(--surface);
 }

@@ -28,14 +28,14 @@ import { SECTION_BODY, SectionHeading } from '../shared/SectionHeading'
    doodles (scripts/rec-wallpaper.mjs; colours from tokens in index.css,
    .rec-wallpaper; sketch.css swaps in the ink doodles). Nothing in the
    chat is outlined: soft filled surfaces and a subtle shadow. The "Ask"
-   chips are avatars only (shared/Avatar.tsx), the name in a tooltip on
-   hover and focus and in the button's label. */
+   chips are soft pills, the person's photo (shared/Avatar.tsx) and first
+   name, with the full name in the button's label. */
 
 /** Play Talha's thread when the card first scrolls into view. false: wait for a chip. */
 export const AUTOPLAY_FIRST = true
 
-/** Usaid, on the sent side: his portrait, dithered (scripts/pixel-avatar.mjs). */
-const ME = { id: 'usaid', photo: '/avatars/usaid.webp' }
+/** Usaid, on the sent side. */
+const ME = { id: 'usaid', name: 'Usaid Ahmed' }
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const utc = (iso: string) => new Date(`${iso}T00:00:00Z`)
@@ -72,8 +72,8 @@ const PILL_AFTER = 500
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** A chat avatar, or the space for one, so bubbles keep their column. */
-function ChatAvatar({ id, photo, show = true }: { id: string; photo?: string; show?: boolean }) {
-  return show ? <Avatar id={id} photo={photo} size={28} className="rec-avatar" /> : <span className="size-7 shrink-0" />
+function ChatAvatar({ id, name, show = true }: { id: string; name: string; show?: boolean }) {
+  return show ? <Avatar id={id} name={name} size={36} /> : <span className="size-9 shrink-0" />
 }
 
 function Pill({ href, live }: { href: string; live: boolean }) {
@@ -107,7 +107,7 @@ function Rows({ person, shown, typing, animate, live }: { person: Testimonial; s
     const next = visible[i + 1]
     if (item.kind === 'delivered') {
       rows.push(
-        <p key={i} aria-hidden="true" className={`rec-delivered -mt-1 mr-9 text-right text-[12px] leading-4 text-ink-3 ${pop}`}>
+        <p key={i} aria-hidden="true" className={`rec-delivered mt-1 mr-11 text-right text-[12px] leading-4 text-ink-3 ${pop}`}>
           Delivered
         </p>,
       )
@@ -128,13 +128,13 @@ function Rows({ person, shown, typing, animate, live }: { person: Testimonial; s
     const showAvatar = mine ? lastOfGroup : lastOfGroup && !(typing && i === visible.length - 1)
     rows.push(
       <div key={i} aria-hidden="true" className={`flex items-end gap-2 ${mine ? 'justify-end' : ''} ${i === 0 ? '' : newGroup ? 'mt-4' : 'mt-1.5'}`}>
-        {!mine && <ChatAvatar id={person.id} show={showAvatar} />}
+        {!mine && <ChatAvatar id={person.id} name={person.name} show={showAvatar} />}
         <p
           className={`${mine ? 'rec-out origin-bottom-right rounded-[18px] rounded-br-[6px] bg-accent text-on-accent' : 'rec-in origin-bottom-left rounded-[18px] rounded-bl-[6px] bg-raised text-ink'} max-w-[78%] px-3.5 py-2 text-[15px] leading-[1.45] ${pop}`}
         >
           {item.text}
         </p>
-        {mine && <ChatAvatar id={ME.id} photo={ME.photo} show={showAvatar} />}
+        {mine && <ChatAvatar id={ME.id} name={ME.name} show={showAvatar} />}
       </div>,
     )
   })
@@ -142,7 +142,7 @@ function Rows({ person, shown, typing, animate, live }: { person: Testimonial; s
     const last = visible[visible.length - 1]
     rows.push(
       <div key="typing" aria-hidden="true" className={`flex items-end gap-2 ${last && 'text' in last && last.kind === 'them' ? 'mt-1.5' : 'mt-4'} ${pop}`}>
-        <ChatAvatar id={person.id} />
+        <ChatAvatar id={person.id} name={person.name} />
         <span className="rec-in rec-typing flex h-9 items-center gap-1 rounded-[18px] rounded-bl-[6px] bg-raised px-3.5">
           {[0, 1, 2].map((dot) => (
             <span key={dot} className="rec-typing-dot size-[6px] rounded-full bg-ink-3" style={{ animationDelay: `${dot * 0.15}s` }} />
@@ -274,7 +274,7 @@ export function Recommendations() {
               </div>
             </div>
 
-            <div className="rec-ask flex items-center gap-2.5 px-4 pb-4 pt-1">
+            <div className="rec-ask flex flex-wrap items-center gap-2 px-4 pb-4 pt-1">
               <span aria-hidden="true" className="mr-1 text-[14px] font-medium leading-5 text-ink-2">
                 Ask
               </span>
@@ -285,17 +285,12 @@ export function Recommendations() {
                   aria-pressed={i === active}
                   aria-label={`Ask ${t.name}`}
                   onClick={() => choose(i)}
-                  className={`rec-chip group relative grid size-10 place-items-center rounded-full shadow-[var(--shadow-soft)] transition-colors ${
-                    i === active ? 'bg-ink' : 'bg-raised hover:bg-raised-strong'
+                  className={`rec-chip inline-flex h-10 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-[14px] font-medium leading-5 transition-colors motion-reduce:transition-none ${
+                    i === active ? 'bg-ink text-bg' : 'bg-raised text-ink hover:bg-raised-strong'
                   }`}
                 >
-                  <Avatar id={t.id} size={32} />
-                  <span
-                    aria-hidden="true"
-                    className="rec-tip pointer-events-none absolute bottom-[calc(100%+8px)] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[8px] bg-ink px-2 py-1 text-[12px] font-medium leading-4 text-bg opacity-0 shadow-[var(--shadow-soft)] transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
-                  >
-                    {t.name}
-                  </span>
+                  <Avatar id={t.id} name={t.name} size={32} />
+                  {t.name.split(' ')[0]}
                 </button>
               ))}
             </div>
