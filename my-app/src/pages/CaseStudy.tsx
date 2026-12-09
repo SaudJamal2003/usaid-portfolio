@@ -3,6 +3,7 @@ import { PageFooter, PageHeader } from '../mode/chrome'
 import { SkyStrip } from '../scene/SkyStrip'
 import { findSnapshotCaseStudy } from '../content/snapshot'
 import { ActionLink } from '../components/shared/ActionLink'
+import { ReadingProgress } from '../components/shared/ReadingProgress'
 
 /**
  * A case study authored as content blocks, from
@@ -19,6 +20,7 @@ export function CaseStudy({ slug }: { slug: string }) {
       <div className="mx-auto w-full max-w-[1440px] overflow-x-clip bg-bg font-sans text-ink antialiased">
         <SkyStrip />
         <PageHeader />
+        {caseStudy && <ReadingProgress />}
 
         <main id="main" tabIndex={-1} className="pt-24 outline-none">
           {caseStudy && caseStudy.category === 'APP' && (

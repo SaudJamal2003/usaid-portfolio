@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { addFrameTask } from '../../../lib/frameLoop'
+import { onScrollFrame } from '../../../lib/scrollEffects'
 import { useMode } from '../../../mode/context'
 import { useTools } from '../../../tools/context'
 import { COLS, ROWS, SCENES, scene, type Grid } from './scenes'
@@ -29,7 +30,10 @@ import { weatherOver } from './weather'
    (./weather.ts).
 
    ?scene=seafront (meadow, seafront, rooftops, monsoon) picks the first
-   scene. */
+   scene.
+
+   As the page scrolls the band drifts up a little further than the page,
+   24px at most. */
 
 const CELL = 5
 /** Below this width the scenes put their sun where a phone can see it. */
@@ -155,6 +159,15 @@ export function PixelBand() {
   const ref = useRef<HTMLCanvasElement>(null)
   /** The scene on show, kept when the theme changes. */
   const current = useRef<number | null>(null)
+  const band = useRef<HTMLDivElement>(null)
+
+  useEffect(
+    () =>
+      onScrollFrame(() => {
+        if (band.current) band.current.style.transform = `translateY(${-Math.min(24, window.scrollY * 0.08)}px)`
+      }),
+    [],
+  )
 
   useEffect(() => {
     const canvas = ref.current
@@ -256,7 +269,7 @@ export function PixelBand() {
   }, [night, weather])
 
   return (
-    <div aria-hidden="true" className="pixel-band">
+    <div ref={band} aria-hidden="true" className="pixel-band">
       <canvas ref={ref} className="block size-full" />
     </div>
   )

@@ -16,6 +16,9 @@
      data-fx          the box the picture fills, with its <img> inside
      data-fx-frame    the card's frame, faded out as the card bends
      data-fx-above    chips and pills, kept over the canvas
+   A card with a hover video (data-video-on, shared/CardVideo.tsx) is told
+   when it is not flat (data-video-bent and a "cardbend" event). Hovered and
+   only a little into the lens, it eases flat so its video can play.
 
    Loaded by shared/WorkGrid.tsx after the load event, in its own chunk. */
 import { Mesh, Plane, Program, Renderer, Texture, Transform } from 'ogl'
@@ -128,6 +131,9 @@ const MAX_TEXTURE = 1200
 const MARGIN = 160
 /** The image's brightness under the "coming soon" hover (as index.css). */
 const HOVER_DIM = 0.92
+/** How far into the lens (0 to 1) a hovered card may be and still be eased
+    flat for its video; further in, it bends and shows its still. */
+const VIDEO_NEAR = 0.2
 
 type Item = {
   box: HTMLElement
@@ -141,6 +147,8 @@ type Item = {
   uploaded: boolean
   live: boolean
   dim: number
+  /** 0 as scrolled, 1 held flat under its video. */
+  flat: number
 }
 
 /** A card image's texture. Kept by image, not by card, so a card rebuilt by
@@ -236,7 +244,15 @@ export function startBend(root: HTMLElement): () => void {
     if (onScreen) task.wake()
   }
 
+  function setBent(card: HTMLElement, bent: boolean) {
+    if ((card.dataset.videoBent !== undefined) === bent) return
+    if (bent) card.dataset.videoBent = ''
+    else delete card.dataset.videoBent
+    card.dispatchEvent(new Event('cardbend'))
+  }
+
   function release(item: Item) {
+    setBent(item.card, false)
     delete item.box.dataset.fxLive
     item.frame?.removeAttribute('data-fx-bent')
     for (const el of item.above) el.style.translate = ''
@@ -311,6 +327,7 @@ export function startBend(root: HTMLElement): () => void {
         uploaded: false,
         live: false,
         dim: 1,
+        flat: 0,
       }
       if (picture.ready) attach(item, picture)
       items.push(item)
@@ -387,8 +404,19 @@ export function startBend(root: HTMLElement): () => void {
 
       // A card with keyboard focus lies flat wherever it is.
       const focused = item.card.matches(':focus-visible') || !!item.card.querySelector(':focus-visible')
-      const k = focused ? 0 : strength
-      const hover = item.card.classList.contains('card-soon') && item.card.matches(':hover') && window.matchMedia('(hover: hover)').matches
+      let k = focused ? 0 : strength
+      const video = item.card.dataset.videoOn !== undefined
+      if (video) {
+        const raw = Math.max(into(box.top, viewH).s, into(box.bottom, viewH).s) ** BEND.easing
+        const near = raw < VIDEO_NEAR
+        const want = near && item.card.matches(':hover') ? 1 : 0
+        item.flat += (want - item.flat) * 0.25
+        if (Math.abs(want - item.flat) < 0.02) item.flat = want
+        else dimming = true
+        k *= 1 - item.flat
+        if (tested) setBent(item.card, !near || raw * k > 0.002)
+      }
+      const hover = !video && item.card.classList.contains('card-soon') && item.card.matches(':hover') && window.matchMedia('(hover: hover)').matches
       const target = hover ? HOVER_DIM : 1
       item.dim += (target - item.dim) * 0.25
       if (Math.abs(target - item.dim) < 0.003) item.dim = target
@@ -407,7 +435,8 @@ export function startBend(root: HTMLElement): () => void {
       u.uDim.value = item.dim
       // A filter slides and fades cards (WorkFilter.tsx): follow them.
       const moving = item.card.getAnimations().length > 0
-      u.uAlpha.value = moving ? Number(getComputedStyle(item.card).opacity) : 1
+      // Nor drawn before it has been revealed (lib/scrollEffects).
+      u.uAlpha.value = item.card.dataset.reveal ? 0 : moving ? Number(getComputedStyle(item.card).opacity) : 1
       if (moving) dimming = true
       const radius = parseFloat(getComputedStyle(item.box).borderTopLeftRadius) || (item.frame ? parseFloat(getComputedStyle(item.frame).borderTopLeftRadius) : 0)
       u.uRadius.value = radius
@@ -505,7 +534,7 @@ export function startBend(root: HTMLElement): () => void {
       if (tested && onScreen && !document.hidden) frame(performance.now())
     }
   })
-  changed.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['src', 'srcset'] })
+  changed.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['src', 'srcset', 'data-reveal'] })
   const themed = new MutationObserver(wake)
   themed.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-mode'] })
   cleanups.push(

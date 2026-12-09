@@ -2094,6 +2094,17 @@
   background: var(--bg);
   color: var(--ink-line);
 }
+/* The rule and impact cards take a hand-drawn edge; the pixel reaction is
+   printed in greys on the paper. */
+:root[data-mode="sketch"] .cs-card {
+  border: 1.5px solid var(--ink-line);
+  border-radius: 20px 14px 18px 16px / 16px 19px 14px 20px;
+  background: var(--bg);
+}
+:root[data-mode="sketch"] .cs-reaction img {
+  filter: grayscale(1) contrast(1.15);
+  mix-blend-mode: multiply;
+}
 
 /* ---- The footer's window in ink (default/FooterWindow) -------------------
    The night seafront as ink marks on paper, a mask coloured with the ink

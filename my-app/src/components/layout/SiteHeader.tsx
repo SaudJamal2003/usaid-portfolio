@@ -1,5 +1,6 @@
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type RefObject } from 'react'
 import { Menu, X } from 'lucide-react'
+import { resume } from '../../content/site'
 import { ChromeContext } from '../../mode/chromeContext'
 import { ModeSwitch } from '../../mode/ModeSwitch'
 import { handleLinkClick, usePathname } from '../../router'
@@ -10,7 +11,7 @@ import { SignatureMark } from './SignatureMark'
 
 /* The one menu: a floating bar at the top of the screen, the same in every
    mode. In order: the signature (home), Work and About (a dot under the
-   current page), the three-way mode switch (sun, moon, pencil), the tools
+   current page), Resume (the PDF, in a new tab), the three-way mode switch (sun, moon, pencil), the tools
    (the weather with its name, Inspect, Critique, the keyboard shortcuts),
    sketch's egg tracker, and Contact as the primary button. Its surface is
    solid (white, or paper in sketch) so it reads over any scene; the look
@@ -19,7 +20,7 @@ import { SignatureMark } from './SignatureMark'
    - 1024px and up: everything in the bar.
    - 768 to 1024: the tools fold into one Tools menu.
    - Phones: the signature, the mode switch and a menu button, which opens
-     a sheet under the bar with Work, About, Contact and the tools
+     a sheet under the bar with Work, About, Resume, Contact and the tools
      (useSheet: focus moves in and stays in; Escape or a tap outside
      closes it).
 
@@ -32,10 +33,14 @@ import { SignatureMark } from './SignatureMark'
    First in the page, a skip link to the page's <main id="main">, shown
    when it has keyboard focus. */
 
-const LINKS = [
-  { href: '/work', label: 'Work', current: (path: string) => path === '/work' || path.startsWith('/work/') },
-  { href: '/about', label: 'About', current: (path: string) => path === '/about' },
+const LINKS: { href: string; label: string; newTab?: boolean; current: (path: string) => boolean }[] = [
+  { href: '/work', label: 'Work', current: (path) => path === '/work' || path.startsWith('/work/') },
+  { href: '/about', label: 'About', current: (path) => path === '/about' },
+  ...(resume ? [{ href: resume.href, label: 'Resume', newTab: true, current: () => false }] : []),
 ]
+
+const newTab = (on: boolean | undefined) => (on ? { target: '_blank', rel: 'noopener' } : {})
+const NEW_TAB_NOTE = <span className="sr-only"> (PDF, opens in a new tab)</span>
 
 /** Scrolled far enough for the compact bar. */
 const COMPACT_AFTER = 80
@@ -132,10 +137,12 @@ export function SiteHeader({ overScene = false }: { overScene?: boolean }) {
                     <a
                       href={link.href}
                       onClick={go(link.href)}
+                      {...newTab(link.newTab)}
                       aria-current={current ? 'page' : undefined}
-                      className="relative flex h-11 items-center rounded-full px-3.5 text-[16px] font-semibold text-ink-2 transition-colors duration-[var(--duration-hover)] hover:text-ink aria-[current=page]:text-ink"
+                      className="relative flex h-11 items-center rounded-full px-2.5 text-[16px] font-semibold text-ink-2 transition-colors duration-[var(--duration-hover)] hover:text-ink aria-[current=page]:text-ink lg:px-3.5"
                     >
                       {link.label}
+                      {link.newTab && NEW_TAB_NOTE}
                       {current && <span aria-hidden="true" className="absolute bottom-0.5 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-[var(--chrome-mark)]" />}
                     </a>
                   </li>
@@ -190,6 +197,7 @@ export function SiteHeader({ overScene = false }: { overScene?: boolean }) {
           <div
             ref={sheet}
             id="site-menu"
+            data-lenis-prevent=""
             className="fixed inset-x-3 top-[calc(12px+env(safe-area-inset-top)+70px)] z-[var(--z-header)] max-h-[calc(100svh-100px)] overflow-y-auto overscroll-contain rounded-[24px] border border-[var(--chrome-line)] bg-surface p-3 text-ink shadow-[var(--chrome-shadow)] md:hidden"
           >
             <nav aria-label="Main">
@@ -201,13 +209,15 @@ export function SiteHeader({ overScene = false }: { overScene?: boolean }) {
                       <a
                         href={link.href}
                         onClick={(e) => {
-                          close()
                           handleLinkClick(e, link.href)
+                          close()
                         }}
+                        {...newTab(link.newTab)}
                         aria-current={current ? 'page' : undefined}
                         className="flex h-14 items-center gap-3 rounded-[14px] px-4 text-[20px] font-semibold text-ink-2 hover:bg-raised aria-[current=page]:text-ink"
                       >
                         {link.label}
+                        {link.newTab && NEW_TAB_NOTE}
                         {current && <span aria-hidden="true" className="size-1.5 rounded-full bg-[var(--chrome-mark)]" />}
                       </a>
                     </li>

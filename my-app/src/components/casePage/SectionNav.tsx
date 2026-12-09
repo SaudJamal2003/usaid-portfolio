@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { letter, SECTION_LABEL, type SectionId } from './sections'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { letter, type SectionId } from './sections'
 
 /* A case study's sections, numbered, with the solution's parts under "The
    solution", lettered as on the page (a, b, c ...). From 1280px: a list
@@ -11,6 +11,7 @@ import { letter, SECTION_LABEL, type SectionId } from './sections'
 const number = (i: number) => String(i + 1).padStart(2, '0')
 
 type Part = { id: string; title: string }
+type Item = { id: SectionId; label: string }
 
 function useCurrent(ids: SectionId[]) {
   const [current, setCurrent] = useState<SectionId | null>(null)
@@ -38,12 +39,15 @@ function useCurrent(ids: SectionId[]) {
   return current
 }
 
-export function SectionNav({ ids, solutions = [] }: { ids: SectionId[]; solutions?: Part[] }) {
+export function SectionNav({ items, solutions = [] }: { items: Item[]; solutions?: Part[] }) {
+  // One list for as long as the sections are the same, so the spy is set up once.
+  const key = items.map((item) => item.id).join(' ')
+  const ids = useMemo(() => key.split(' ') as SectionId[], [key])
   const current = useCurrent(ids)
   return (
     <nav aria-label="Sections" className="sticky top-28 hidden xl:block">
       <ol className="flex flex-col gap-1">
-        {ids.map((id, i) => (
+        {items.map(({ id, label }, i) => (
           <li key={id}>
             <a
               href={`#${id}`}
@@ -51,7 +55,7 @@ export function SectionNav({ ids, solutions = [] }: { ids: SectionId[]; solution
               className="flex gap-3 rounded-[8px] py-1 text-[14px] leading-5 text-ink-2 hover:text-ink aria-[current]:text-accent-text"
             >
               <span className="tabular-nums">{number(i)}</span>
-              <span>{SECTION_LABEL[id]}</span>
+              <span>{label}</span>
             </a>
             {id === 'solution' && solutions.length > 0 && (
               <ol className="mb-1 ms-[29px] flex flex-col">
@@ -74,7 +78,7 @@ export function SectionNav({ ids, solutions = [] }: { ids: SectionId[]; solution
   )
 }
 
-export function JumpMenu({ ids, solutions = [] }: { ids: SectionId[]; solutions?: Part[] }) {
+export function JumpMenu({ items, solutions = [] }: { items: Item[]; solutions?: Part[] }) {
   const menu = useRef<HTMLDetailsElement>(null)
   const close = () => {
     if (menu.current) menu.current.open = false
@@ -89,11 +93,11 @@ export function JumpMenu({ ids, solutions = [] }: { ids: SectionId[]; solutions?
       </summary>
       <nav aria-label="Sections">
         <ol className="mt-3 flex flex-col rounded-[12px] border border-hairline bg-surface p-2">
-          {ids.map((id, i) => (
+          {items.map(({ id, label }, i) => (
             <li key={id}>
               <a href={`#${id}`} onClick={close} className="flex min-h-11 items-center gap-3 rounded-[8px] px-3 text-[15px] text-ink hover:bg-raised">
                 <span className="tabular-nums text-ink-2">{number(i)}</span>
-                {SECTION_LABEL[id]}
+                {label}
               </a>
               {id === 'solution' && solutions.length > 0 && (
                 <ol className="ms-[34px] flex flex-col">

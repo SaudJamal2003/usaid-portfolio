@@ -1,5 +1,5 @@
 import { createElement } from 'react'
-import { caseStudies, TF_MOCKUPS } from '../../content/site'
+import { caseStudies, ORO_MOCKUPS, TF_MOCKUPS } from '../../content/site'
 import type { LookCover, MasonryLook } from '../shared/masonryLook'
 import { InkCaseFrame } from './InkCaseFrame'
 
@@ -8,11 +8,12 @@ import { InkCaseFrame } from './InkCaseFrame'
    outlined in ink on paper, all in the sketch serif. Each card's image is
    its sky drawn in ink (scripts/card-skies.mjs --sketch:
    public/work/<slug>/sketch*.webp), Dayframe's and Shukar Hai's screens on
-   theirs. Only this file names those images, and it is in the sketch chunk
+   theirs (Talent Forge's and Oro's where their flags allow). Only this file names those images, and it is in the sketch chunk
    only, so the default modes never request them. */
 
 const sketchCover = (slug: string, alt?: string): LookCover => {
-  const name = slug === 'talent-forge' && TF_MOCKUPS ? 'mockups-sketch' : 'sketch'
+  const screens = (slug === 'talent-forge' && TF_MOCKUPS) || (slug === 'oro-patient' && ORO_MOCKUPS)
+  const name = screens ? 'mockups-sketch' : 'sketch'
   return {
     src: `/work/${slug}/${name}-1200.webp`,
     alt,
@@ -37,6 +38,7 @@ export const INK_LOOK: MasonryLook = {
   nameChipClass: 'border border-ink-line bg-bg font-serif text-[14px] font-normal text-ink-line',
   tagChipClass: 'border border-ink-line bg-ink-line font-serif text-[14px] font-normal text-bg',
   soonPillClass: `${PILL} px-3 py-1 text-[15px] leading-5`,
+  soonSmallClass: `${PILL} px-2 py-[3px] text-[14px] leading-4`,
   previewPillClass: `${PILL} px-2 py-[3px] text-[13px] leading-4`,
   // Hand-drawn pills on paper, filled with ink when chosen.
   tabClass: 'rounded-[18px_12px_20px_11px/12px_20px_11px_18px] border border-ink-line font-serif text-[17px] font-normal',

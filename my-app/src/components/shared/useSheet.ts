@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from 'react'
+import { lockScroll } from '../../lib/smoothScroll'
 
 /* What the phone sheets (the header's menu on phones) share while
    open: focus moves into the sheet, Tab stays inside it, Escape closes it,
@@ -18,6 +19,7 @@ export function useSheet(
     const root = document.documentElement
     const before = root.style.overflow
     root.style.overflow = 'hidden'
+    const unlock = lockScroll()
     const box = sheet.current
     box?.querySelector<HTMLElement>(FOCUSABLE)?.focus()
 
@@ -45,6 +47,7 @@ export function useSheet(
     const button = opener.current
     return () => {
       root.style.overflow = before
+      unlock()
       document.removeEventListener('keydown', onKey)
       // Back to the opener, unless focus has already gone somewhere else
       // (a link that navigated, a tool that took over).

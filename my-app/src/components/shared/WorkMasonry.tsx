@@ -1,6 +1,7 @@
 import { useSyncExternalStore, type CSSProperties, type MouseEvent } from 'react'
 import { caseStudies, type CaseStudyCard } from '../../content/site'
 import { handleLinkClick } from '../../router'
+import { CardVideo } from './CardVideo'
 import { DEFAULT_LOOK, type MasonryLook } from './masonryLook'
 import { SECTION_BODY } from './SectionHeading'
 import { CARD_SIZES, srcSetOf } from './srcSet'
@@ -42,6 +43,11 @@ import { WorkGrid } from './WorkGrid'
    the chips and pills for ink ones in the serif, and the images for the
    same skies drawn in ink (home/inkLook.ts, in the sketch chunk, so the
    default modes never name a sketch image) through `look`.
+
+   A card whose picture shows screens can have a video of them
+   (shared/CardVideo.tsx), played on hover; not in sketch, whose picture is
+   another drawing. Such a card's "Coming soon" pill is small and sits bottom
+   right, clear of the screens.
 
    Motion: shared/WorkGrid bends and blurs the pictures at the top and
    bottom of the screen; the data-fx attributes below are its handles. */
@@ -86,6 +92,9 @@ function Card({ card, index, total, look, previewOn, onFirstScreen, atOnce }: Ca
   const own = card.cover
   const alt = own && look.covers?.[card.slug]
   const cover = own && (alt ? { ...own, ...alt, alt: alt.alt ?? own.alt } : own)
+  const video = look.video ? card.video : undefined
+  // A picture with screens: the pill keeps off them, in every look.
+  const corner = soon && !!card.video
   const body = (
     <>
       <span className="sr-only">{label(card, index, total, preview)}</span>
@@ -103,15 +112,20 @@ function Card({ card, index, total, look, previewOn, onFirstScreen, atOnce }: Ca
               loading={index === 0 || onFirstScreen || atOnce ? 'eager' : 'lazy'}
               fetchPriority={onFirstScreen ? 'high' : undefined}
               decoding={atOnce ? 'sync' : 'async'}
-              className={`block h-auto w-full object-cover ${preview ? 'transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100' : ''}`}
+              className={`block h-auto w-full object-cover ${preview && !video ? 'transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100' : ''}`}
             />
           ) : (
             <span className="flex w-full items-center justify-center bg-raised text-[13px] leading-4 text-ink-2" style={{ aspectRatio: `${w} / ${h}` }}>
               Mockup image
             </span>
           )}
+          {video && <CardVideo {...video} />}
           {preview ? (
             <span data-fx-above="" className={`absolute left-2 top-2 ${look.previewPillClass}`}>Preview</span>
+          ) : corner ? (
+            <span data-fx-above="" className="pointer-events-none absolute bottom-2 right-2">
+              <span className={`card-soon-pill block ${look.soonSmallClass}`}>Coming soon</span>
+            </span>
           ) : (
             soon && (
               <span data-fx-above="" className="pointer-events-none absolute inset-0 grid place-items-center">
@@ -119,7 +133,7 @@ function Card({ card, index, total, look, previewOn, onFirstScreen, atOnce }: Ca
               </span>
             )
           )}
-          <span data-fx-above="" className="absolute inset-x-2 bottom-2 flex flex-wrap items-end gap-1">
+          <span data-fx-above="" className={`absolute inset-x-2 bottom-2 flex flex-wrap items-end gap-1 ${corner ? 'pr-28' : ''}`}>
             <span className={`${CHIP} ${look.nameChipClass}`}>{card.title}</span>
             {card.tags.slice(0, 3).map((tag) => (
               <span key={tag} className={`${CHIP} ${look.tagChipClass}`}>

@@ -511,7 +511,6 @@ export class CarouselEngine {
   private frame(now: number): boolean {
     const dt = Math.min(64, Math.max(0, now - this.lastFrame))
     this.lastFrame = now
-    this.lenis?.raf(now)
 
     let moving = false
     if (this.visible) {

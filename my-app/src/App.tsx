@@ -14,6 +14,8 @@ import { ModeProvider } from "./mode/ModeProvider";
 import { ToolsProvider } from "./tools/ToolsProvider";
 import { useMode } from "./mode/context";
 import { sketchModule } from "./mode/sketchLoader";
+import { jumpTo, scrollToElement, startSmoothScroll, takeAnchorSkip } from "./lib/smoothScroll";
+import { revealOnScroll } from "./lib/scrollEffects";
 
 /* Real paths, not hash routing: "/", "/about", "/work" and "/work/<slug>"
    are the pages; anything else is the not-found page (dist/404.html). A URL fragment never
@@ -61,16 +63,18 @@ function Site() {
     return applyHead(headOf(known ? pathname : "/404"));
   }, [pathname, casePage, known]);
 
-  // An anchor clicked from another page lands before its section is mounted,
-  // so the browser's own fragment scroll finds nothing. Redo it here, before
-  // paint, where the swapped-in page is already in the DOM — same instant jump
-  // a plain anchor gives you on a single page. No fragment on arrival means a
-  // fresh page, so that case scrolls to the top instead.
   // Hydration has committed: components mounted from now on read the
   // browser's state directly (lib/hydration.ts).
   useEffect(() => setHydrating(false), []);
 
+  useEffect(() => startSmoothScroll(), []);
+
+  // Where a change of address leaves the page, set before paint, with the
+  // new page already in the DOM. A new page starts at the top at once; with
+  // a #fragment it then glides to it (an anchor clicked on another page
+  // lands before its section is mounted, so the browser cannot).
   const firstMount = useRef(true);
+  const shownPath = useRef(pathname);
   useLayoutEffect(() => {
     const id = hash ? hash.slice(1) : "";
     const target = id ? document.getElementById(id) : null;
@@ -78,12 +82,15 @@ function Site() {
     // visitor may have scrolled before the app took over, so leave them be.
     const first = firstMount.current;
     firstMount.current = false;
-    if (first && !target) return;
+    const samePage = shownPath.current === pathname;
+    shownPath.current = pathname;
+    // An in-page link: its glide has started already (lib/smoothScroll).
+    if (takeAnchorSkip() || (first && !target)) return;
     // Back or forward to a page left through navigate(): where it was.
     const saved = (history.state as EntryState)?.scrollY;
-    window.scrollTo({
-      top: typeof saved === "number" ? saved : target ? target.getBoundingClientRect().top + window.scrollY : 0,
-    });
+    if (typeof saved === "number") return jumpTo(saved);
+    if (!samePage || !target) jumpTo(0);
+    if (target) scrollToElement(target);
   }, [pathname, hash]);
 
   /* Content is bundled (src/content/snapshot), so every page renders on the
@@ -91,6 +98,8 @@ function Site() {
      before the mode becomes sketch (ModeProvider, main.tsx). */
   const { mode } = useMode();
   const sketch = mode === "sketch" ? sketchModule() : null;
+  // After the scroll above, so only what is still below the screen waits.
+  useEffect(() => revealOnScroll(), [pathname, mode]);
 
   const page = !known ? (
     <NotFound />

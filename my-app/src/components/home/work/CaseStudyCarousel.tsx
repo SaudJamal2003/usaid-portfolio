@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
-import Lenis from 'lenis'
-import 'lenis/dist/lenis.css'
+import { currentLenis } from '../../../lib/smoothScroll'
 import { handleLinkClick } from '../../../router'
 import { person } from '../../../content/site'
 import { bestSingleSource, optimisedSources } from '../../../content/media'
@@ -124,16 +123,8 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
     const cursor = cursorRef.current
     if (!pin || !stage || !canvasHost || !cursor || n === 0) return
 
-    /* Smooth page scroll for the home page. Ticked by the engine's frame
-       loop (autoRaf off), so the page has exactly one rAF loop. Held off
-       while the intro loader has the page locked. */
-    const lenis = pinned
-      ? new Lenis({
-          autoRaf: false,
-          lerp: 0.1,
-          virtualScroll: () => document.body.style.overflow !== 'hidden',
-        })
-      : null
+    /* The site's one smooth scroll (lib/smoothScroll), which ticks it. */
+    const lenis = pinned ? currentLenis() : null
 
     const engine = new CarouselEngine(
       {
@@ -192,7 +183,6 @@ export function CaseStudyCarousel({ projects }: { projects: CarouselProject[] })
       stopWaiting()
       visibility.disconnect()
       engine.dispose()
-      lenis?.destroy()
       engineRef.current = null
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- projectKey stands in for projects

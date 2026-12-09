@@ -16,7 +16,7 @@ import { SECTION_BODY, SectionHeading } from '../shared/SectionHeading'
    same grid cell), so nothing moves while one plays; under 640px it is a
    fixed height instead and scrolls, pinned to the newest message.
 
-   For screen readers and without scripts, both recommendations are in the
+   For screen readers and without scripts, every recommendation is in the
    page as figures (blockquote, cite, name, role, date). With scripts they
    are visually hidden and the chat is aria-hidden; the chips, the LinkedIn
    pill and a polite live line ("Showing Talha Ahmed's recommendation")
@@ -29,7 +29,8 @@ import { SECTION_BODY, SectionHeading } from '../shared/SectionHeading'
    .rec-wallpaper; sketch.css swaps in the ink doodles). Nothing in the
    chat is outlined: soft filled surfaces and a subtle shadow. The "Ask"
    chips are soft pills, the person's photo (shared/Avatar.tsx) and first
-   name, with the full name in the button's label. */
+   name, with the full name in the button's label. The chips stay on one
+   row, which scrolls sideways where they do not fit. */
 
 /** Play Talha's thread when the card first scrolls into view. false: wait for a chip. */
 export const AUTOPLAY_FIRST = true
@@ -72,8 +73,8 @@ const PILL_AFTER = 500
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 /** A chat avatar, or the space for one, so bubbles keep their column. */
-function ChatAvatar({ id, name, show = true }: { id: string; name: string; show?: boolean }) {
-  return show ? <Avatar id={id} name={name} size={36} /> : <span className="size-9 shrink-0" />
+function ChatAvatar({ id, name, photo, show = true }: { id: string; name: string; photo?: boolean; show?: boolean }) {
+  return show ? <Avatar id={id} name={name} photo={photo} size={36} /> : <span className="size-9 shrink-0" />
 }
 
 function Pill({ href, live }: { href: string; live: boolean }) {
@@ -128,7 +129,7 @@ function Rows({ person, shown, typing, animate, live }: { person: Testimonial; s
     const showAvatar = mine ? lastOfGroup : lastOfGroup && !(typing && i === visible.length - 1)
     rows.push(
       <div key={i} aria-hidden="true" className={`flex items-end gap-2 ${mine ? 'justify-end' : ''} ${i === 0 ? '' : newGroup ? 'mt-4' : 'mt-1.5'}`}>
-        {!mine && <ChatAvatar id={person.id} name={person.name} show={showAvatar} />}
+        {!mine && <ChatAvatar id={person.id} name={person.name} photo={person.photo} show={showAvatar} />}
         <p
           className={`${mine ? 'rec-out origin-bottom-right rounded-[18px] rounded-br-[6px] bg-accent text-on-accent' : 'rec-in origin-bottom-left rounded-[18px] rounded-bl-[6px] bg-raised text-ink'} max-w-[78%] px-3.5 py-2 text-[15px] leading-[1.45] ${pop}`}
         >
@@ -142,7 +143,7 @@ function Rows({ person, shown, typing, animate, live }: { person: Testimonial; s
     const last = visible[visible.length - 1]
     rows.push(
       <div key="typing" aria-hidden="true" className={`flex items-end gap-2 ${last && 'text' in last && last.kind === 'them' ? 'mt-1.5' : 'mt-4'} ${pop}`}>
-        <ChatAvatar id={person.id} name={person.name} />
+        <ChatAvatar id={person.id} name={person.name} photo={person.photo} />
         <span className="rec-in rec-typing flex h-9 items-center gap-1 rounded-[18px] rounded-bl-[6px] bg-raised px-3.5">
           {[0, 1, 2].map((dot) => (
             <span key={dot} className="rec-typing-dot size-[6px] rounded-full bg-ink-3" style={{ animationDelay: `${dot * 0.15}s` }} />
@@ -274,8 +275,8 @@ export function Recommendations() {
               </div>
             </div>
 
-            <div className="rec-ask flex flex-wrap items-center gap-2 px-4 pb-4 pt-1">
-              <span aria-hidden="true" className="mr-1 text-[14px] font-medium leading-5 text-ink-2">
+            <div className="rec-ask flex items-center gap-2 overflow-x-auto scroll-px-4 px-4 pb-4 pt-1.5 [scrollbar-width:none]">
+              <span aria-hidden="true" className="mr-1 shrink-0 text-[14px] font-medium leading-5 text-ink-2">
                 Ask
               </span>
               {testimonials.map((t, i) => (
@@ -285,11 +286,13 @@ export function Recommendations() {
                   aria-pressed={i === active}
                   aria-label={`Ask ${t.name}`}
                   onClick={() => choose(i)}
-                  className={`rec-chip relative after:absolute after:inset-x-0 after:-inset-y-0.5 after:content-[''] inline-flex h-10 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-[14px] font-medium leading-5 transition-colors motion-reduce:transition-none ${
+                  // A chip half off the end of the row comes fully into it.
+                  onFocus={(e) => e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })}
+                  className={`rec-chip relative after:absolute after:inset-x-0 after:-inset-y-0.5 after:content-[''] inline-flex h-10 shrink-0 items-center gap-2 rounded-full py-1 pl-1 pr-3.5 text-[14px] font-medium leading-5 transition-colors motion-reduce:transition-none ${
                     i === active ? 'bg-ink text-bg' : 'bg-raised text-ink hover:bg-raised-strong'
                   }`}
                 >
-                  <Avatar id={t.id} name={t.name} size={32} />
+                  <Avatar id={t.id} name={t.name} photo={t.photo} size={32} />
                   {t.name.split(' ')[0]}
                 </button>
               ))}

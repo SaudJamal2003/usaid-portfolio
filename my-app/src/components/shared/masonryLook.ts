@@ -13,9 +13,13 @@ export type MasonryLook = {
   frame?: (index: number) => ReactNode
   nameChipClass: string
   tagChipClass: string
-  /** The "Coming soon" pill (centred) and the "Preview" pill (top left). */
+  /** The "Coming soon" pill (centred), the same where the card has a video
+      (small, bottom right) and the "Preview" pill (top left). */
   soonPillClass: string
+  soonSmallClass: string
   previewPillClass: string
+  /** Whether hovering plays a card's video: it is of the default picture. */
+  video?: boolean
   /** /work's filter buttons (WorkFilter.tsx): all, the chosen, the rest. */
   tabClass: string
   tabOnClass: string
@@ -29,7 +33,9 @@ export const DEFAULT_LOOK: MasonryLook = {
   nameChipClass: 'border border-ink bg-surface text-ink',
   tagChipClass: 'border border-transparent bg-ink text-bg',
   soonPillClass: 'rounded-full border border-hairline bg-surface px-3 py-1 text-[13px] font-medium leading-5 text-ink',
+  soonSmallClass: 'rounded-full border border-hairline bg-surface px-2 py-[3px] text-[12px] font-medium leading-4 text-ink',
   previewPillClass: 'rounded-full border border-hairline bg-surface px-2 py-[3px] text-[11px] leading-[14px] text-ink-2',
+  video: true,
   // As the "Ask" chips in Recommendations.
   tabClass: 'rounded-full text-[14px] font-medium',
   tabOnClass: 'bg-ink text-bg',

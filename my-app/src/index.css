@@ -624,6 +624,52 @@
   background-color: var(--portrait-paper);
 }
 
+/* ---- Scrolling (lib/smoothScroll.ts, lib/scrollEffects.ts) ---------------
+   Lenis's own few rules; a held page is "hidden", not its "clip", which
+   would also refuse the router's own scrolling. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+html.lenis.lenis-stopped {
+  overflow: hidden;
+}
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* Focus put on a section or the page after a glide draws no ring. */
+[data-scroll-focus]:focus {
+  outline: none;
+}
+
+[data-reveal] {
+  opacity: 0;
+  translate: 0 12px;
+}
+@media print {
+  [data-reveal] {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+.reading-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: var(--z-header);
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reading-progress {
+    display: none;
+  }
+}
+
 /* SignatureMark. The signature is filled outline artwork, so it is revealed
    through a mask whose stroked paths follow the pen. Each of those paths sets
    pathLength="1", so one flat dashoffset ramp writes any of them end to end;
@@ -823,6 +869,28 @@
   .card-soon:hover img {
     filter: brightness(0.92);
   }
+  .card-soon[data-video-on]:hover img {
+    filter: none;
+  }
+}
+/* A card's hover video (shared/CardVideo), over its still; the chips and
+   pills come after it, so they stay on top. */
+.card-video {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.card-video[data-show] {
+  opacity: 1;
+}
+.card-video video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 @media (hover: none) {
   .card-soon-pill {
@@ -1215,20 +1283,45 @@ html:not(.js) img[data-pending] {
   }
 }
 
-/* The handwritten note by the pencil comes in softly. */
+/* The handwritten note by the pencil comes in softly: it unrolls downward
+   (not a fade, which would leave its text below 4.5:1 on the way in). The
+   anchor is 0 x 0, so the clip's room is given in px past it. */
 .sketch-hint {
   animation: sketch-hint-in var(--duration-settle) var(--ease-settle) both;
 }
 
 @keyframes sketch-hint-in {
   from {
-    opacity: 0;
+    clip-path: inset(0 -240px 0 -240px);
     translate: 0 -6px;
+  }
+  to {
+    clip-path: inset(0 -240px -120px -240px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sketch-hint {
     animation-name: mode-fade-in;
+  }
+}
+
+/* A case study's pixel reaction (components/casePage/Reaction.tsx): 8 frames
+   side by side, stepped through. Reduced motion holds the first. */
+@keyframes cs-reaction {
+  to {
+    transform: translateX(-100%);
+  }
+}
+.cs-reaction img {
+  animation: cs-reaction 2.4s steps(8) infinite;
+  image-rendering: pixelated;
+}
+.cs-reaction[data-paused] img {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cs-reaction img {
+    animation: none;
   }
 }

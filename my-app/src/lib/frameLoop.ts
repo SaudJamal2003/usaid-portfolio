@@ -17,7 +17,7 @@ export type FrameTask = {
   remove(): void
 }
 
-type Entry = { run: (now: number, dt: number) => boolean }
+type Entry = { run: (now: number, dt: number) => boolean; first: boolean }
 
 const active = new Set<Entry>()
 let raf = 0
@@ -27,7 +27,8 @@ function frame(now: number) {
   raf = 0
   const dt = Math.min(64, Math.max(0, now - last))
   last = now
-  for (const entry of [...active]) {
+  // The smooth scroll moves the page first; the rest then read it where it is.
+  for (const entry of [...active].sort((a, b) => Number(b.first) - Number(a.first))) {
     let keep = false
     try {
       keep = entry.run(now, dt)
@@ -40,8 +41,8 @@ function frame(now: number) {
   if (active.size > 0) raf = requestAnimationFrame(frame)
 }
 
-export function addFrameTask(run: (now: number, dt: number) => boolean): FrameTask {
-  const entry: Entry = { run }
+export function addFrameTask(run: (now: number, dt: number) => boolean, { first = false } = {}): FrameTask {
+  const entry: Entry = { run, first }
   return {
     wake() {
       if (active.has(entry)) return false

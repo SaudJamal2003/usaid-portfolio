@@ -2,9 +2,10 @@ import { useState } from 'react'
 
 /* A person's photo, round: public/avatars/<id>.webp, 96 x 96 (2x of the
    largest size it is shown at). Decorative: whoever it is, is named next
-   to it. If the file is missing, a neutral circle with their initials. */
+   to it. If there is no photo (photo={false}, so nothing is requested) or
+   the file is missing, a neutral circle with their initials. */
 
-type AvatarProps = { id: string; name: string; size: number; className?: string }
+type AvatarProps = { id: string; name: string; size: number; photo?: boolean; className?: string }
 
 const initials = (name: string) =>
   name
@@ -14,10 +15,10 @@ const initials = (name: string) =>
     .map((part) => part[0].toUpperCase())
     .join('')
 
-export function Avatar({ id, name, size, className = '' }: AvatarProps) {
+export function Avatar({ id, name, size, photo = true, className = '' }: AvatarProps) {
   const [missing, setMissing] = useState(false)
   const box = `block shrink-0 rounded-full ${className}`
-  if (missing)
+  if (missing || !photo)
     return (
       <span
         aria-hidden="true"

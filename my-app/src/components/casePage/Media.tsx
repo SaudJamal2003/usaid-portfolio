@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lockScroll } from '../../lib/smoothScroll'
 import { ChromeContext } from '../../mode/chromeContext'
 import { useMode } from '../../mode/context'
 import type { CaseMedia } from '../../content/caseStudies/types'
@@ -40,9 +41,11 @@ type FigureProps = {
   /** Above the fold: load at once. */
   eager?: boolean
   className?: string
+  /** The image's rendered width, where it is not the full article. */
+  sizes?: string
 }
 
-export function Figure({ media, index = -1, onOpen, seed, eager = false, className = '' }: FigureProps) {
+export function Figure({ media, index = -1, onOpen, seed, eager = false, className = '', sizes = CASE_FULL_SIZES }: FigureProps) {
   if (!media) return null
   if (!hasMedia(media)) {
     if (!DRAFT) return null
@@ -66,7 +69,7 @@ export function Figure({ media, index = -1, onOpen, seed, eager = false, classNa
       playsInline
       preload="none"
       aria-label={media.alt}
-      className="block h-auto w-full rounded-[10px] bg-raised"
+      className={`block h-auto w-full rounded-[10px] bg-raised ${media.mono ? 'grayscale' : ''}`}
     />
   ) : (
     <button
@@ -79,7 +82,7 @@ export function Figure({ media, index = -1, onOpen, seed, eager = false, classNa
       <img
         src={media.src}
         srcSet={srcSetOf(media.srcSet)}
-        sizes={media.srcSet?.length ? CASE_FULL_SIZES : undefined}
+        sizes={media.srcSet?.length ? sizes : undefined}
         alt=""
         width={media.width}
         height={media.height}
@@ -179,7 +182,7 @@ function Loop({ loop }: { loop: NonNullable<CaseMedia['loop']> }) {
             type="button"
             onClick={() => setPaused((p) => !p)}
             aria-pressed={paused}
-            className="cs-button pointer-events-auto absolute bottom-3 right-3 inline-flex min-h-8 items-center rounded-[10px] border border-ink bg-surface px-3 text-[13px] font-medium text-ink"
+            className="cs-button pointer-events-auto absolute bottom-3 right-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-[10px] border border-ink bg-surface px-3 text-[13px] font-medium text-ink"
           >
             {paused ? 'Play' : 'Pause'}
             <span className="sr-only"> the cover animation</span>
@@ -212,6 +215,9 @@ export function Lightbox({ images, open, onChange, opener }: LightboxProps) {
   const { Ink } = useContext(ChromeContext)
   const image = open >= 0 ? images[open] : undefined
   const many = images.length > 1
+  // The page behind holds still while it is open.
+  const isOpen = !!image
+  useEffect(() => (isOpen ? lockScroll() : undefined), [isOpen])
 
   useEffect(() => {
     const el = dialog.current
@@ -233,6 +239,7 @@ export function Lightbox({ images, open, onChange, opener }: LightboxProps) {
   return (
     <dialog
       ref={dialog}
+      data-lenis-prevent=""
       aria-label={image ? (image.alt ?? image.description) : 'Image'}
       onCancel={(e) => {
         e.preventDefault()

@@ -1,22 +1,24 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
-import { ArrowUp, Check, Copy } from 'lucide-react'
-import { contact, filled, person } from '../../content/site'
+import { ArrowUp, Check, Copy, Download } from 'lucide-react'
+import { person, resume, socials } from '../../content/site'
 import { handleLinkClick } from '../../router'
+import { SocialIcon } from '../shared/SocialIcon'
 import { FooterWindow } from './FooterWindow'
 
 /* The footer on every page, in every mode (sketch draws its window in
    ink; sketch.css). It is the #contact target.
 
-     1. A contact strip, two soft cells (stacked on phones): the email as a
-        button that copies it, and the socials that exist in site.ts.
+     1. A contact strip of soft cells (stacked on phones): the email as a
+        button that copies it, the socials that exist in site.ts, and the
+        resume, to download or to view.
      2. A window onto the hero's seafront, with Karachi's time
         (FooterWindow).
      3. A bottom row: the links, when the site was last built, the year,
         and back to the top.
 
    Soft filled surfaces, no outlines. The orange accent is used once: the
-   dot by "Open to full-time roles". Resume shows once its link is real
-   (TODO(usaid) in site.ts). */
+   dot by "Open to full-time roles". Back to top is marked for the smooth
+   scroll (lib/smoothScroll.ts), which then moves focus to the top. */
 
 const BUILT = new Date(__BUILD_DATE__)
 const BUILT_LABEL = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(BUILT)
@@ -28,12 +30,28 @@ const CELL = 'flex flex-col gap-4 rounded-[24px] bg-raised p-5 sm:p-6'
 const LABEL = 'flex items-center gap-2 text-[16px] leading-6 text-ink-2'
 const LINK = "relative after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] rounded-[4px] text-[16px] font-medium leading-6 text-ink underline-offset-4 hover:underline"
 
-/** LinkedIn's "in" mark. */
-function LinkedInMark() {
+/** A soft filled circle; hover darkens it a little. */
+const SOCIAL = 'grid size-12 place-items-center rounded-full bg-raised-strong text-ink transition-colors duration-150 hover:bg-[color-mix(in_oklab,var(--raised-strong),black_8%)] motion-reduce:transition-none'
+
+function ResumeCell({ href, fileName, size }: NonNullable<typeof resume>) {
   return (
-    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">
-      <path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3v-11Zm6.5 0h3.83v1.5h.05c.53-1 1.84-1.8 3.4-1.8 3.63 0 4.22 2.2 4.22 5.06v6.24h-4v-5.53c0-1.32-.02-3.02-1.84-3.02-1.85 0-2.13 1.44-2.13 2.92v5.63h-4v-11Z" />
-    </svg>
+    <div className={CELL}>
+      <p className={LABEL}>Resume, PDF, {size}</p>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <a
+          href={href}
+          download={fileName}
+          className="inline-flex min-h-12 items-center gap-2 rounded-[16px] bg-ink px-4 text-[16px] font-semibold text-bg shadow-[var(--shadow-soft)] transition-opacity duration-150 hover:opacity-85 motion-reduce:transition-none"
+        >
+          <Download aria-hidden="true" className="size-5 shrink-0" strokeWidth={2} />
+          Download resume
+        </a>
+        <a href={href} target="_blank" rel="noopener" className={LINK}>
+          View
+          <span className="sr-only"> resume (opens in a new tab)</span>
+        </a>
+      </div>
+    </div>
   )
 }
 
@@ -90,37 +108,32 @@ function CopyEmail() {
 }
 
 export function DefaultFooter() {
-  const resume = filled(contact.resumeUrl)
-  const linkedin = filled(contact.linkedin)
-  const socials = [...(linkedin ? [{ name: 'LinkedIn', href: linkedin, icon: <LinkedInMark /> }] : [])]
 
   return (
     <footer id="contact" className="mt-section px-4 pb-[calc(24px+env(safe-area-inset-bottom))] font-display sm:px-6">
       <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-4">
         <h2 className="sr-only">Contact</h2>
 
-        <div className="grid gap-4 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        {/* Three cells from 1024px; between, the email takes its own row. */}
+        <div
+          className={`grid gap-4 ${resume ? 'md:grid-cols-2 md:[&>:first-child]:col-span-2 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] lg:[&>:first-child]:col-span-1' : 'md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]'}`}
+        >
           <CopyEmail />
           {socials.length > 0 && (
             <div className={CELL}>
               <p className={LABEL}>Connect on socials</p>
               <ul className="flex flex-wrap gap-3">
                 {socials.map((s) => (
-                  <li key={s.name}>
-                    <a
-                      href={s.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={s.name}
-                      className="grid size-12 place-items-center rounded-full bg-ink text-bg shadow-[var(--shadow-soft)] transition-opacity hover:opacity-85 motion-reduce:transition-none"
-                    >
-                      {s.icon}
+                  <li key={s.id}>
+                    <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className={SOCIAL}>
+                      <SocialIcon id={s.id} />
                     </a>
                   </li>
                 ))}
               </ul>
             </div>
           )}
+          {resume && <ResumeCell {...resume} />}
         </div>
 
         <FooterWindow />
@@ -138,22 +151,22 @@ export function DefaultFooter() {
                   About
                 </a>
               </li>
-              {linkedin && (
-                <li>
-                  <a href={linkedin} target="_blank" rel="noreferrer" className={LINK}>
-                    LinkedIn
+              {socials.map((s) => (
+                <li key={s.id}>
+                  <a href={s.href} target="_blank" rel="noopener noreferrer" className={LINK}>
+                    {s.name}
                   </a>
                 </li>
-              )}
+              ))}
               {resume && (
                 <li>
-                  <a href={resume} target="_blank" rel="noreferrer" className={LINK}>
+                  <a href={resume.href} target="_blank" rel="noopener" className={LINK}>
                     Resume
                   </a>
                 </li>
               )}
               <li>
-                <a href="#main" className={`${LINK} inline-flex items-center gap-1`}>
+                <a href="#main" data-back-to-top="" className={`${LINK} inline-flex items-center gap-1`}>
                   Back to top
                   <ArrowUp aria-hidden="true" className="size-4" strokeWidth={2} />
                 </a>
