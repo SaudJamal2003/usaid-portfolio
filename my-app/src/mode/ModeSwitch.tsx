@@ -102,8 +102,13 @@ function useNoteTiming(enabled: boolean) {
   const [atTop, setAtTop] = useState(true)
   useEffect(() => {
     if (!enabled) return
-    // 3 s after the page loaded, not after the app took over.
-    const timer = window.setTimeout(() => setDue(true), Math.max(0, 3000 - performance.now()))
+    // 3 s after the page loaded, not after the app took over, and only once
+    // the note's handwriting is loaded: it would resize the note as it arrived.
+    const show = () => setDue(true)
+    const timer = window.setTimeout(() => {
+      if (document.fonts?.load) void document.fonts.load('22px Caveat').then(show, show)
+      else show()
+    }, Math.max(0, 3000 - performance.now()))
     const onScroll = () => setAtTop(window.scrollY < 80)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
