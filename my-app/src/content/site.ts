@@ -230,8 +230,9 @@ export const workPage = {
 
    - tags: up to three; for now only the project type. Add more only when
      they are true.
-   - status: "coming-soon" is a plain card, not a link; "live" with an href
-     makes the whole card a link.
+   - status: the one flag the home page and /work both read. "coming-soon" is
+     a plain card, not a link; "case-study" makes the whole card a link to
+     /work/<slug> (the route's own path, so there is no href to keep in step).
    - cover: optional. Without it the card shows a placeholder at mockRatio
      (width:height); with it the image shows at its own ratio. The cards
      without a case study yet show their own pixel sky (sky() below).
@@ -258,9 +259,7 @@ export type CaseStudyCard = {
   /** Which /work filter shows it. */
   category: WorkCategory
   tags: string[]
-  status: 'coming-soon' | 'live'
-  /** Only used when status is "live". */
-  href?: string
+  status: 'coming-soon' | 'case-study'
   cover?: { src: string; alt: string; width: number; height: number; srcSet?: { src: string; width: number }[] }
   /** The cover with its screens in motion, played on hover
       (shared/CardVideo.tsx). Only a cover with screens has one, and it ships
@@ -268,13 +267,15 @@ export type CaseStudyCard = {
   video?: { webm: string; mp4: string }
   /** The placeholder's shape until a cover arrives, width to height. */
   mockRatio?: [number, number]
-  /** A case page that is written but not published: in development, or
-      with ?preview=1 in the URL, a "coming soon" card becomes a link to
-      it with a "Preview" pill. The production build never links it (the
-      pre-rendered home has no href). tags: the case page's chips, for the
-      link's accessible name. */
-  preview?: { href: string; tags: string[] }
 }
+
+/** A card's page, when its status is "case-study". */
+export const caseStudyHref = (card: Pick<CaseStudyCard, 'slug'>) => `/work/${card.slug}`
+
+/** Dayframe and Oro have case pages that ship at their own URLs (noindex,
+    not in the sitemap) wherever unpublished work is included, so their
+    cards are links exactly where those pages exist. */
+const PAGE: CaseStudyCard['status'] = __INCLUDE_UNPUBLISHED__ ? 'case-study' : 'coming-soon'
 
 /** A card image and its 800 and 1200 copies: <name>.webp, -1200, -800. */
 function images(slug: string, name: string) {
@@ -329,8 +330,7 @@ export const caseStudies: CaseStudyCard[] = [
     title: 'Dayframe',
     category: 'web-app',
     tags: ['Product build'],
-    status: 'coming-soon',
-    preview: __INCLUDE_UNPUBLISHED__ ? { href: '/work/dayframe', tags: ['Product build', 'Interaction design', 'Design system'] } : undefined,
+    status: PAGE,
     cover: {
       src: '/work/dayframe/cover-1200.webp',
       alt: "Dayframe in its dark theme: My Sheet for week 3 of November, with the lead dashboard in front of it",
@@ -345,7 +345,7 @@ export const caseStudies: CaseStudyCard[] = [
     video: __INCLUDE_UNPUBLISHED__ ? clip('dayframe') : undefined,
     mockRatio: [16, 13],
   },
-  { slug: 'oro-patient', title: 'Oro patient', category: 'mobile-app', tags: ['Healthcare app'], status: 'coming-soon', preview: __INCLUDE_UNPUBLISHED__ ? { href: '/work/oro-patient', tags: ['Healthcare', 'Mobile app', 'Design system'] } : undefined, cover: oro, video: ORO_MOCKUPS ? clip('oro-patient') : undefined },
+  { slug: 'oro-patient', title: 'Oro patient', category: 'mobile-app', tags: ['Healthcare app'], status: PAGE, cover: oro, video: ORO_MOCKUPS ? clip('oro-patient') : undefined },
   { slug: 'talent-forge', title: 'Talent Forge', category: 'web-app', tags: ['Portal web app'], status: 'coming-soon', cover: talentForge, video: TF_MOCKUPS ? clip('talent-forge') : undefined },
   {
     slug: 'shukar-hai',

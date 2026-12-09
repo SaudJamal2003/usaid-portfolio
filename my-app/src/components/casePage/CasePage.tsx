@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo, useState, type MouseEvent, type ReactNode } from 'react'
-import { caseStudies } from '../../content/site'
+import { caseStudies, caseStudyHref } from '../../content/site'
 import { findCasePage } from '../../content/caseStudies/registry'
 import type { CaseMedia, CaseStudyPage } from '../../content/caseStudies/types'
 import { ChromeContext } from '../../mode/chromeContext'
@@ -134,7 +134,7 @@ function MoreFacts({ facts }: { facts: CaseStudyPage['facts'] }) {
 function NextCards({ page }: { page: CaseStudyPage }) {
   const cards = page.next
     .map((slug) => caseStudies.find((c) => c.slug === slug))
-    .filter((c) => c && c.status === 'live' && c.href && findCasePage(c.slug)?.published)
+    .filter((c) => c && c.status === 'case-study' && findCasePage(c.slug)?.published)
     .slice(0, 2)
   if (!cards.length) return DRAFT ? <Missing label="View next: hidden until another case study is published and live" className="mt-16" /> : null
   return (
@@ -144,8 +144,8 @@ function NextCards({ page }: { page: CaseStudyPage }) {
       </h2>
       <ul className="mt-6 grid gap-3 min-[720px]:grid-cols-2">
         {cards.map((card, i) => {
-          if (!card?.href) return null
-          const href = card.href
+          if (!card) return null
+          const href = caseStudyHref(card)
           return (
             <li key={card.slug}>
               <a href={href} onClick={(e) => handleLinkClick(e, href)} className="block rounded-[14px]">
@@ -193,16 +193,17 @@ function Checklist({ page }: { page: CaseStudyPage }) {
   )
 }
 
-/* "Back to work": from the home page, it goes back in history, so the grid
-   is where it was left (App.tsx restores the scroll); from anywhere else
-   (a shared link), to the home page's work section. */
+/* "All work": from the home page or /work, it goes back in history, so the
+   grid is where it was left (App.tsx restores the scroll); from anywhere
+   else (a shared link, a refresh), to /work. */
 function backToWork(event: MouseEvent<HTMLAnchorElement>) {
-  if ((history.state as EntryState)?.from === '/' && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
+  const from = (history.state as EntryState)?.from
+  if ((from === '/' || from === '/work') && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
     event.preventDefault()
     history.back()
     return
   }
-  handleLinkClick(event, '/#work')
+  handleLinkClick(event, '/work')
 }
 
 export function CasePage({ page }: { page: CaseStudyPage }) {
@@ -237,11 +238,11 @@ export function CasePage({ page }: { page: CaseStudyPage }) {
             {DRAFT && <Checklist page={page} />}
 
             <div className="max-w-[1000px]">
-              <a href="/#work" onClick={backToWork} className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-accent-text underline-offset-4 hover:underline">
+              <a href="/work" onClick={backToWork} className="inline-flex min-h-11 items-center gap-1.5 text-[15px] font-medium text-accent-text underline-offset-4 hover:underline">
                 <svg aria-hidden="true" viewBox="0 0 16 16" className="size-4">
                   <path d="M10 3.5 5.5 8l4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-                Back to work
+                All work
               </a>
               <h1 className="mt-2 font-serif text-[clamp(36px,4.6vw,60px)] leading-[1.05] text-ink text-balance">{page.title}</h1>
               {has(page.summary) ? <p className="mt-4 max-w-[760px] text-[17px] leading-7 text-ink-2 md:text-[19px] md:leading-8">{page.summary}</p> : DRAFT && <Missing label="Summary" className="mt-5" />}

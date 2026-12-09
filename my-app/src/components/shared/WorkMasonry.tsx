@@ -1,5 +1,5 @@
-import { useSyncExternalStore, type CSSProperties, type MouseEvent } from 'react'
-import { caseStudies, type CaseStudyCard } from '../../content/site'
+import type { CSSProperties, MouseEvent } from 'react'
+import { caseStudies, caseStudyHref, type CaseStudyCard } from '../../content/site'
 import { handleLinkClick } from '../../router'
 import { CardVideo } from './CardVideo'
 import { DEFAULT_LOOK, type MasonryLook } from './masonryLook'
@@ -23,8 +23,8 @@ import { WorkGrid } from './WorkGrid'
 
    A "coming soon" card is not a link and takes no focus (the default
    cursor; its pill is aria-hidden); a screen reader hears "Project 3 of 8:
-   Title, tags, coming soon", so the sequence survives the columns. A live card with an href is one link,
-   with the focus ring.
+   Title, tags, coming soon", so the sequence survives the columns. A "case-study" card is one link to its page, with the
+   focus ring; a screen reader hears "Project 1 of 8: Title, case study, tags".
 
    Reading order on desktop runs down the left column, then the right
    (1, 3, 5, 7, then 2, 4, 6, 8), because each column is its own list, and
@@ -32,12 +32,11 @@ import { WorkGrid } from './WorkGrid'
    3 of 8"), so the sequence survives. Revisit when more cards are links:
    keep one list in sequence and place it into columns some other way.
 
-   Preview (development, or ?preview=1): a "coming soon" card with a
-   written case page becomes a link to it, with a "Preview" pill and the
-   page's tags in its name. The pre-rendered home never has it: the server
-   snapshot below is false, so the built HTML has no href, and the browser
-   turns it on after hydration. Hover zooms the image slightly inside its
-   frame (no layout shift; none with reduced motion).
+   A case-study card's page may be unpublished (noindex, not in the sitemap,
+   see content/caseStudies); the card links to it all the same, and the home
+   page and /work read the same status from content/site.ts. Hover zooms the
+   image slightly inside its frame (no layout shift; none with reduced
+   motion).
 
    The same cards in every mode. Sketch swaps the frame for an ink outline,
    the chips and pills for ink ones in the serif, and the images for the
@@ -54,40 +53,21 @@ import { WorkGrid } from './WorkGrid'
 
 const CHIP = 'rounded-[7px] px-2 py-[3px] text-[12px] font-medium leading-4'
 
-const label = (card: CaseStudyCard, index: number, total: number, preview: boolean) =>
-  `Project ${index + 1} of ${total}: ` +
-  (preview && card.preview
-    ? [card.title, ...card.preview.tags.map((t) => t.toLowerCase()), 'preview']
-    : [card.title, ...card.tags, card.status === 'live' ? '' : 'coming soon']
-  )
-    .filter(Boolean)
-    .join(', ')
-
-const noSubscribe = () => () => {}
-/** Development, or ?preview=1 in the URL; always false while pre-rendering
-    and hydrating. */
-function usePreview() {
-  return useSyncExternalStore(
-    noSubscribe,
-    () => import.meta.env.DEV || new URLSearchParams(window.location.search).get('preview') === '1',
-    () => false,
-  )
-}
+const label = (card: CaseStudyCard, index: number, total: number) =>
+  `Project ${index + 1} of ${total}: ${[card.title, card.status === 'case-study' ? 'case study' : 'coming soon', ...card.tags].join(', ')}`
 
 type CardProps = {
   card: CaseStudyCard
   index: number
   total: number
   look: MasonryLook
-  previewOn: boolean
   onFirstScreen: boolean
   /** Rebuilt by a filter: paint the picture at once, not a frame later. */
   atOnce: boolean
 }
 
-function Card({ card, index, total, look, previewOn, onFirstScreen, atOnce }: CardProps) {
-  const preview = previewOn && card.status === 'coming-soon' && !!card.preview
-  const soon = card.status === 'coming-soon' && !preview
+function Card({ card, index, total, look, onFirstScreen, atOnce }: CardProps) {
+  const soon = card.status === 'coming-soon'
   const [w, h] = card.mockRatio ?? [16, 11]
   const own = card.cover
   const alt = own && look.covers?.[card.slug]
@@ -97,7 +77,7 @@ function Card({ card, index, total, look, previewOn, onFirstScreen, atOnce }: Ca
   const corner = soon && !!card.video
   const body = (
     <>
-      <span className="sr-only">{label(card, index, total, preview)}</span>
+      <span className="sr-only">{label(card, index, total)}</span>
       <span aria-hidden="true" data-fx-frame="" className={`relative block p-1.5 ${look.frameClass}`}>
         {look.frame?.(index)}
         <span data-fx="" className="relative block overflow-hidden rounded-[10px]">
@@ -112,7 +92,7 @@ function Card({ card, index, total, look, previewOn, onFirstScreen, atOnce }: Ca
               loading={index === 0 || onFirstScreen || atOnce ? 'eager' : 'lazy'}
               fetchPriority={onFirstScreen ? 'high' : undefined}
               decoding={atOnce ? 'sync' : 'async'}
-              className={`block h-auto w-full object-cover ${preview && !video ? 'transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100' : ''}`}
+              className={`block h-auto w-full object-cover ${card.status === 'case-study' && !video ? 'transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100' : ''}`}
             />
           ) : (
             <span className="flex w-full items-center justify-center bg-raised text-[13px] leading-4 text-ink-2" style={{ aspectRatio: `${w} / ${h}` }}>
@@ -120,9 +100,7 @@ function Card({ card, index, total, look, previewOn, onFirstScreen, atOnce }: Ca
             </span>
           )}
           {video && <CardVideo {...video} />}
-          {preview ? (
-            <span data-fx-above="" className={`absolute left-2 top-2 ${look.previewPillClass}`}>Preview</span>
-          ) : corner ? (
+          {corner ? (
             <span data-fx-above="" className="pointer-events-none absolute bottom-2 right-2">
               <span className={`card-soon-pill block ${look.soonSmallClass}`}>Coming soon</span>
             </span>
@@ -145,13 +123,13 @@ function Card({ card, index, total, look, previewOn, onFirstScreen, atOnce }: Ca
       </span>
     </>
   )
-  const href = card.status === 'live' ? card.href : preview ? card.preview?.href : undefined
+  const href = card.status === 'case-study' ? caseStudyHref(card) : undefined
   // Narrow screens: one column, back in reading order.
   const order: CSSProperties = { order: index }
   return (
-    <li data-project={card.slug} data-category={card.category} style={order} className={soon ? 'card-soon cursor-default' : undefined}>
+    <li data-project={card.slug} data-status={card.status} data-category={card.category} style={order} data-cursor={soon ? 'Soon' : undefined} className={soon ? 'card-soon cursor-default' : undefined}>
       {href ? (
-        <a href={href} onClick={(e: MouseEvent<HTMLElement>) => handleLinkClick(e, href)} className="group block rounded-[14px]">
+        <a href={href} data-cursor="View" onClick={(e: MouseEvent<HTMLElement>) => handleLinkClick(e, href)} className="group block rounded-[14px]">
           {body}
         </a>
       ) : (
@@ -177,13 +155,12 @@ export type MasonryProps = {
 
 export function WorkMasonry({ look = DEFAULT_LOOK, list = caseStudies, firstScreen = 0, lead, atOnce = false }: MasonryProps) {
   const cards = list.map((card, index) => ({ card, index }))
-  const previewOn = usePreview()
   const column = (side: 0 | 1) => (
     <ul role="list" className="contents lg:flex lg:min-w-0 lg:flex-1 lg:flex-col lg:gap-3">
       {cards
         .filter(({ index }) => index % 2 === side)
         .map(({ card, index }) => (
-          <Card key={card.slug} card={card} index={index} look={look} total={list.length} previewOn={previewOn} onFirstScreen={index < firstScreen || !!lead?.has(card.slug)} atOnce={atOnce} />
+          <Card key={card.slug} card={card} index={index} look={look} total={list.length} onFirstScreen={index < firstScreen || !!lead?.has(card.slug)} atOnce={atOnce} />
         ))}
     </ul>
   )
