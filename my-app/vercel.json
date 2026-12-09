@@ -1,10 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "build": { "env": { "INCLUDE_UNPUBLISHED": "true" } },
   "rewrites": [
     { "source": "/about", "destination": "/about/index.html" },
     { "source": "/work", "destination": "/work/index.html" },
     { "source": "/work/shukar-hai", "destination": "/work/shukar-hai/index.html" },
-    { "source": "/work/cric-pr", "destination": "/work/cric-pr/index.html" }
+    { "source": "/work/cric-pr", "destination": "/work/cric-pr/index.html" },
+    { "source": "/work/dayframe", "destination": "/work/dayframe/index.html" },
+    { "source": "/work/oro-patient", "destination": "/work/oro-patient/index.html" }
   ],
   "headers": [
     {
@@ -18,6 +21,14 @@
     {
       "source": "/(.*)\\.(webp|avif|png|jpg|jpeg|svg|ico|mp4|webm|woff2)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
+    },
+    {
+      "source": "/work/(dayframe|oro-patient)(/.*)?",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/resume/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600, must-revalidate" }]
     },
     {
       "source": "/assets/(.*)",

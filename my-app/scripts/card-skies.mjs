@@ -40,13 +40,13 @@ const CALM = [
 
 /** Per card: palette, height at 1600 wide, and the sky's settings. */
 export const CARDS = [
-  { slug: 'oro-patient', palette: 'tealMorning', height: 1500, seed: 5, sun: [0.76], time: 0.42, clouds: 0.5 },
+  { slug: 'oro-patient', palette: 'tealMorning', height: 1200, seed: 5, sun: [0.76], time: 0.42, clouds: 0.5 },
   { slug: 'talent-forge', palette: 'violetDusk', height: 1400, seed: 17, sun: [0.68], time: 0.05, clouds: 0.5 },
   { slug: 'shukar-hai', palette: 'goldenHour', height: 1000, seed: 29, sun: [0.86, 0.26], time: 0.15, clouds: 0.5, screens: true },
   { slug: 'bytecorp', palette: 'monsoon', height: 1000, seed: 41, sun: false, clouds: 1, rain: 0.6 },
   { slug: 'physics-with-talha', palette: 'twilight', height: 1400, seed: 47, sun: [0.78, 0.16], clouds: 0.22, stars: 0.8 },
   { slug: 'cricpr', palette: 'noon', height: 1500, seed: 61, sun: [0.74, 0.14], clouds: 0.12, ground: 0.17 },
-  { slug: 'karocar', palette: 'sandHaze', height: 1000, seed: 73, sun: [0.7], time: 0.08, clouds: 0.35 },
+  { slug: 'karocar', palette: 'sandHaze', height: 1300, seed: 73, sun: [0.7], time: 0.08, clouds: 0.35 },
 ]
 
 /* Dayframe's sky, for its sketch cover: the pixel cover's own settings

@@ -11,7 +11,7 @@ import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist')
-const UNPUBLISHED = ['/work/dayframe', '/work/oro-patient']
+const UNPUBLISHED = ['/work/dayframe', '/work/oro-patient', '/work/shukar-hai-new']
 const fail = (message) => {
   console.error(`check-work: FAILED. ${message}`)
   process.exit(1)

@@ -19,6 +19,8 @@ my-app/public/work/talent-forge/mockups*.webp
 my-app/public/work/talent-forge/dashboard.webp
 my-app/public/work/talent-forge/profile.webp
 my-app/public/work/talent-forge/getting-started.webp
+my-app/public/work/talent-forge/card.webm
+my-app/public/work/talent-forge/card.mp4
 
 # Client design material (prototypes): local only, never committed or shipped.
 design-sources/

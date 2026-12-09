@@ -1,4 +1,7 @@
-/* Talent Forge's home card: three of its screens on the card's sky.
+/* Talent Forge's home card: three of its screens on the card's sky, and the
+   card's hover video, in which the dashboard and the profile scroll slowly
+   inside their windows (only the screenshots move; nothing in them is
+   animated).
 
      node scripts/talent-forge-card.mjs [--preview <dir>]
 
@@ -9,6 +12,7 @@
    Writes, in public/work/talent-forge/:
      mockups.webp, -1200, -800         the card in the default modes
      mockups-sketch.webp, -1200, -800  the same screens on the ink sky
+     card.webm, card.mp4               the hover video (the default modes)
      dashboard.webp, profile.webp, getting-started.webp
                                        web copies for the future case study
 
@@ -19,6 +23,7 @@ import sharp from 'sharp'
 import { chromium } from 'playwright'
 import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { dataUrl, ease, paint, recordCard, span, stage } from './card-video-lib.mjs'
 
 const SRC = resolve('../references/talent-forge')
 const OUT = resolve('public/work/talent-forge')
@@ -36,11 +41,13 @@ const W = 1600
 const H = 1400
 /* Back to front. Scale and offset only. The top-left 30% x 12% (480 x 168)
    and bottom-left 40% x 20% (640 x 280 from the bottom) stay clear. Getting
-   Started is cut to its top half (the greeting and the four steps). */
+   Started is cut to its top half (the greeting and the four steps). The
+   dashboard and the profile are windows (view: their height) onto taller
+   screenshots, so the hover video has something to scroll. */
 const WINDOWS = [
   { name: 'getting-started', top: 0.5, x: 540, y: 60, w: 1000 },
-  { name: 'dashboard', x: 70, y: 200, w: 1050 },
-  { name: 'profile', x: 780, y: 806, w: 760 },
+  { name: 'dashboard', x: 70, y: 200, w: 1050, view: 760 },
+  { name: 'profile', x: 780, y: 806, w: 760, view: 440 },
 ]
 const RADIUS = 28
 
@@ -59,7 +66,7 @@ async function compose(browser, skyFile) {
   const sky = await sharp(join(OUT, skyFile)).png().toBuffer()
   let wins = ''
   for (const p of WINDOWS) {
-    wins += `<div style="position:absolute;left:${p.x}px;top:${p.y}px;width:${p.w}px;border-radius:${RADIUS}px;overflow:hidden;box-shadow:${shadow}"><img src="${url(await windowImage(p))}" style="display:block;width:100%"></div>`
+    wins += `<div style="position:absolute;left:${p.x}px;top:${p.y}px;width:${p.w}px;border-radius:${RADIUS}px;${p.view ? `height:${p.view}px;` : ''}overflow:hidden;box-shadow:${shadow}"><img src="${url(await windowImage(p))}" style="display:block;width:100%"></div>`
   }
   const page = await browser.newPage({ viewport: { width: W, height: H } })
   await page.setContent(
@@ -97,5 +104,32 @@ for (const [skyFile, name] of [
   }
 }
 await browser.close()
+
+/* The hover video: the pixel sky and the same windows; each tall screenshot
+   scrolls to its end and back. */
+{
+  const parts = []
+  for (const p of WINDOWS) {
+    const image = await windowImage(p)
+    const { height } = await sharp(image).metadata()
+    parts.push({ ...p, image, height })
+  }
+  const body = parts
+    .map((p) => `<div class="w" style="left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.view ?? p.height}px;border-radius:${RADIUS}px"><img id="${p.name}" src="${dataUrl(p.image)}"></div>`)
+    .join('')
+  const video = await chromium.launch()
+  await recordCard({
+    browser: video,
+    height: H,
+    seconds: 7,
+    out: OUT,
+    html: stage(H, await sharp(join(OUT, 'cover.webp')).png().toBuffer(), body),
+    frame: (page, t) => {
+      const k = ease(span(t, 0.3, 3.5)) - ease(span(t, 3.9, 6.7))
+      return paint(page, Object.fromEntries(parts.filter((p) => p.view).map((p) => [p.name, { y: -Math.round((p.height - p.view) * k * 4) / 4 }])))
+    },
+  })
+  await video.close()
+}
 
 for (const name of Object.keys(FILES)) await webp(await source(name).png().toBuffer(), 1600, `${name}.webp`)

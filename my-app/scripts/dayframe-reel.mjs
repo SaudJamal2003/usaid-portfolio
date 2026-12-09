@@ -13,6 +13,10 @@
    more there. It sits in the open sky right of the top-left chip zone.
    The 1600 files and the covers are left as they are.
 
+   --card records the home card's hover video instead: the first two chapters
+   only (log a day, "Add all"), no captions, the dashboard sliding back, 7 s
+   (card.webm and card.mp4, see card-video-lib.mjs). Nothing else is written.
+
    Writes to --out:
      reel.webm (VP9) and reel.mp4 (H.264), 1600x1000, 24 fps, about 25 s, no audio
      reel-800.webm and reel-800.mp4, the same at 800 x 500, for small screens
@@ -64,6 +68,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { sky } from './pixel-sky.mjs'
+import { encodeCard } from './card-video-lib.mjs'
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(`--${name}`)
@@ -72,6 +77,8 @@ const arg = (name, fallback) => {
 const OUT = resolve(arg('out', 'public/work/dayframe'))
 const PREVIEW = arg('preview') && resolve(arg('preview'))
 const SMALL_ONLY = process.argv.includes('--small-only')
+const CARD = process.argv.includes('--card')
+const CARD_LENGTH = 7
 const APP = 'http://localhost:5180'
 const DASH_APP = 'http://[::1]:5180'
 const W = 1600
@@ -180,6 +187,28 @@ async function signIn(frame) {
   await frame.getByText('Usaid Ahmed').first().click()
   await frame.waitForLoadState('networkidle')
   await frame.waitForTimeout(2000)
+}
+
+function ffmpeg(args) {
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { stdio: 'inherit' })
+  if (r.status !== 0) throw new Error('ffmpeg failed')
+}
+
+/** Cut the recording from t0, and dissolve its end into the first frame (the
+    cover) so the loop has no seam. Returns the lossless loop. */
+async function seamless({ work, video, coverPng, offset, length, dissolve }) {
+  const first = join(work, 'first.png')
+  await sharp(coverPng).resize(W, H, { kernel: 'lanczos3' }).png().toFile(first)
+  const cut = join(work, 'cut.mkv')
+  ffmpeg(['-ss', offset.toFixed(3), '-i', video, '-t', length.toFixed(3), '-vf', `fps=${FPS},scale=${W}:${H}:flags=lanczos`, '-c:v', 'ffv1', cut])
+  const loop = join(work, 'loop.mkv')
+  ffmpeg([
+    '-i', cut,
+    '-loop', '1', '-framerate', String(FPS), '-t', String(dissolve), '-i', first,
+    '-filter_complex', `[0:v]format=yuv420p,fps=${FPS},settb=1/${FPS},setpts=PTS-STARTPTS[a];[1:v]format=yuv420p,fps=${FPS},settb=1/${FPS},setpts=PTS-STARTPTS[b];[a][b]xfade=transition=fade:duration=${dissolve}:offset=${(length - dissolve).toFixed(3)},trim=duration=${length.toFixed(3)}[v]`,
+    '-map', '[v]', '-c:v', 'ffv1', loop,
+  ])
+  return loop
 }
 
 /** Client-side navigation inside an app frame (no reload). */
@@ -303,7 +332,7 @@ async function main() {
     await glide(await inApp(locator, dx, dy), ms)
     await click()
   }
-  const caption = (text) => page.evaluate((t) => window.caption(t), text)
+  const caption = (text) => (CARD ? null : page.evaluate((t) => window.caption(t), text))
 
   // The cover: the stage as it is now, which is the reel's first frame.
   const coverPng = join(work, 'cover.png')
@@ -346,6 +375,22 @@ async function main() {
   await until(3900)
   await glideClick(app.locator('[data-action=add-all]').first(), 400)
   await mark('add all')
+  if (CARD) {
+    await glide(REST, 700)
+    await until(4800)
+    await page.evaluate(() => {
+      document.getElementById('dash').classList.remove('away')
+      window.pointer(false)
+    })
+    await until(CARD_LENGTH * 1000 + 300)
+    await page.close()
+    const video = await page.video().path()
+    await ctx.close()
+    await browser.close()
+    encodeCard(await seamless({ work, video, coverPng, offset: (t0 - created) / 1000, length: CARD_LENGTH, dissolve: 1 }), OUT, [])
+    rmSync(work, { recursive: true, force: true })
+    return
+  }
   await glide([1180, 330], 700)
 
   // 7–10: Backfill, from the command palette.
@@ -465,23 +510,8 @@ async function main() {
   await ctx.close()
   await browser.close()
 
-  // 3) Cut the reel from t0, and dissolve its end into the first frame (the
-  //    cover) so the loop has no seam.
-  const ffmpeg = (args) => {
-    const r = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { stdio: 'inherit' })
-    if (r.status !== 0) throw new Error('ffmpeg failed')
-  }
-  const first = join(work, 'first.png')
-  await sharp(coverPng).resize(W, H, { kernel: 'lanczos3' }).png().toFile(first)
-  const cut = join(work, 'cut.mkv')
-  ffmpeg(['-ss', offset.toFixed(3), '-i', video, '-t', length.toFixed(3), '-vf', `fps=${FPS},scale=${W}:${H}:flags=lanczos`, '-c:v', 'ffv1', cut])
-  const loop = join(work, 'loop.mkv')
-  ffmpeg([
-    '-i', cut,
-    '-loop', '1', '-framerate', String(FPS), '-t', String(DISSOLVE), '-i', first,
-    '-filter_complex', `[0:v]format=yuv420p,fps=${FPS},settb=1/${FPS},setpts=PTS-STARTPTS[a];[1:v]format=yuv420p,fps=${FPS},settb=1/${FPS},setpts=PTS-STARTPTS[b];[a][b]xfade=transition=fade:duration=${DISSOLVE}:offset=${(length - DISSOLVE).toFixed(3)},trim=duration=${length.toFixed(3)}[v]`,
-    '-map', '[v]', '-c:v', 'ffv1', loop,
-  ])
+  // 3) The loop.
+  const loop = await seamless({ work, video, coverPng, offset, length, dissolve: DISSOLVE })
 
   // Best quality that fits: start sharp, ease off only if over the limit.
   const encode = (name, width, limit) => {
