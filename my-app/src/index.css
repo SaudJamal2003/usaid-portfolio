@@ -1283,20 +1283,16 @@ html:not(.js) img[data-pending] {
   }
 }
 
-/* The handwritten note by the pencil comes in softly: it unrolls downward
-   (not a fade, which would leave its text below 4.5:1 on the way in). The
-   anchor is 0 x 0, so the clip's room is given in px past it. */
+/* The handwritten note by the pencil settles into place: a slide, not a fade
+   (which would leave its text below 4.5:1 on the way in) and not a clip
+   (which counts as layout shift). */
 .sketch-hint {
   animation: sketch-hint-in var(--duration-settle) var(--ease-settle) both;
 }
 
 @keyframes sketch-hint-in {
   from {
-    clip-path: inset(0 -240px 0 -240px);
     translate: 0 -6px;
-  }
-  to {
-    clip-path: inset(0 -240px -120px -240px);
   }
 }
 
