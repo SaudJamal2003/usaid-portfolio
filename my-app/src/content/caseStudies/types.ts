@@ -11,6 +11,22 @@
 
 import type { CaseStudyCard } from '../site'
 
+/** The page's numbered sections, in page order. */
+export type SectionId = 'before' | 'problem' | 'rules' | 'solution' | 'impact' | 'system' | 'build' | 'outcome' | 'reflection'
+
+/** An expected (or, with a source, measured) effect of the design. */
+export type ImpactItem = {
+  headline: string
+  why: string
+  /** How I would measure it. */
+  measure: string
+  /** 'predicted' unless it says otherwise. */
+  kind?: 'predicted' | 'measured'
+  /** A figure, shown only on a measured item that also names its source. */
+  value?: string
+  source?: string
+}
+
 export type CaseMedia = {
   /** What the image should show. Only shown in the draft view, on the
       placeholder ("Image: <description>"), while src is empty. */
@@ -28,6 +44,8 @@ export type CaseMedia = {
   /** A video instead of an image: src is the video, poster its first
       frame. It plays on click, muted, and never by itself. */
   video?: { poster: string }
+  /** Shown in greys (a video of photographs). */
+  mono?: boolean
   /** A short, muted loop over the image (the cover only): the image stays
       in the page as the poster and the largest paint; the loop is added
       after the page has loaded, plays only while in view, can be paused,
@@ -49,7 +67,17 @@ export type CaseStudyPage = {
   /** Up to three, as on the grid card. */
   tags: string[]
   cover?: CaseMedia
-  facts: { role?: string; team?: string; timeline?: string; tools?: string; status?: string }
+  /** Role, timeline, scope and client make the strip at the top; team,
+      tools and status sit in "How I built it". Only filled ones show. */
+  facts: { role?: string; timeline?: string; scope?: string; client?: string; team?: string; tools?: string; status?: string }
+  /** "The short version": one or two sentences each. */
+  tldr: { problem?: string; solution?: string; impact?: string }
+  /** Section headings that state a takeaway, where Usaid has written one:
+      title replaces the h2, nav the name in the section list. */
+  headings?: Partial<Record<SectionId, { title?: string; nav?: string }>>
+  /** The longer summary. owned shows in "How I built it"; designed opens
+      the solution and outcome closes "Outcome" where they say more than
+      tldr.solution and outcome.text. */
   inAMinute: { problem?: string; designed?: string; owned: string[]; outcome?: string }
   before: { text?: string; image?: CaseMedia }
   problem: {
@@ -60,10 +88,17 @@ export type CaseStudyPage = {
     /** One line after the list. */
     closing?: string
     quote?: { text: string; cite?: string }
+    /** Parts with their own small heading. */
+    parts?: { title: string; text: string }[]
+    /** A small pixel loop with a one-line caption (scripts/reactions.mjs):
+        src is a strip of 8 frames, 128 x 72 each; seconds is one loop. */
+    reaction?: { src: string; alt: string; caption: string; seconds: number }
   }
   /** Three to five. `rule` is the bold lead sentence, `why` the plain
       text after it. */
   rules: { rule: string; why?: string }[]
+  /** A line set large above the rules. */
+  rulesQuote?: string
   solutions: {
     id: string
     title: string
@@ -73,7 +108,15 @@ export type CaseStudyPage = {
     options?: string
     tradeoff?: string
     images: CaseMedia[]
+    /** One quiet line under the block. */
+    aside?: string
   }[]
+  /** "All screens": a strip at the end of the solution. Real screens. */
+  gallery?: CaseMedia[]
+  /** "What I expect this to change". */
+  impact?: { items: ImpactItem[] }
+  /** Numbers waiting to be checked. Never rendered. */
+  statsToVerify?: { value: string; label: string; note?: string }[]
   system: { text?: string; image?: CaseMedia }
   build: { text?: string }
   /** Stats only when the numbers are real. */

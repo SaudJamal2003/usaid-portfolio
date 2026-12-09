@@ -159,14 +159,44 @@ export const audiences: {
 /** The profile the recommendations (below) link into. */
 const LINKEDIN_PROFILE = 'https://www.linkedin.com/in/usaid-ahmed-838643222/'
 
-export const contact: { email: string } & Record<'resumeUrl' | 'whatsapp' | 'phone' | 'linkedin' | 'portraitCutout', Slot> = {
+/** The resume: the PDF in public/resume/, under a name that never changes.
+    Its size is read when the site is built (vite.config.ts); with no file
+    there, nothing about a resume is shown. */
+export const resume: { href: string; fileName: string; size: string } | null = __RESUME_BYTES__
+  ? { href: '/resume/Usaid-Ahmed-Resume.pdf', fileName: 'Usaid-Ahmed-Resume.pdf', size: `${Math.round(__RESUME_BYTES__ / 1024)} KB` }
+  : null
+
+export const contact: { email: string } & Record<'resumeUrl' | 'instagram' | 'whatsapp' | 'phone' | 'linkedin' | 'portraitCutout', Slot> = {
   email: person.email,
-  resumeUrl: todo('resume PDF'),
-  whatsapp: todo('WhatsApp number, if you are happy to publish it'),
+  resumeUrl: resume?.href ?? todo('resume PDF'),
+  instagram: todo('<FILL> Instagram profile, the full URL'),
+  whatsapp: todo('<FILL> WhatsApp number, international format, digits only'),
   phone: todo('phone number, if you are happy to publish it'),
   linkedin: LINKEDIN_PROFILE,
   portraitCutout: todo('the portrait as a transparent PNG or WebP cutout, for night mode'),
 }
+
+/* --------------------------------------------------------------- socials */
+
+export type Social = {
+  id: 'linkedin' | 'instagram' | 'whatsapp'
+  /** As written in a list of links. */
+  name: string
+  /** The icon button's accessible name. */
+  label: string
+  href: string
+}
+
+const WHATSAPP_GREETING = 'Hi Usaid, I found you through your portfolio.'
+const whatsappLink = (number: string | undefined) => number && `https://wa.me/${number}?text=${encodeURIComponent(WHATSAPP_GREETING)}`
+
+/** Every social link the site shows, in order. One that is still a <FILL>
+    above is left out. */
+export const socials: Social[] = [
+  { id: 'linkedin' as const, name: 'LinkedIn', label: 'LinkedIn', href: filled(contact.linkedin) },
+  { id: 'instagram' as const, name: 'Instagram', label: 'Instagram', href: filled(contact.instagram) },
+  { id: 'whatsapp' as const, name: 'WhatsApp', label: 'Message Usaid on WhatsApp', href: whatsappLink(filled(contact.whatsapp)) },
+].filter((s): s is Social => !!s.href)
 
 /* ------------------------------------------------------- work (ph. 1 to 3) */
 
@@ -232,6 +262,10 @@ export type CaseStudyCard = {
   /** Only used when status is "live". */
   href?: string
   cover?: { src: string; alt: string; width: number; height: number; srcSet?: { src: string; width: number }[] }
+  /** The cover with its screens in motion, played on hover
+      (shared/CardVideo.tsx). Only a cover with screens has one, and it ships
+      only where that cover's screens and project do. */
+  video?: { webm: string; mp4: string }
   /** The placeholder's shape until a cover arrives, width to height. */
   mockRatio?: [number, number]
   /** A case page that is written but not published: in development, or
@@ -262,6 +296,9 @@ function sky(slug: string, height: number, alt = ''): NonNullable<CaseStudyCard[
   return { ...images(slug, 'cover'), alt, width: 1600, height }
 }
 
+/** A card's hover video: public/work/<slug>/card.webm and card.mp4. */
+const clip = (slug: string) => ({ webm: `/work/${slug}/card.webm`, mp4: `/work/${slug}/card.mp4` })
+
 /** Talent Forge's screens on its sky (scripts/talent-forge-card.mjs), only
     where __TF_MOCKUPS__ allows (vite.config.ts); the sky alone elsewhere. */
 export const TF_MOCKUPS: boolean = __TF_MOCKUPS__
@@ -273,6 +310,18 @@ const talentForge = TF_MOCKUPS
       height: 1400,
     }
   : sky('talent-forge', 1400)
+
+/** Oro's screens on its sky, only where unpublished work is included (client
+    material until permission is confirmed); the sky alone elsewhere. */
+export const ORO_MOCKUPS: boolean = __INCLUDE_UNPUBLISHED__
+const oro = ORO_MOCKUPS
+  ? {
+      ...images('oro-patient', 'mockups'),
+      alt: "The Oro patient app's Home screen beside the provider portal's dashboard",
+      width: 1600,
+      height: 1200,
+    }
+  : sky('oro-patient', 1200)
 
 export const caseStudies: CaseStudyCard[] = [
   {
@@ -293,16 +342,18 @@ export const caseStudies: CaseStudyCard[] = [
         { src: '/work/dayframe/cover.webp', width: 1600 },
       ],
     },
+    video: __INCLUDE_UNPUBLISHED__ ? clip('dayframe') : undefined,
     mockRatio: [16, 13],
   },
-  { slug: 'oro-patient', title: 'Oro patient', category: 'mobile-app', tags: ['Healthcare app'], status: 'coming-soon', preview: __INCLUDE_UNPUBLISHED__ ? { href: '/work/oro-patient', tags: ['Healthcare app'] } : undefined, cover: sky('oro-patient', 1500) },
-  { slug: 'talent-forge', title: 'Talent Forge', category: 'web-app', tags: ['Portal web app'], status: 'coming-soon', cover: talentForge },
+  { slug: 'oro-patient', title: 'Oro patient', category: 'mobile-app', tags: ['Healthcare app'], status: 'coming-soon', preview: __INCLUDE_UNPUBLISHED__ ? { href: '/work/oro-patient', tags: ['Healthcare', 'Mobile app', 'Design system'] } : undefined, cover: oro, video: ORO_MOCKUPS ? clip('oro-patient') : undefined },
+  { slug: 'talent-forge', title: 'Talent Forge', category: 'web-app', tags: ['Portal web app'], status: 'coming-soon', cover: talentForge, video: TF_MOCKUPS ? clip('talent-forge') : undefined },
   {
     slug: 'shukar-hai',
     title: 'Shukar Hai',
     category: 'website',
     tags: ['Website'],
     status: 'coming-soon',
+    video: clip('shukar-hai'),
     cover: sky(
       'shukar-hai',
       1000,
@@ -319,8 +370,7 @@ export const caseStudies: CaseStudyCard[] = [
 
 /** A recommendation as it was given, staged as a short chat (home/
     Recommendations.tsx): Usaid's framing lines, the recommendation word for
-    word (one bubble per paragraph), and Usaid's reply. Initials only, no
-    photos. */
+    word (one bubble per paragraph), and Usaid's reply. */
 export type Testimonial = {
   id: string
   name: string
@@ -328,7 +378,9 @@ export type Testimonial = {
   initials: string
   role: string
   /** How they know Usaid, shown as the card's tag. */
-  tag: 'Client' | 'Colleague' | 'Manager'
+  tag: 'Client' | 'Colleague' | 'Manager' | 'Teammate'
+  /** false: no photo supplied, so the initials show (shared/Avatar.tsx). */
+  photo?: false
   /** When it was given on LinkedIn, YYYY-MM-DD. */
   isoDate: string
   source: 'LinkedIn'
@@ -378,6 +430,25 @@ export const testimonials: Testimonial[] = [
       'He was communicative, asked the right questions and pushed back when requests did not make technical sense. I would highly recommend him to anyone looking for a senior UI/UX designer!!',
     ],
     reply: 'Pushed back and still got a recommendation. Best client ever. Thank you, Laiba.',
+  },
+  {
+    id: 'mahnoor',
+    name: 'Mahnoor Pirzada',
+    firstName: 'Mahnoor',
+    initials: 'MP',
+    role: 'Junior UX Designer, ByteCorp Technologies',
+    tag: 'Teammate',
+    photo: false,
+    isoDate: '2026-12-08',
+    source: 'LinkedIn',
+    url: LINKEDIN_RECOMMENDATIONS,
+    framing: ['Hey Mahnoor', 'Be honest, did my storyboards ever make sense?'],
+    quote: [
+      "I can vouch for the creativity and quality that shine through in Usaid's work. I've seen the thought and detail he puts into his designs, especially when it comes to branding, and also got to see his thought process and workflow firsthand when we worked together on marketing video storyboards.",
+      'He works fast, stays up to date with the latest tools and tech (I learnt a LOT from him in this area), and has an impeccable sense of design.',
+      "If you're looking for someone adaptable and efficient, who's always learning, growing, and staying industry-relevant, Usaid is your person.",
+    ],
+    reply: 'Noted. First pick of the next storyboard is yours. Thank you, Mahnoor.',
   },
 ]
 

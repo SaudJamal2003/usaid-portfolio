@@ -13,6 +13,39 @@ import type { CaseStudyPage } from './types'
 
 const DIR = '/work/dayframe'
 
+/* "All screens": the same portfolio-seed captures (scripts/case-screens.mjs). */
+const screen = ([name, caption, alt]: string[]) => ({
+  description: name,
+  src: `${DIR}/screen-${name}.webp`,
+  srcSet: [
+    { src: `${DIR}/screen-${name}-800.webp`, width: 800 },
+    { src: `${DIR}/screen-${name}.webp`, width: 1440 },
+  ],
+  alt,
+  caption,
+  width: 1440,
+  height: 900,
+})
+
+const SCREENS = [
+  ["my-sheet", "My Sheet, week view", "My Sheet for week 3 with two logged rows on Monday and an empty row on each day"],
+  ["suggestions", "The day pre-filled from suggestions", "My Sheet with faded suggestion rows under Monday, each with an add button"],
+  ["log-time", "Log time, with the duration read back", "The Log time dialog with a task filled in and \"1h30\" read as 1h 30m"],
+  ["backfill", "Backfill, one day cleared", "The Backfill page with one day collapsed to a summary and the next open"],
+  ["puzzle", "The daily puzzle", "The daily puzzle solved on the first try, with the team list by finish time"],
+  ["my-work", "My Work, one week", "My Work: total hours, days logged, hours per day, hours by project and a timesheet"],
+  ["projects", "Projects", "Project cards with hours this month and items awaiting feedback"],
+  ["project", "One project", "The Talent Forge project: hours per week, contributors and activity"],
+  ["team", "Team, by day", "The team board for Monday, one column per person"],
+  ["dashboard", "Lead dashboard", "The lead dashboard with team hours, workload per person and hours by project"],
+  ["import-upload", "Import: choose the old sheet", "The import dialog asking for an Excel or CSV file, or pasted cells"],
+  ["import-who", "Import: which block is yours", "The import dialog asking which person in the sheet you are"],
+  ["import-preview", "Import: preview and fix", "The import preview with rows grouped by day and guessed projects"],
+  ["reminders", "Reminders", "Reminder settings with a preview of the Slack message"],
+  ["integrations", "Integrations (simulated)", "Integration settings for Google Calendar, Slack and Figma, simulated in the demo"],
+  ["login", "Sign in", "The Dayframe sign-in screen: \"Your day, framed in 60 seconds\" beside a 3D calendar"],
+]
+
 const dayframe: CaseStudyPage = {
   slug: 'dayframe',
   name: 'Dayframe',
@@ -43,6 +76,11 @@ const dayframe: CaseStudyPage = {
     timeline: 'Started November 2026',
     tools: 'React, TypeScript, Tailwind, HeroUI, Claude Code',
     status: 'Working demo; backend to follow',
+  },
+  tldr: {
+    problem: 'Every day, each designer on our team logs their work in a shared monthly Google Sheet. People forget, then rebuild a week or two from memory.',
+    solution: 'A portal that makes logging a day take under a minute.',
+    impact: 'Predicted: logging in under a minute, fewer gaps in the record, and less cleanup for leads.',
   },
   inAMinute: {
     problem:
@@ -79,6 +117,12 @@ const dayframe: CaseStudyPage = {
     ],
     closing: 'Leads and PMs rely on this sheet as proof of workload, so the data is weakest exactly where it matters.',
     quote: { text: 'A log that feels like a scoreboard gets gamed.' },
+    reaction: {
+      src: `${DIR}/reaction.png`,
+      alt: 'Pixel art: a designer at a desk stares at a spreadsheet. Weeks one and two are filled in, week three is empty, and a tumbleweed rolls across it',
+      caption: 'Fig. 1: The monthly sheet, in week three.',
+      seconds: 2.4,
+    },
   },
   rules: [
     { rule: 'Under a minute a day.', why: 'The system pre-fills; people confirm.' },
@@ -91,6 +135,7 @@ const dayframe: CaseStudyPage = {
     {
       id: 'log-a-day',
       title: 'Log a day in a minute',
+      aside: 'Spreadsheet muscle memory, kept.',
       decision:
         'The home screen, My Sheet, behaves like the spreadsheet it replaces: week tabs, day blocks, arrow-key movement, type to edit, and paste rows straight from Excel or Google Sheets. It saves per cell, and every day ends with one empty row ready to type into. Status colours match the old sheet, so nothing needs relearning.',
       tradeoff:
@@ -126,6 +171,7 @@ const dayframe: CaseStudyPage = {
     {
       id: 'catch-up',
       title: 'Catch up and keep the habit',
+      aside: 'Forgot last Tuesday? Everyone did.',
       decision:
         'Backfill lists each unlogged working day, oldest first, with the same sheet, the same suggestions and a progress bar. A cleared day collapses to a one-line summary, and clearing them all ends in a small celebration. A streak counts any day with at least one entry. A daily puzzle unlocks once you have logged today, and the team list shows finish times, never hours.',
       tradeoff:
@@ -169,6 +215,7 @@ const dayframe: CaseStudyPage = {
     {
       id: 'import',
       title: 'Bring the old sheet along',
+      aside: 'Your old sheet gets a retirement party.',
       decision:
         'Import reads the team\'s real sheet layout, with weeks side by side and people stacked, from an .xlsx, a .csv or pasted cells. A preview lets you fix dates, times, statuses and projects before anything is saved. The old sheet has no project column, so projects are guessed from the task text and highlighted when unsure.',
       tradeoff: 'Imported days count as logged for history but never restore a past streak.',
@@ -184,6 +231,31 @@ const dayframe: CaseStudyPage = {
       ],
     },
   ],
+  gallery: SCREENS.map(screen),
+  impact: {
+    items: [
+      {
+        headline: "Logging stops being a chore",
+        why: "Pre-filled suggestions, free-entry time and a sheet-like home screen cut the typing, so a day should take under a minute.",
+        measure: "Median time to log a day, and days backfilled more than two working days late.",
+      },
+      {
+        headline: "Fewer gaps in the record",
+        why: "Streaks, a daily puzzle and a no-shame backfill make the habit pleasant, and a missed day is recoverable on one screen.",
+        measure: "Days logged per person per week, and the share of working days with at least one entry.",
+      },
+      {
+        headline: "Less cleanup for leads",
+        why: "Time is read the same way every time and the export keeps the old sheet's layout, so leads stop reformatting data before they use it.",
+        measure: "Time a lead spends preparing the monthly workload report, and entries corrected after the fact.",
+      },
+      {
+        headline: "A fairer view of workload",
+        why: "The dashboard is a capacity view, never a ranking, so it answers \"is someone overloaded?\" without turning hours into a scoreboard.",
+        measure: "Overloaded days flagged and acted on, and team feedback on whether the view feels fair.",
+      },
+    ],
+  },
   system: {
     text: [
       'The look is a soft bento dashboard: white cards on a cool grey canvas, one violet accent, and a black pill for the active menu item. Status colours mirror the old sheet. Work screens stay calm and chart-free; charts live only on My Work, Projects, Team and Dashboard.',

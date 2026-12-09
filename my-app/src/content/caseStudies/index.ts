@@ -15,10 +15,17 @@
 /* An unpublished page is named in the second pattern, here and in
    registry.ts, so a production build has neither its route nor its text
    (vite.config.ts, INCLUDE_UNPUBLISHED). */
-const files = __INCLUDE_UNPUBLISHED__
+const files = __INCLUDE_DRAFTS__
   ? import.meta.glob(['./*.ts', '!./index.ts', '!./types.ts', '!./registry.ts'])
-  : import.meta.glob(['./*.ts', '!./index.ts', '!./types.ts', '!./registry.ts', '!./dayframe.ts', '!./oro-patient.ts'])
+  : __INCLUDE_UNPUBLISHED__
+    ? import.meta.glob(['./*.ts', '!./index.ts', '!./types.ts', '!./registry.ts', '!./shukar-hai.ts'])
+    : import.meta.glob(['./*.ts', '!./index.ts', '!./types.ts', '!./registry.ts', '!./dayframe.ts', '!./oro-patient.ts', '!./shukar-hai.ts'])
 
-export const CASE_PAGE_SLUGS: readonly string[] = Object.keys(files).map((file) => file.slice(2, -3))
+/* A file whose page is served under another address for now: the rebuilt
+   Shukar Hai waits beside the live page (/work/shukar-hai) until it
+   replaces it. */
+const SERVED_AS: Record<string, string> = { 'shukar-hai': 'shukar-hai-new' }
+
+export const CASE_PAGE_SLUGS: readonly string[] = Object.keys(files).map((file) => SERVED_AS[file.slice(2, -3)] ?? file.slice(2, -3))
 
 export const isCasePage = (slug: string) => CASE_PAGE_SLUGS.includes(slug)
