@@ -16,6 +16,7 @@ import { useMode } from "./mode/context";
 import { sketchModule } from "./mode/sketchLoader";
 import { jumpTo, scrollToElement, startSmoothScroll, takeAnchorSkip } from "./lib/smoothScroll";
 import { revealOnScroll } from "./lib/scrollEffects";
+import { CursorSlot } from "./components/cursor/CursorSlot";
 
 /* Real paths, not hash routing: "/", "/about", "/work" and "/work/<slug>"
    are the pages; anything else is the not-found page (dist/404.html). A URL fragment never
@@ -123,6 +124,7 @@ function App() {
     <ModeProvider>
       <ToolsProvider>
         <Site />
+        <CursorSlot />
       </ToolsProvider>
     </ModeProvider>
   );

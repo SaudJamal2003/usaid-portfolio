@@ -76,6 +76,7 @@ export function Figure({ media, index = -1, onOpen, seed, eager = false, classNa
       type="button"
       aria-label={`${media.alt ?? media.description}, open larger`}
       aria-haspopup="dialog"
+      data-cursor="Open"
       onClick={(e) => onOpen?.(index, e.currentTarget)}
       className="block w-full cursor-zoom-in rounded-[10px]"
     >
@@ -182,6 +183,7 @@ function Loop({ loop }: { loop: NonNullable<CaseMedia['loop']> }) {
             type="button"
             onClick={() => setPaused((p) => !p)}
             aria-pressed={paused}
+            data-cursor={paused ? 'Play' : 'Pause'}
             className="cs-button pointer-events-auto absolute bottom-3 right-3 inline-flex min-h-11 min-w-11 items-center justify-center rounded-[10px] border border-ink bg-surface px-3 text-[13px] font-medium text-ink"
           >
             {paused ? 'Play' : 'Pause'}
@@ -297,7 +299,7 @@ export function Lightbox({ images, open, onChange, opener }: LightboxProps) {
                 Next
               </button>
             )}
-            <button ref={closeButton} type="button" onClick={close} className="cs-button rounded-[12px] border border-ink bg-surface px-4 py-2 text-[14px] font-medium text-ink">
+            <button ref={closeButton} type="button" data-cursor="Close" onClick={close} className="cs-button rounded-[12px] border border-ink bg-surface px-4 py-2 text-[14px] font-medium text-ink">
               Close
             </button>
           </div>

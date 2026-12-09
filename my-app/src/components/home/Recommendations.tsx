@@ -254,7 +254,7 @@ export function Recommendations() {
       <div className={`${SECTION_BODY} rec-panel rec-wallpaper relative isolate overflow-hidden rounded-[14px]`}>
         <div className="flex min-h-[640px] items-center justify-center px-3 py-8 sm:px-6 sm:py-12">
           {/* The chat (scripts on). */}
-          <div ref={card} className="rec-chat rec-card w-full max-w-[460px] rounded-[16px] bg-surface font-display shadow-[var(--shadow-soft)]">
+          <div ref={card} data-cursor="circle" className="rec-chat rec-card w-full max-w-[460px] rounded-[16px] bg-surface font-display shadow-[var(--shadow-soft)]">
             <div aria-hidden="true" className="flex items-center justify-between px-5 pt-4">
               <span className="rec-label text-[14px] font-medium leading-5 text-ink">In their words</span>
               <span className="rec-tag rounded-full bg-accent-tint px-2.5 py-0.5 text-[12px] font-medium leading-5 text-ink">{person.tag}</span>
